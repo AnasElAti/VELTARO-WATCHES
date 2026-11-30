@@ -219,7 +219,7 @@
         .order("created_at", { ascending: false });
 
       if (error) {
-        statusText.textContent = "Unable to load products. Please try again later.";
+        statusText.textContent = "Error: " + error.message;
         console.error(error);
         return;
       }
