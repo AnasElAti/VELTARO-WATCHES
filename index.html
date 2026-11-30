@@ -239,9 +239,12 @@
         const discount = Math.min(100, Math.max(0, Number(product.discount) || 0));
         const finalPrice = price * (1 - discount / 100);
 
-        const image = product.image_url
+        console.log("IMAGE URL:", product.image_url);
+
+const image = product.image_url
   ? `<img src="${product.image_url}" alt="${escapeHTML(product.name)}" onerror="this.alt='Image failed to load'; this.style.display='block';">`
   : "⌚";
+        
         return `
           <article class="product">
             <div class="product-image">${image}</div>
