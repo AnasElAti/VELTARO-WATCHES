@@ -449,10 +449,28 @@ Payment: Cash on Delivery`;
   window.open(url, "_blank");
 }
     
-    function addToCart() {
-      cartCount++;
-      document.getElementById("cart-count").textContent = cartCount;
-    }
+    let cartItems = [];
+
+function addToCart(product = null) {
+  if (!product) {
+    alert("Please select a product first.");
+    return;
+  }
+
+  const existing = cartItems.find(item => item.sku === product.sku);
+
+  if (existing) {
+    existing.quantity++;
+  } else {
+    cartItems.push({
+      ...product,
+      quantity: 1
+    });
+  }
+
+  cartCount = cartItems.reduce((sum, item) => sum + item.quantity, 0);
+  document.getElementById("cart-count").textContent = cartCount;
+}
 
     async function loadProducts() {
       if (
@@ -524,7 +542,12 @@ const image = product.image_url
           : ""}
       </div>
 
-      <button type="button" onclick="addToCart()">ADD TO CART</button>
+      <button type="button" onclick='addToCart({
+  name: ${JSON.stringify(product.name || "")},
+  price: ${finalPrice.toFixed(2)},
+  image: ${JSON.stringify(product.image_url || "")},
+  sku: ${JSON.stringify(product.sku || "")}
+})'>ADD TO CART</button>
 
 <button type="button"
   class="product-whatsapp-btn"
