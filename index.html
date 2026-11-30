@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VELTARO WATCHES | Timeless Elegance</title>
+  <meta name="description" content="Discover timeless elegance with VELTARO luxury watches.">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: Arial, sans-serif;
+      background: #f8f5f1;
+      color: #241416;
+    }
+    header {
+      background: #3b101b;
+      color: #fff;
+      padding: 22px 7%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .logo {
+      color: #d7b46a;
+      font-size: 25px;
+      font-weight: bold;
+      letter-spacing: 4px;
+    }
+    .cart { color: #fff; font-size: 14px; }
+    .hero {
+      min-height: 420px;
+      background: linear-gradient(120deg, #260a12, #641e30);
+      color: white;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 50px 20px;
+    }
+    .hero small {
+      color: #d7b46a;
+      letter-spacing: 5px;
+      margin-bottom: 20px;
+    }
+    .hero h1 {
+      font-size: clamp(38px, 7vw, 68px);
+      letter-spacing: 5px;
+      margin-bottom: 18px;
+    }
+    .hero p { color: #eadfe1; margin-bottom: 28px; }
+    .hero a {
+      background: #d7b46a;
+      color: #32101a;
+      padding: 14px 28px;
+      text-decoration: none;
+      font-weight: bold;
+      letter-spacing: 1px;
+    }
+    .section {
+      padding: 65px 7%;
+      text-align: center;
+    }
+    .section h2 {
+      font-size: 30px;
+      letter-spacing: 3px;
+      margin-bottom: 12px;
+    }
+    .gold-line {
+      width: 55px;
+      height: 3px;
+      background: #b18a43;
+      margin: 18px auto 35px;
+    }
+    #products {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 25px;
+      text-align: left;
+    }
+    .product {
+      background: white;
+      border: 1px solid #eee5df;
+      padding-bottom: 20px;
+    }
+    .product-image {
+      height: 240px;
+      background: #eee8e2;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      color: #8d6b42;
+      font-size: 65px;
+    }
+    .product-image img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .product-info { padding: 18px; }
+    .product-info h3 { margin-bottom: 9px; }
+    .category {
+      color: #977744;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+    }
+    .price {
+      margin: 14px 0;
+      font-weight: bold;
+      font-size: 19px;
+    }
+    .old-price {
+      color: #999;
+      text-decoration: line-through;
+      font-size: 14px;
+      margin-left: 8px;
+    }
+    .discount {
+      color: #a32943;
+      font-size: 12px;
+      margin-left: 6px;
+    }
+    .product button {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      background: #3b101b;
+      color: white;
+      cursor: pointer;
+      letter-spacing: 1px;
+    }
+    .product button:hover { background: #70404b; }
+    #status { color: #765e55; margin: 20px 0; }
+    footer {
+      background: #260a12;
+      color: #e8d9c1;
+      text-align: center;
+      padding: 30px 15px;
+      line-height: 2;
+    }
+    @media (max-width: 600px) {
+      header { padding: 18px 5%; }
+      .logo { font-size: 20px; }
+      .hero { min-height: 350px; }
+      .section { padding: 45px 5%; }
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <div class="logo">VELTARO</div>
+    <div class="cart">BAG (<span id="cart-count">0</span>)</div>
+  </header>
+
+  <section class="hero">
+    <small>TIMELESS ELEGANCE</small>
+    <h1>VELTARO WATCHES</h1>
+    <p>Discover the art of time. Define your style.</p>
+    <a href="#collection">EXPLORE COLLECTION</a>
+  </section>
+
+  <main class="section" id="collection">
+    <h2>OUR COLLECTION</h2>
+    <div class="gold-line"></div>
+    <p id="status">Loading our collection...</p>
+    <div id="products"></div>
+  </main>
+
+  <footer>
+    <div class="logo">VELTARO</div>
+    <p>Timeless Elegance. Lasting Impression.</p>
+    <p>© 2026 VELTARO WATCHES. All rights reserved.</p>
+  </footer>
+
+  <script>
+    // We'll add your Supabase connection details in the next step.
+    const SUPABASE_URL = "YOUR_SUPABASE_PROJECT_URL";
+    const SUPABASE_ANON_KEY = "YOUR_SUPABASE_PUBLISHABLE_KEY";
+
+    let cartCount = 0;
+    const productsContainer = document.getElementById("products");
+    const statusText = document.getElementById("status");
+
+    function escapeHTML(value) {
+      return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;",
+        '"': "&quot;", "'": "&#039;"
+      })[char]);
+    }
+
+    function addToCart() {
+      cartCount++;
+      document.getElementById("cart-count").textContent = cartCount;
+    }
+
+    async function loadProducts() {
+      if (
+        SUPABASE_URL.startsWith("YOUR_") ||
+        SUPABASE_ANON_KEY.startsWith("YOUR_")
+      ) {
+        statusText.textContent = "Our collection will appear here soon.";
+        return;
+      }
+
+      const supabase = window.supabase.createClient(
+        SUPABASE_URL,
+        SUPABASE_ANON_KEY
+      );
+
+      const { data, error } = await supabase
+        .from("products")
+        .select("*")
+        .eq("is_active", true)
+        .order("created_at", { ascending: false });
+
+      if (error) {
+        statusText.textContent = "Unable to load products. Please try again later.";
+        console.error(error);
+        return;
+      }
+
+      statusText.textContent = data.length
+        ? ""
+        : "New watches coming soon.";
+
+      productsContainer.innerHTML = data.map(product => {
+        const price = Number(product.price) || 0;
+        const discount = Math.min(100, Math.max(0, Number(product.discount) || 0));
+        const finalPrice = price * (1 - discount / 100);
+
+        const image = product.image_url
+          ? `<img src="${escapeHTML(product.image_url)}" alt="${escapeHTML(product.name)}">`
+          : "⌚";
+
+        return `
+          <article class="product">
+            <div class="product-image">${image}</div>
+            <div class="product-info">
+              <div class="category">${escapeHTML(product.category)}</div>
+              <h3>${escapeHTML(product.name)}</h3>
+              <div class="price">
+                ${finalPrice.toFixed(2)} MAD
+                ${discount > 0
+                  ? `<span class="old-price">${price.toFixed(2)} MAD</span>
+                     <span class="discount">-${discount}%</span>`
+                  : ""}
+              </div>
+              <button type="button" onclick="addToCart()">ADD TO BAG</button>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    loadProducts();
+  </script>
+</body>
+</html>
