@@ -240,7 +240,7 @@
         const finalPrice = price * (1 - discount / 100);
 
         const image = product.image_url
-  ? `<img src="${product.image_url}" alt="${escapeHTML(product.name)}" onerror="this.style.display='none'">`
+  ? `<img src="${product.image_url}" alt="${escapeHTML(product.name)}" onerror="this.alt='Image failed to load'; this.style.display='block';">`
   : "⌚";
         return `
           <article class="product">
