@@ -252,8 +252,9 @@
     if (event.target === modal) modal.remove();
   };
 }
-  alert(description || "No description available.");
-      console.log("Image clicked!");
+  modal.onclick = (event) => {
+    if (event.target === modal) modal.remove();
+  };
 }
     
     function addToCart() {
