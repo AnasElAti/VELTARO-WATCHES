@@ -247,7 +247,11 @@ const image = product.image_url
         
         return `
           <article class="product">
-            <div class="product-image">${image}</div>
+            <div class="product-image"
+     onclick="showProductDetails(this.dataset.description)"
+     data-description="${escapeHTML(product.description || '')}">
+  ${image}
+</div>
             <div class="product-info">
               <div class="category">${escapeHTML(product.category)}</div>
               <h3>${escapeHTML(product.name)}</h3>
