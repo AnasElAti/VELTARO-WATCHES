@@ -6,7 +6,26 @@
   <title>VELTARO WATCHES | Timeless Elegance</title>
   <meta name="description" content="Discover timeless elegance with VELTARO luxury watches.">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  
+.product-whatsapp-btn {
+  width: 100%;
+  margin-top: 10px;
+  padding: 13px;
+  background: #25D366;
+  color: #fff;
+  border: none;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: bold;
+  letter-spacing: 1px;
+  cursor: pointer;
+  transition: 0.3s;
+}
 
+.product-whatsapp-btn:hover {
+  background: #1da851;
+}
+  
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -505,13 +524,41 @@ const image = product.image_url
           : ""}
       </div>
 
-      <button type="button" onclick="addToCart()">ADD TO BAG</button>
+      <button type="button" onclick="addToCart()">ADD TO CART</button>
+
+<button type="button"
+  class="product-whatsapp-btn"
+  data-name="${escapeHTML(product.name || '')}"
+  data-price="${finalPrice.toFixed(2)}"
+  data-sku="${escapeHTML(product.sku || '')}"
+  onclick="orderProductWhatsApp(this)">
+  ORDER VIA WHATSAPP
+</button>
     </div>
   </article>
 `;
       }).join("");
     }
+function orderProductWhatsApp(button) {
+  const name = button.dataset.name;
+  const price = button.dataset.price;
+  const sku = button.dataset.sku;
 
+  const message = `Hello VELTARO WATCHES!
+
+I would like to order:
+Product: ${name}
+Price: ${price} MAD
+SKU: ${sku}
+
+Payment: Cash on Delivery`;
+
+  const phone = "212642435831";
+  const url = "https://wa.me/" + phone + "?text=" + encodeURIComponent(message);
+
+  window.open(url, "_blank");
+}
+    
     loadProducts();
   </script>
 </body>
