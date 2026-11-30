@@ -199,57 +199,192 @@
       })[char]);
     }
 
-    function showProductDetails(description) {
-  const modal = document.createElement("div");
+    function showProductDetails(productElement) {
+  const data = productElement.dataset;
 
-  modal.style.cssText = `
+  const detailPage = document.createElement("div");
+
+  detailPage.style.cssText = `
     position: fixed;
     inset: 0;
-    background: rgba(0,0,0,0.8);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    z-index: 9999;
-    padding: 20px;
+    z-index: 99999;
+    background: #160910;
+    color: #fff;
+    overflow-y: auto;
+    font-family: Arial, sans-serif;
   `;
 
-  modal.innerHTML = `
-    <div style="
-      background: #3b0718;
-      color: #fff;
-      max-width: 420px;
-      width: 100%;
-      padding: 30px;
-      border: 1px solid #c9a44c;
-      border-radius: 14px;
-      text-align: center;
-    ">
-      <h2 style="color:#d4af37; letter-spacing:3px;">
-        VELTARO
-      </h2>
-      <p style="color:#d4af37; font-size:12px; letter-spacing:2px;">
-        PRODUCT DESCRIPTION
-      </p>
-      <p style="line-height:1.8;">
-        ${escapeHTML(description || "No description available.")}
-      </p>
-      <button id="closeDetails" style="
-        background:#d4af37;
-        color:#3b0718;
-        border:0;
-        padding:12px 28px;
-        border-radius:6px;
-        cursor:pointer;
-        font-weight:bold;
-      ">CLOSE</button>
-    </div>
+  detailPage.innerHTML = `
+    <style>
+      .detail-header {
+        padding: 22px 6%;
+        border-bottom: 1px solid #70502c;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .detail-header h2 {
+        color: #d4af37;
+        letter-spacing: 5px;
+      }
+
+      .detail-back {
+        background: transparent;
+        color: #d4af37;
+        border: 1px solid #d4af37;
+        padding: 12px 20px;
+        cursor: pointer;
+      }
+
+      .detail-layout {
+        max-width: 1150px;
+        margin: 55px auto;
+        padding: 20px;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 55px;
+        align-items: center;
+      }
+
+      .detail-photo {
+        background: #fff;
+        border-radius: 12px;
+        padding: 20px;
+        min-height: 420px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .detail-photo img {
+        width: 100%;
+        max-height: 480px;
+        object-fit: contain;
+      }
+
+      .detail-info .detail-category {
+        color: #d4af37;
+        letter-spacing: 3px;
+        text-transform: uppercase;
+      }
+
+      .detail-info h1 {
+        font-size: 36px;
+        margin: 18px 0;
+      }
+
+      .detail-price {
+        color: #d4af37;
+        font-size: 27px;
+        font-weight: bold;
+        margin: 20px 0;
+      }
+
+      .detail-old-price {
+        color: #999;
+        font-size: 17px;
+        text-decoration: line-through;
+        margin-left: 10px;
+      }
+
+      .detail-description {
+        color: #ccc;
+        line-height: 1.9;
+        margin: 25px 0;
+      }
+
+      .detail-button {
+        width: 100%;
+        padding: 17px;
+        margin-top: 12px;
+        cursor: pointer;
+        font-weight: bold;
+        letter-spacing: 2px;
+        background: #d4af37;
+        color: #160910;
+        border: none;
+      }
+
+      .detail-stock {
+        color: #d4af37;
+        margin-top: 20px;
+      }
+
+      @media(max-width: 750px) {
+        .detail-layout {
+          grid-template-columns: 1fr;
+          gap: 25px;
+          margin: 20px auto;
+        }
+
+        .detail-photo {
+          min-height: 280px;
+        }
+
+        .detail-info h1 {
+          font-size: 27px;
+        }
+      }
+    </style>
+
+    <header class="detail-header">
+      <h2>VELTARO</h2>
+      <button class="detail-back">← BACK TO SHOP</button>
+    </header>
+
+    <main class="detail-layout">
+      <div class="detail-photo">
+        <img class="detail-product-image" alt="Luxury Watch">
+      </div>
+
+      <div class="detail-info">
+        <div class="detail-category"></div>
+        <h1 class="detail-name"></h1>
+        <div class="detail-price"></div>
+        <p class="detail-description"></p>
+        <p class="detail-stock"></p>
+        <p class="detail-sku"></p>
+        <button class="detail-button add-detail-bag">
+          ADD TO BAG
+        </button>
+      </div>
+    </main>
   `;
 
-  document.body.appendChild(modal);
+  document.body.appendChild(detailPage);
 
-  modal.querySelector("#closeDetails").onclick = () => modal.remove();
-  modal.onclick = (event) => {
-    if (event.target === modal) modal.remove();
+  detailPage.querySelector(".detail-name").textContent = data.name;
+  detailPage.querySelector(".detail-category").textContent = data.category;
+  detailPage.querySelector(".detail-description").textContent =
+    data.description || "No description available.";
+
+  detailPage.querySelector(".detail-product-image").src = data.image;
+  detailPage.querySelector(".detail-product-image").alt = data.name;
+
+  const priceBox = detailPage.querySelector(".detail-price");
+  priceBox.textContent = data.price + " MAD";
+
+  if (Number(data.discount) > 0) {
+    const oldPrice = document.createElement("span");
+    oldPrice.className = "detail-old-price";
+    oldPrice.textContent = data.oldPrice + " MAD";
+    priceBox.appendChild(oldPrice);
+  }
+
+  detailPage.querySelector(".detail-stock").textContent =
+    "Available stock: " + data.stock;
+
+  detailPage.querySelector(".detail-sku").textContent =
+    "SKU: " + (data.sku || "N/A");
+
+  detailPage.querySelector(".detail-back").onclick = () => {
+    detailPage.remove();
+  };
+
+  detailPage.querySelector(".add-detail-bag").onclick = function() {
+    addToCart();
+    this.textContent = "ADDED TO BAG ✓";
   };
 }
     
