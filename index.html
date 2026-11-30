@@ -348,6 +348,9 @@
         <button class="detail-button add-detail-bag">
           ADD TO CART
         </button>
+        <button class="whatsapp-order-btn" onclick="orderViaWhatsApp()">
+  ORDER VIA WHATSAPP
+</button>
       </div>
     </main>
   `;
@@ -386,6 +389,26 @@
     addToCart();
     this.textContent = "ADDED TO BAG ✓";
   };
+}
+    function orderViaWhatsApp() {
+  const name = document.querySelector(".detail-name").textContent;
+  const price = document.querySelector(".detail-price").childNodes[0].textContent.trim();
+  const sku = document.querySelector(".detail-sku").textContent;
+
+  const message = `Hello VELTARO WATCHES!
+
+I would like to order:
+
+Product: ${name}
+Price: ${price}
+${sku}
+
+Payment: Cash on Delivery`;
+
+  const phone = "212642435831";
+  const url = "https://wa.me/" + phone + "?text=" + encodeURIComponent(message);
+
+  window.open(url, "_blank");
 }
     
     function addToCart() {
