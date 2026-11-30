@@ -200,6 +200,58 @@
     }
 
     function showProductDetails(description) {
+  const modal = document.createElement("div");
+
+  modal.style.cssText = `
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.8);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 9999;
+    padding: 20px;
+  `;
+
+  modal.innerHTML = `
+    <div style="
+      background: #3b0718;
+      color: #fff;
+      max-width: 420px;
+      width: 100%;
+      padding: 30px;
+      border: 1px solid #c9a44c;
+      border-radius: 14px;
+      text-align: center;
+    ">
+      <h2 style="color:#d4af37; letter-spacing:3px;">
+        VELTARO
+      </h2>
+      <p style="color:#d4af37; font-size:12px; letter-spacing:2px;">
+        PRODUCT DESCRIPTION
+      </p>
+      <p style="line-height:1.8;">
+        ${escapeHTML(description || "No description available.")}
+      </p>
+      <button id="closeDetails" style="
+        background:#d4af37;
+        color:#3b0718;
+        border:0;
+        padding:12px 28px;
+        border-radius:6px;
+        cursor:pointer;
+        font-weight:bold;
+      ">CLOSE</button>
+    </div>
+  `;
+
+  document.body.appendChild(modal);
+
+  modal.querySelector("#closeDetails").onclick = () => modal.remove();
+  modal.onclick = (event) => {
+    if (event.target === modal) modal.remove();
+  };
+}
   alert(description || "No description available.");
       console.log("Image clicked!");
 }
