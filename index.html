@@ -179,7 +179,9 @@
 <body>
   <header>
     <div class="logo">VELTARO</div>
-    <div class="cart">BAG (<span id="cart-count">0</span>)</div>
+    <div class="cart" onclick="openCart()" style="cursor:pointer;">
+  CART (<span id="cart-count">0</span>)
+</div>
   </header>
 
   <section class="hero">
@@ -582,6 +584,87 @@ Payment: Cash on Delivery`;
   window.open(url, "_blank");
 }
     
+    function openCart() {
+  const total = cartItems.reduce(
+    (sum, item) => sum + Number(item.price) * item.quantity, 0
+  );
+
+  let content = cartItems.length
+    ? cartItems.map((item, index) => `
+        <div style="padding:15px;border-bottom:1px solid #ddd;">
+          <strong>${escapeHTML(item.name)}</strong>
+          <p>${item.price} MAD</p>
+          <p>Quantity: ${item.quantity}</p>
+          <button onclick="changeCartQuantity(${index}, -1)">−</button>
+          <button onclick="changeCartQuantity(${index}, 1)">+</button>
+          <button onclick="removeCartItem(${index})">Remove</button>
+        </div>
+      `).join("")
+    : "<p>Your cart is empty.</p>";
+
+  const page = document.createElement("div");
+  page.style.cssText = `
+    position:fixed;inset:0;z-index:100000;
+    background:#160910;color:white;padding:25px;
+    overflow:auto;font-family:Arial;
+  `;
+
+  page.innerHTML = `
+    <h2 style="color:#d4af37">YOUR CART</h2>
+    <button id="closeCart" style="float:right;padding:10px">CLOSE</button>
+    <div style="margin-top:40px">${content}</div>
+    <h3 style="margin-top:25px">Total: ${total.toFixed(2)} MAD</h3>
+    <button id="checkoutCart" style="margin-top:20px;padding:15px;background:#d4af37;border:0;width:100%">
+      COMPLETE ORDER VIA WHATSAPP
+    </button>
+  `;
+
+  document.body.appendChild(page);
+
+  page.querySelector("#closeCart").onclick = () => page.remove();
+
+  page.querySelector("#checkoutCart").onclick = () => {
+    if (!cartItems.length) {
+      alert("Your cart is empty.");
+      return;
+    }
+
+    const details = cartItems.map(item =>
+      `${item.name} - ${item.quantity} x ${item.price} MAD`
+    ).join("\n");
+
+    const message = `Hello VELTARO WATCHES!\n\nMy order:\n${details}\n\nTotal: ${total.toFixed(2)} MAD\nPayment: Cash on Delivery`;
+
+    window.open(
+      "https://wa.me/212642435831?text=" + encodeURIComponent(message),
+      "_blank"
+    );
+  };
+}
+
+function changeCartQuantity(index, amount) {
+  if (!cartItems[index]) return;
+
+  cartItems[index].quantity += amount;
+
+  if (cartItems[index].quantity <= 0) {
+    cartItems.splice(index, 1);
+  }
+
+  updateCartCount();
+  openCart();
+}
+
+function removeCartItem(index) {
+  cartItems.splice(index, 1);
+  updateCartCount();
+  openCart();
+}
+
+function updateCartCount() {
+  cartCount = cartItems.reduce((sum, item) => sum + item.quantity, 0);
+  document.getElementById("cart-count").textContent = cartCount;
+}
     loadProducts();
   </script>
 </body>
