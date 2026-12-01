@@ -180,16 +180,19 @@
   position: fixed;
   inset: 0;
   z-index: 100000;
-  background: rgba(10, 5, 7, 0.82);
+  background: rgba(10, 5, 7, 0.65);
   display: flex;
   justify-content: flex-end;
   font-family: Arial, sans-serif;
+  padding: 0;
+  overflow: hidden;
 }
 
 .lux-cart-panel {
-  width: 100%;
-  max-width: 480px;
+  width: 90%;
+  max-width: 430px;
   height: 100%;
+  margin-left: auto;
   background: #100d0e;
   color: #fff;
   display: flex;
@@ -199,12 +202,13 @@
 }
 
 .lux-cart-header {
-  background: #541b2c;
-  padding: 25px 22px;
+  background: linear-gradient(135deg, #4b1427, #721f38);
+  padding: 20px 22px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   border-bottom: 1px solid #c5a45b;
+  min-height: 75px;
 }
 
 .lux-cart-header h2 {
@@ -219,14 +223,24 @@
 }
 
 .lux-close {
-  background: transparent;
+  background: rgba(216, 182, 107, 0.08);
   border: 1px solid #d8b66b;
   color: #d8b66b;
-  width: 38px;
-  height: 38px;
+  width: 32px;
+  height: 32px;
   border-radius: 50%;
-  font-size: 25px;
+  font-size: 21px;
+  font-weight: 300;
   cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: 0.3s ease;
+}
+
+.lux-close:hover {
+  background: #d8b66b;
+  color: #100d0e;
 }
 
 .lux-cart-products {
