@@ -771,50 +771,89 @@ Payment: Cash on Delivery`;
   window.open(url, "_blank");
 }
     
-    function openCart() {
+   
+function openCart() {
+  document.querySelectorAll(".cart-page").forEach(el => el.remove());
+
   const total = cartItems.reduce(
     (sum, item) => sum + Number(item.price) * item.quantity, 0
   );
 
-  let content = cartItems.length
+  const page = document.createElement("div");
+  page.className = "cart-page";
+
+  const content = cartItems.length
     ? cartItems.map((item, index) => `
-        <div style="padding:15px;border-bottom:1px solid #ddd;">
-        <img src="${escapeHTML(item.image)}" alt="${escapeHTML(item.name)}" style="width:90px;height:90px;object-fit:cover;border-radius:8px;margin-bottom:10px;">
-          <strong>${escapeHTML(item.name)}</strong>
-          <p>${item.price} MAD</p>
-          <p>Quantity: ${item.quantity}</p>
-          <button onclick="changeCartQuantity(${index}, -1)">−</button>
-          <button onclick="changeCartQuantity(${index}, 1)">+</button>
-          <button onclick="removeCartItem(${index})">Remove</button>
+        <div class="lux-cart-item">
+          <img class="lux-cart-image"
+            src="${escapeHTML(item.image || "")}"
+            alt="${escapeHTML(item.name)}">
+
+          <div class="lux-cart-info">
+            <h3>${escapeHTML(item.name)}</h3>
+            <p class="lux-cart-price">${Number(item.price).toFixed(2)} MAD</p>
+
+            <div class="lux-cart-controls">
+              <button class="lux-qty-btn" data-action="minus" data-index="${index}">−</button>
+              <span>${item.quantity}</span>
+              <button class="lux-qty-btn" data-action="plus" data-index="${index}">+</button>
+              <button class="lux-remove-btn" data-action="remove" data-index="${index}">REMOVE</button>
+            </div>
+          </div>
         </div>
       `).join("")
-    : "<p>Your cart is empty.</p>";
-
-  const page = document.createElement("div");
-      page.className = "cart-page";
-  page.style.cssText = `
-    position:fixed;inset:0;z-index:100000;
-    background:#160910;color:white;padding:25px;
-    overflow:auto;font-family:Arial;
-  `;
+    : `<div class="lux-empty">YOUR CART IS EMPTY</div>`;
 
   page.innerHTML = `
-    <h2 style="color:#d4af37">YOUR CART</h2>
-    <button id="closeCart" style="float:right;padding:10px">CLOSE</button>
-    <div style="margin-top:40px">${content}</div>
-    <h3 style="margin-top:25px">Total: ${total.toFixed(2)} MAD</h3>
-    <button id="checkoutCart" style="margin-top:20px;padding:15px;background:#d4af37;border:0;width:100%">
-      COMPLETE ORDER VIA WHATSAPP
-    </button>
+    <div class="lux-cart-panel">
+      <div class="lux-cart-header">
+        <h2>YOUR CART <span>(${cartItems.reduce((s, i) => s + i.quantity, 0)})</span></h2>
+        <button class="lux-close">×</button>
+      </div>
+
+      <div class="lux-cart-products">${content}</div>
+
+      <div class="lux-cart-footer">
+        <div class="lux-total">
+          <span>TOTAL</span>
+          <strong>${total.toFixed(2)} MAD</strong>
+        </div>
+
+        <button class="lux-checkout">COMPLETE ORDER</button>
+        <p class="lux-payment">PAYMENT: CASH ON DELIVERY</p>
+        <button class="lux-whatsapp">ORDER VIA WHATSAPP</button>
+      </div>
+    </div>
   `;
 
   document.body.appendChild(page);
 
-  page.querySelector("#closeCart").onclick = () => {
-  document.querySelectorAll(".cart-page").forEach(el => el.remove());
-};
+  page.querySelector(".lux-close").onclick = () => page.remove();
 
-  page.querySelector("#checkoutCart").onclick = () => {
+  page.querySelectorAll("[data-action]").forEach(button => {
+    button.onclick = () => {
+      const index = Number(button.dataset.index);
+      const action = button.dataset.action;
+
+      if (!cartItems[index]) return;
+
+      if (action === "plus") cartItems[index].quantity++;
+      if (action === "minus") cartItems[index].quantity--;
+      if (action === "remove" || cartItems[index].quantity <= 0) {
+        cartItems.splice(index, 1);
+      }
+
+      updateCartCount();
+      page.remove();
+      openCart();
+    };
+  });
+
+  page.querySelector(".lux-checkout").onclick = () => {
+    page.querySelector(".lux-whatsapp").click();
+  };
+
+  page.querySelector(".lux-whatsapp").onclick = () => {
     if (!cartItems.length) {
       alert("Your cart is empty.");
       return;
@@ -831,8 +870,12 @@ Payment: Cash on Delivery`;
       "_blank"
     );
   };
-}
 
+  page.onclick = event => {
+    if (event.target === page) page.remove();
+  };
+}
+ 
 function changeCartQuantity(index, amount) {
   if (!cartItems[index]) return;
 
