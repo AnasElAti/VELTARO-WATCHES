@@ -426,9 +426,15 @@
   };
 
   detailPage.querySelector(".add-detail-bag").onclick = function() {
-    addToCart();
-    this.textContent = "ADDED TO CART ✓";
-  };
+  addToCart({
+    name: data.name || "",
+    price: Number(data.price) || 0,
+    image: data.image || "",
+    sku: data.sku || ""
+  });
+
+  this.textContent = "ADDED TO CART ✓";
+};
 }
     function orderViaWhatsApp() {
   const name = document.querySelector(".detail-name").textContent;
@@ -592,6 +598,7 @@ Payment: Cash on Delivery`;
   let content = cartItems.length
     ? cartItems.map((item, index) => `
         <div style="padding:15px;border-bottom:1px solid #ddd;">
+        <img src="${escapeHTML(item.image)}" alt="${escapeHTML(item.name)}" style="width:90px;height:90px;object-fit:cover;border-radius:8px;margin-bottom:10px;">
           <strong>${escapeHTML(item.name)}</strong>
           <p>${item.price} MAD</p>
           <p>Quantity: ${item.quantity}</p>
@@ -603,6 +610,7 @@ Payment: Cash on Delivery`;
     : "<p>Your cart is empty.</p>";
 
   const page = document.createElement("div");
+      page.className = "cart-page";
   page.style.cssText = `
     position:fixed;inset:0;z-index:100000;
     background:#160910;color:white;padding:25px;
@@ -652,7 +660,8 @@ function changeCartQuantity(index, amount) {
   }
 
   updateCartCount();
-  openCart();
+document.querySelectorAll(".cart-page").forEach(el => el.remove());
+openCart();
 }
 
 function removeCartItem(index) {
