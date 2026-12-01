@@ -629,7 +629,9 @@ Payment: Cash on Delivery`;
 
   document.body.appendChild(page);
 
-  page.querySelector("#closeCart").onclick = () => page.remove();
+  page.querySelector("#closeCart").onclick = () => {
+  document.querySelectorAll(".cart-page").forEach(el => el.remove());
+};
 
   page.querySelector("#checkoutCart").onclick = () => {
     if (!cartItems.length) {
