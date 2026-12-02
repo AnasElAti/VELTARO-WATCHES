@@ -38,13 +38,21 @@
 
 .stock-chip{display:inline-flex;align-items:center;padding:5px 9px;border:1px solid #5b4934;border-radius:30px;background:#1c1510;color:#e6c98d;font-size:11px;white-space:nowrap}.stock-chip[data-stock="low"]{border-color:#80642f;background:#292012;color:#f3d58e}.stock-chip[data-stock="out"]{border-color:#85404a;background:#2a1218;color:#efabb2}.stock-chip[data-stock="untracked"]{border-color:#51424a;background:#1c171b;color:#c6b9c0}
 
+
+.monthly-revenue-chart{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));align-items:end;gap:14px;min-height:190px;padding:15px 4px 4px}
+.revenue-month{display:grid;grid-template-rows:1fr auto;gap:9px;min-width:0;height:170px;text-align:center}
+.revenue-bar-wrap{display:flex;align-items:end;justify-content:center;height:100%;border-bottom:1px solid var(--line);background:linear-gradient(180deg,#ffffff05,transparent)}
+.revenue-bar{width:min(44px,70%);min-height:3px;border-radius:5px 5px 0 0;background:linear-gradient(180deg,var(--gold2),var(--wine));box-shadow:0 0 15px #80002055}
+.revenue-month small{color:var(--muted);font-size:11px}.revenue-month strong{color:var(--gold2);font-size:10px}
+.order-status-summary{display:flex;flex-wrap:wrap;gap:9px;padding-top:14px;border-top:1px solid var(--line)}
+.order-status-summary span{padding:7px 10px;border:1px solid var(--line);border-radius:20px;color:var(--muted);font-size:11px}
 .zone-form{display:grid;grid-template-columns:1.2fr 1fr auto auto auto;align-items:end;gap:12px;margin:15px 0}
 .zone-form label{display:grid;gap:7px;color:var(--gold2);font-size:12px}
 .zone-active{display:flex!important;align-items:center;gap:8px;min-height:42px}
 .zone-active input{accent-color:var(--wine)}.zone-form .btn{white-space:nowrap}
 .review-preview{max-width:340px;white-space:normal;line-height:1.5;color:#d8c9bc}
 @media(max-width:800px){.zone-form{grid-template-columns:1fr 1fr}.zone-form .btn{width:100%}}
-@media(max-width:600px){.zone-form{grid-template-columns:1fr}}
+@media(max-width:600px){.zone-form{grid-template-columns:1fr}.monthly-revenue-chart{gap:6px}.revenue-month strong{font-size:9px}}
 </style>
 </head>
 <body>
@@ -75,6 +83,11 @@
     <div class="stat"><div class="stat-label">COMMANDES</div><div class="stat-value" id="totalOrders">—</div><div class="stat-note">Toutes les commandes</div></div>
     <div class="stat"><div class="stat-label">À TRAITER</div><div class="stat-value" id="pendingOrders">—</div><div class="stat-note">Nouvelles commandes</div></div>
     <div class="stat"><div class="stat-label">CHIFFRE LIVRÉ</div><div class="stat-value" id="deliveredRevenue">—</div><div class="stat-note">Commandes livrées uniquement</div></div>
+  </section>
+  <section class="panel analytics-panel">
+    <div class="panel-head"><div><h2>Performance commerciale</h2><div class="muted">Chiffre des commandes livrées sur les six derniers mois.</div></div></div>
+    <div id="monthlyRevenueChart" class="monthly-revenue-chart"></div>
+    <div id="orderStatusSummary" class="order-status-summary"></div>
   </section>
   <section class="panel">
     <div class="panel-head"><h2>Gestion des produits</h2><div class="toolbar"><input id="searchProducts" class="field" placeholder="Rechercher un produit…"><button id="refreshBtn" class="btn secondary">Actualiser</button></div></div>
@@ -220,6 +233,21 @@ function renderReviewsAdmin(){
  $("reviewsBody").innerHTML=reviewsAdmin.map(r=>'<tr><td>'+escapeHTML(r.products?.name||"Produit supprimé")+'</td><td>'+escapeHTML(r.customer_name)+'</td><td>'+("★".repeat(Number(r.rating)))+'</td><td><div class="review-preview">'+escapeHTML(r.review_text)+'</div></td><td>'+(r.is_approved?"Publié":"En attente")+'</td><td><button class="small-btn" data-review-toggle="'+r.id+'">'+(r.is_approved?"Masquer":"Approuver")+'</button> <button class="small-btn" data-review-delete="'+r.id+'">Supprimer</button></td></tr>').join("");
 }
 
+
+function renderAnalytics(){
+ const chart=$("monthlyRevenueChart");if(!chart)return;
+ const now=new Date();
+ const months=Array.from({length:6},(_,i)=>new Date(now.getFullYear(),now.getMonth()-5+i,1));
+ const data=months.map(date=>{
+  const total=orders.filter(o=>o.status==="delivered"&&(()=>{const d=new Date(o.created_at);return d.getFullYear()===date.getFullYear()&&d.getMonth()===date.getMonth()})()).reduce((sum,o)=>sum+Number(o.total||0),0);
+  return {label:new Intl.DateTimeFormat("fr-MA",{month:"short"}).format(date),total};
+ });
+ const max=Math.max(1,...data.map(x=>x.total));
+ chart.innerHTML=data.map(x=>'<div class="revenue-month"><div class="revenue-bar-wrap"><div class="revenue-bar" title="'+money(x.total)+'" style="height:'+Math.max(2,Math.round(x.total/max*100))+'%"></div></div><small>'+escapeHTML(x.label)+'</small><strong>'+money(x.total)+'</strong></div>').join("");
+ const counts={new:0,confirmed:0,shipped:0,delivered:0,cancelled:0};orders.forEach(o=>{if(Object.prototype.hasOwnProperty.call(counts,o.status))counts[o.status]++});
+ $("orderStatusSummary").innerHTML=Object.entries(counts).map(([status,count])=>'<span>'+escapeHTML(ORDER_STATUSES[status])+': <strong>'+count+'</strong></span>').join("");
+}
+
 function renderStats(){
  const active=products.filter(p=>p.is_active===true);
  const low=active.filter(p=>p.stock!==null&&p.stock!==undefined&&p.stock!==""&&Number.isFinite(Number(p.stock))&&Number(p.stock)<=5);
@@ -231,6 +259,7 @@ function renderStats(){
  $("totalOrders").textContent=orders.length;
  $("pendingOrders").textContent=orders.filter(o=>o.status==="new").length;
  $("deliveredRevenue").textContent=money(orders.filter(o=>o.status==="delivered").reduce((sum,o)=>sum+Number(o.total||0),0));
+ renderAnalytics();
 }
 function renderProducts(){
  const term=$("searchProducts").value.trim().toLowerCase();
