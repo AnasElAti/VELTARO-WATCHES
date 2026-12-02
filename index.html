@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" dir="ltr">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -22,6 +22,20 @@
 .site-header{height:106px;padding:0 4.2%;display:flex;align-items:center;justify-content:space-between;gap:28px;background:linear-gradient(90deg,#080606,#100607 55%,#080606);border-bottom:1px solid var(--line);position:relative;z-index:20}
 .brand{display:flex;align-items:center;gap:18px;min-width:290px}.crown{width:82px;height:60px;color:var(--gold);filter:drop-shadow(0 0 8px #9b5a1d55)}.brand-word{font-family:Georgia,serif;color:var(--gold);font-size:38px;letter-spacing:2px;line-height:.9}.brand-word small{display:block;text-align:center;font-size:15px;letter-spacing:5px;margin-top:9px;color:var(--gold2)}
 .main-nav{display:flex;align-items:center;gap:20px}.nav-link{display:flex;align-items:center;gap:10px;padding:15px 24px;border:1px solid transparent;border-radius:40px;color:#f1e7dc;font-size:18px;transition:.25s}.nav-link svg{width:23px;height:23px;stroke:currentColor;fill:none;stroke-width:1.8}.nav-link.active,.nav-link:hover{background:linear-gradient(110deg,#800020,#800020);border-color:#800020;box-shadow:inset 0 0 20px #80002022}
+
+.language-picker{display:flex;align-items:center;gap:5px;border:1px solid rgba(213,173,104,.45);padding:0 9px;height:38px;background:#100b0d;color:var(--gold);border-radius:2px}
+.language-picker select{max-width:100px;border:0;outline:0;background:transparent;color:inherit;font:11px Arial,sans-serif;letter-spacing:.3px;cursor:pointer}
+.language-picker option{background:#100b0d;color:#f5eadb}
+.language-globe{font-size:17px}
+html[dir="rtl"] body{direction:rtl}
+html[dir="rtl"] .site-header,html[dir="rtl"] .header-actions,html[dir="rtl"] .main-nav{direction:rtl}
+html[dir="rtl"] .hero-copy,html[dir="rtl"] .section-heading,html[dir="rtl"] .about-contact,html[dir="rtl"] .site-footer{text-align:right}
+html[dir="rtl"] .hero-benefits,html[dir="rtl"] .collection-benefits{direction:rtl}
+html[dir="rtl"] .filter-row,html[dir="rtl"] .category-chips{direction:rtl}
+html[dir="rtl"] .tracking-step{border-left:0;border-right:2px solid #5d3b46}
+html[dir="rtl"] .checkout-price-breakdown>div{direction:rtl}
+html[dir="rtl"] .cart-panel,html[dir="rtl"] .checkout-card,html[dir="rtl"] .detail-panel,html[dir="rtl"] .tracking-modal,html[dir="rtl"] .review-modal{direction:rtl;text-align:right}
+@media(max-width:760px){.language-picker{height:34px;padding:0 6px}.language-picker select{max-width:78px;font-size:10px}}
 .header-actions{display:flex;align-items:center;gap:24px}.icon-button{position:relative;width:48px;height:52px;background:none;border:0;color:var(--gold2);display:grid;place-items:center}.icon-button svg{width:34px;height:34px;stroke:currentColor;fill:none;stroke-width:1.8}.cart-count{position:absolute;right:-7px;top:-3px;min-width:32px;height:32px;padding:0 7px;border-radius:50px;background:var(--wine2);display:grid;place-items:center;color:white;font-size:16px;border:1px solid #800020}
 .hero{min-height:calc(100vh - 106px);position:relative;isolation:isolate;overflow:hidden;display:grid;grid-template-columns:43% 57%;align-items:center;padding:70px 4.2% 105px;background:radial-gradient(ellipse at 66% 43%,#33201a 0%,#160d0d 29%,transparent 56%),linear-gradient(110deg,#090606 0%,#100707 55%,#090505 100%)}
 .hero:before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse at 12% 100%,#57001866,transparent 34%),linear-gradient(130deg,transparent 40%,#8b001f22 52%,transparent 61%)}.hero-copy{position:relative;z-index:2;max-width:600px}.eyebrow{color:var(--gold);font-family:Georgia,serif;letter-spacing:5px;font-size:23px;margin-bottom:26px}.eyebrow:after{content:"";display:block;width:138px;height:3px;background:var(--gold);margin-top:18px}.hero h1{font-family:Georgia,'Times New Roman',serif;font-size:clamp(58px,6vw,94px);line-height:.93;font-weight:400;letter-spacing:1px;margin-bottom:34px}.hero h1 span{display:block;color:var(--gold)}.hero-copy p{font-family:Georgia,serif;color:#f2e5d9;font-size:29px;line-height:1.3;margin-bottom:38px}.shop-now{display:inline-flex;align-items:center;gap:18px;padding:18px 33px;border:1px solid #800020;border-radius:30px;background:linear-gradient(110deg,#800020,#800020);color:#fff;font-size:19px;transition:.25s}.shop-now:hover{transform:translateY(-3px);box-shadow:0 10px 30px #7e001d55}.shop-now span{font-size:26px;color:var(--gold)}
@@ -665,6 +679,7 @@ body.light-theme .detail-close{background:#fff8ef;color:#800020}
     <a class="nav-link" href="#contact"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m3 6 9 7 9-7"/></svg>Contact</a>
   </nav>
   <div class="header-actions">
+    <label class="language-picker" aria-label="Choose language"><span class="language-globe" aria-hidden="true">◎</span><select id="site-language" aria-label="Choose language"><option value="en">English</option><option value="fr">Français</option><option value="ar">العربية</option></select></label>
     <button class="icon-button theme-toggle" type="button" aria-label="Switch to light mode" title="Switch theme" onclick="toggleTheme()"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg></button>
     <button class="icon-button" aria-label="Search products" onclick="focusProductSearch()"><svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="7.5"/><path d="m16.5 16.5 5 5"/></svg></button>
     <button class="icon-button" aria-label="Open cart" onclick="openCart()"><svg viewBox="0 0 32 32"><path d="M3 5h4l3 17h16l4-12H9M12 27h.01M25 27h.01"/><path d="M12 13h13M17 9l-3 4 3 4"/></svg><span class="cart-count" id="cart-count">0</span></button>
@@ -1500,6 +1515,73 @@ document.addEventListener("keydown", event => {
   const cart = document.getElementById("cart-overlay");
   if (cart?.classList.contains("open")) closeCart();
 });
+
+/* VELTARO multilingual storefront */
+const VELTARO_TRANSLATIONS = {
+  fr: {
+    "Home":"Accueil","Shop":"Boutique","About":"À propos","Contact":"Contact","TIMELESS ELEGANCE":"ÉLÉGANCE INTEMPORELLE","More than a watch...":"Plus qu'une montre...","a lifestyle.":"Un art de vivre.","Shop Now":"Acheter","Cash on":"Paiement à la","Delivery":"livraison","Fast Delivery":"Livraison rapide","24/7 Support":"Assistance 24h/24","THE VELTARO SELECTION":"LA SÉLECTION VELTARO","DISCOVER YOUR STYLE":"TROUVEZ VOTRE STYLE","SECURE ORDERING":"COMMANDE SÉCURISÉE","Simple WhatsApp checkout":"Commande simple via WhatsApp","CASH ON DELIVERY":"PAIEMENT À LA LIVRAISON","Pay when your order arrives":"Payez à la réception","PERSONAL SELECTION":"SÉLECTION PERSONNELLE","Watches & accessories":"Montres et accessoires","THE GENTLEMEN'S EDIT":"COLLECTION HOMME","HOMME":"HOMME","Discover watches and accessories for him":"Découvrez nos montres et accessoires pour homme","THE WOMEN'S EDIT":"COLLECTION FEMME","FEMME":"FEMME","Discover watches and accessories for her":"Découvrez nos montres et accessoires pour femme","CHOOSE HOMME OR FEMME TO EXPLORE THE COLLECTION":"CHOISISSEZ HOMME OU FEMME POUR EXPLORER LA COLLECTION","Search watches...":"Rechercher des montres...","All watches":"Toutes les montres","All brands":"Toutes les marques","All prices":"Tous les prix","Under 500 MAD":"Moins de 500 MAD","500–1,000 MAD":"500–1 000 MAD","1,000–2,000 MAD":"1 000–2 000 MAD","Over 2,000 MAD":"Plus de 2 000 MAD","Newest first":"Plus récentes","Price: low to high":"Prix croissant","Price: high to low":"Prix décroissant","Name: A to Z":"Nom : A à Z","♡ Favorites":"♡ Favoris","Reset filters":"Réinitialiser les filtres","Loading our collection...":"Chargement de notre collection...","YOUR PERSONAL SELECTION":"VOTRE SÉLECTION PERSONNELLE","RECENTLY VIEWED":"RÉCEMMENT CONSULTÉS","About VELTARO":"À propos de VELTARO","Timeless design. Distinctive character. Discover watches selected to complement your style and make every moment count.":"Un design intemporel. Un caractère unique. Découvrez des montres choisies pour accompagner votre style et sublimer chaque instant.","Questions about a watch or an order? Contact our team directly through WhatsApp and we will be happy to help.":"Une question sur une montre ou une commande ? Contactez notre équipe sur WhatsApp, nous serons ravis de vous aider.","Chat with us":"Discuter avec nous","Timeless Elegance. Lasting Impression.":"Élégance intemporelle. Impression durable.","Track your order":"Suivre ma commande","All rights reserved.":"Tous droits réservés.","YOUR CART":"VOTRE PANIER","Subtotal":"Sous-total","Total":"Total","Proceed to Checkout":"Passer la commande","Order via WhatsApp":"Commander via WhatsApp","Cash on Delivery":"Paiement à la livraison","Close cart":"Fermer le panier","Back to top":"Retour en haut","Search products":"Rechercher des produits","Open cart":"Ouvrir le panier","Open navigation":"Ouvrir le menu","Switch theme":"Changer le thème","Switch to light mode":"Passer en mode clair","Switch to dark mode":"Passer en mode sombre","No products found":"Aucun produit trouvé","Add to Cart":"Ajouter au panier","Buy Now":"Acheter maintenant","Description":"Description","In stock":"En stock","Out of stock":"Rupture de stock","Quantity":"Quantité","Reviews":"Avis clients","Customer Reviews":"Avis clients","Write a review":"Rédiger un avis","Your name":"Votre nom","Rating":"Note","Your review":"Votre avis","Submit review":"Envoyer l'avis","Order received":"Commande reçue","Confirmed":"Confirmée","Shipped":"Expédiée","Delivered":"Livrée","Order cancelled":"Commande annulée","Search securely…":"Recherche sécurisée…","Please enter your full name":"Veuillez saisir votre nom complet","Full name":"Nom complet","Phone":"Téléphone","City":"Ville","Address":"Adresse","Delivery details":"Informations de livraison","Delivery fee":"Frais de livraison","Continue Shopping":"Continuer vos achats","Continue to WhatsApp":"Continuer sur WhatsApp","Order reference":"Référence de commande","Last update:":"Dernière mise à jour :","Please confirm my order and delivery details.":"Merci de confirmer ma commande et mes informations de livraison."
+  },
+  ar: {
+    "Home":"الرئيسية","Shop":"المتجر","About":"من نحن","Contact":"اتصل بنا","TIMELESS ELEGANCE":"أناقة خالدة","More than a watch...":"أكثر من مجرد ساعة...","a lifestyle.":"إنها أسلوب حياة.","Shop Now":"تسوق الآن","Cash on":"الدفع عند","Delivery":"الاستلام","Fast Delivery":"توصيل سريع","24/7 Support":"دعم على مدار الساعة","THE VELTARO SELECTION":"تشكيلة فيلتارو","DISCOVER YOUR STYLE":"اكتشف أسلوبك","SECURE ORDERING":"طلب آمن","Simple WhatsApp checkout":"طلب سهل عبر واتساب","CASH ON DELIVERY":"الدفع عند الاستلام","Pay when your order arrives":"ادفع عند وصول طلبك","PERSONAL SELECTION":"اختيارات مميزة","Watches & accessories":"ساعات وإكسسوارات","THE GENTLEMEN'S EDIT":"تشكيلة الرجال","HOMME":"رجالي","Discover watches and accessories for him":"اكتشف ساعات وإكسسوارات تناسب الرجل","THE WOMEN'S EDIT":"تشكيلة النساء","FEMME":"نسائي","Discover watches and accessories for her":"اكتشفي ساعات وإكسسوارات تناسبك","CHOOSE HOMME OR FEMME TO EXPLORE THE COLLECTION":"اختر التشكيلة الرجالية أو النسائية لاستكشاف المنتجات","Search watches...":"ابحث عن الساعات...","All watches":"جميع الساعات","All brands":"جميع العلامات","All prices":"جميع الأسعار","Under 500 MAD":"أقل من 500 درهم","500–1,000 MAD":"500–1,000 درهم","1,000–2,000 MAD":"1,000–2,000 درهم","Over 2,000 MAD":"أكثر من 2,000 درهم","Newest first":"الأحدث أولاً","Price: low to high":"السعر: من الأقل للأعلى","Price: high to low":"السعر: من الأعلى للأقل","Name: A to Z":"الاسم: أ إلى ي","♡ Favorites":"♡ المفضلة","Reset filters":"إعادة ضبط الفلاتر","Loading our collection...":"جاري تحميل تشكيلتنا...","YOUR PERSONAL SELECTION":"اختياراتك الخاصة","RECENTLY VIEWED":"شوهدت مؤخراً","About VELTARO":"عن فيلتارو","Timeless design. Distinctive character. Discover watches selected to complement your style and make every moment count.":"تصاميم خالدة وشخصية مميزة. اكتشف ساعات مختارة لتكمل أناقتك وتجعل كل لحظة استثنائية.","Questions about a watch or an order? Contact our team directly through WhatsApp and we will be happy to help.":"هل لديك سؤال حول ساعة أو طلب؟ تواصل مع فريقنا مباشرة عبر واتساب وسنسعد بمساعدتك.","Chat with us":"تواصل معنا","Timeless Elegance. Lasting Impression.":"أناقة خالدة. أثر يدوم.","Track your order":"تتبع طلبك","All rights reserved.":"جميع الحقوق محفوظة.","YOUR CART":"سلة التسوق","Subtotal":"المجموع الفرعي","Total":"المجموع","Proceed to Checkout":"إتمام الطلب","Order via WhatsApp":"اطلب عبر واتساب","Cash on Delivery":"الدفع عند الاستلام","Close cart":"إغلاق السلة","Back to top":"العودة للأعلى","Search products":"البحث عن المنتجات","Open cart":"فتح السلة","Open navigation":"فتح القائمة","Switch theme":"تغيير المظهر","Switch to light mode":"التبديل إلى الوضع الفاتح","Switch to dark mode":"التبديل إلى الوضع الداكن","No products found":"لم يتم العثور على منتجات","Add to Cart":"أضف إلى السلة","Buy Now":"اشتر الآن","Description":"الوصف","In stock":"متوفر","Out of stock":"غير متوفر","Quantity":"الكمية","Reviews":"التقييمات","Customer Reviews":"آراء الزبائن","Write a review":"أضف تقييماً","Your name":"اسمك","Rating":"التقييم","Your review":"رأيك","Submit review":"إرسال التقييم","Order received":"تم استلام الطلب","Confirmed":"تم التأكيد","Shipped":"تم الشحن","Delivered":"تم التسليم","Order cancelled":"تم إلغاء الطلب","Search securely…":"جارٍ البحث بأمان…","Full name":"الاسم الكامل","Phone":"رقم الهاتف","City":"المدينة","Address":"العنوان","Delivery details":"معلومات التوصيل","Delivery fee":"مصاريف التوصيل","Continue Shopping":"مواصلة التسوق","Continue to WhatsApp":"المتابعة إلى واتساب","Order reference":"رقم الطلب","Last update:":"آخر تحديث:","Please confirm my order and delivery details.":"يرجى تأكيد طلبي ومعلومات التوصيل."
+  }
+};
+const languageTextNodes = new WeakMap();
+const languageAttributes = ["placeholder","aria-label","title"];
+function translateStorefront(language) {
+  const dictionary = VELTARO_TRANSLATIONS[language] || {};
+  const root = document.body;
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  let node;
+  while ((node = walker.nextNode())) {
+    if (!languageTextNodes.has(node)) languageTextNodes.set(node,node.nodeValue);
+    const original = languageTextNodes.get(node);
+    const trimmed = original.trim();
+    if (!trimmed) continue;
+    const translated = dictionary[trimmed];
+    if (translated) {
+      const leading = original.match(/^\s*/)?.[0] || "";
+      const trailing = original.match(/\s*$/)?.[0] || "";
+      node.nodeValue = leading + translated + trailing;
+    } else node.nodeValue = original;
+  }
+  root.querySelectorAll("*").forEach(element => {
+    languageAttributes.forEach(attribute => {
+      if (!element.hasAttribute(attribute)) return;
+      const originalKey = "data-original-" + attribute;
+      if (!element.hasAttribute(originalKey)) element.setAttribute(originalKey,element.getAttribute(attribute));
+      const original = element.getAttribute(originalKey);
+      element.setAttribute(attribute,dictionary[original] || original);
+    });
+  });
+  document.documentElement.lang = language;
+  document.documentElement.dir = language === "ar" ? "rtl" : "ltr";
+  document.body.classList.toggle("language-ar",language === "ar");
+  document.body.classList.toggle("language-fr",language === "fr");
+  const picker = document.getElementById("site-language");
+  if (picker && picker.value !== language) picker.value = language;
+  try { localStorage.setItem("veltaro-language",language); } catch(error) {}
+}
+function initStorefrontLanguage() {
+  const picker = document.getElementById("site-language");
+  let saved = "en";
+  try { saved = localStorage.getItem("veltaro-language") || "en"; } catch(error) {}
+  if (!["en","fr","ar"].includes(saved)) saved = "en";
+  translateStorefront(saved);
+  picker?.addEventListener("change",() => translateStorefront(picker.value));
+  let translationQueued = false;
+  const observer = new MutationObserver(() => {
+    if (translationQueued) return;
+    translationQueued = true;
+    requestAnimationFrame(() => {
+      translationQueued = false;
+      const selected = picker?.value || saved;
+      translateStorefront(selected);
+    });
+  });
+  observer.observe(document.body,{childList:true,subtree:true,characterData:true});
+}
+
+initStorefrontLanguage();
 initializeVisualFeatures();
 loadShippingZones();
 loadProducts();
