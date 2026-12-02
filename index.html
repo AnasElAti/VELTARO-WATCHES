@@ -1118,7 +1118,6 @@ function showProductDetails(product) {
     if (event.target.closest(".detail-zoom")) openFullImage();
     else if (event.target.tagName === "IMG") openFullImage();
   });
-  overlay.querySelector(".detail-zoom")?.addEventListener("click", openFullImage);
 
   if (!unavailable) {
     overlay.querySelector(".add-detail").addEventListener("click", event => {
