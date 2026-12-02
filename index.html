@@ -222,11 +222,16 @@ const productsContainer = document.getElementById("products");
 const statusText = document.getElementById("status");
 let allProducts = [];
 let cartItems = [];
-try { const savedCart = JSON.parse(localStorage.getItem("veltaro-cart") || "[]"); if (Array.isArray(savedCart)) cartItems = savedCart.filter(item => item && typeof item.name === "string" && Number.isFinite(Number(item.price)) && Number.isInteger(Number(item.quantity)) && Number(item.quantity) > 0); } catch (_) { cartItems = []; }
+try {
+  const savedCart = JSON.parse(localStorage.getItem("veltaro-cart") || "[]");
+  if (Array.isArray(savedCart)) cartItems = savedCart
+    .filter(item => item && typeof item.name === "string" && Number.isFinite(Number(item.price)) && Number.isInteger(Number(item.quantity)) && Number(item.quantity) > 0)
+    .map(item => ({ ...item, price: Number(item.price), quantity: Number(item.quantity), stock: item.stock === null || item.stock === undefined || item.stock === "" ? null : Number(item.stock), image: safeImageUrl(item.image) }));
+} catch (_) { cartItems = []; }
 let activeCategory = "all";
 let favoritesOnly = false;
 let favoriteIds = [];
-try { favoriteIds = JSON.parse(localStorage.getItem("veltaro-favorites") || "[]"); if (!Array.isArray(favoriteIds)) favoriteIds = []; } catch (_) { favoriteIds = []; }
+try { favoriteIds = JSON.parse(localStorage.getItem("veltaro-favorites") || "[]"); if (!Array.isArray(favoriteIds)) favoriteIds = []; else favoriteIds = favoriteIds.map(String); } catch (_) { favoriteIds = []; }
 
 function safeImageUrl(value) {
   const url = String(value ?? "").trim();
@@ -238,7 +243,8 @@ function productImage(product) {
 function syncPageScroll() {
   const cartOpen = document.getElementById("cart-overlay")?.classList.contains("open");
   const detailsOpen = Boolean(document.querySelector(".detail-overlay"));
-  document.body.style.overflow = cartOpen || detailsOpen ? "hidden" : "";
+  const imageViewerOpen = Boolean(document.querySelector(".image-viewer"));
+  document.body.style.overflow = cartOpen || detailsOpen || imageViewerOpen ? "hidden" : "";
 }
 function escapeHTML(value) {
   return String(value ?? "").replace(/[&<>"']/g, char => ({
@@ -374,6 +380,7 @@ function openImageViewer(src, alt) {
   viewer.querySelector(".image-viewer-caption").textContent = String(alt || "Selected timepiece");
   const close = () => {
     viewer.remove();
+    syncPageScroll();
     if (previousFocus && typeof previousFocus.focus === "function") previousFocus.focus();
   };
   viewer.querySelector(".image-viewer-close").addEventListener("click", close);
@@ -550,15 +557,13 @@ async function loadProducts() {
   }
 }
 document.addEventListener("keydown", event => {
-  if (event.key === "Escape") {
-    closeCart();
-    document.querySelector(".image-viewer .image-viewer-close")?.click();
-    const detail = document.querySelector(".detail-overlay");
-    if (detail) {
-      detail.remove();
-      syncPageScroll();
-    }
-  }
+  if (event.key !== "Escape") return;
+  const viewerClose = document.querySelector(".image-viewer .image-viewer-close");
+  if (viewerClose) { viewerClose.click(); return; }
+  const detail = document.querySelector(".detail-overlay");
+  if (detail) { detail.remove(); syncPageScroll(); return; }
+  const cart = document.getElementById("cart-overlay");
+  if (cart?.classList.contains("open")) closeCart();
 });
 loadProducts();
 </script>
