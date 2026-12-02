@@ -394,6 +394,29 @@ body.light-theme .back-to-top{background:linear-gradient(135deg,#800020,#4b0015)
 @media(prefers-reduced-motion:reduce){.detail-action{transition:none}}
 
 
+/* ORDER CONFIRMATION */
+.order-confirm-overlay{position:fixed;inset:0;z-index:2600;display:grid;place-items:center;padding:18px;background:rgba(4,3,5,.88);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);overflow:auto}
+.order-confirm-card{width:min(100%,480px);padding:clamp(26px,5vw,42px);border:1px solid rgba(213,173,104,.72);background:radial-gradient(ellipse at 50% 0%,#351421 0%,#170d12 45%,#0b090b 100%);box-shadow:0 28px 90px #000b;text-align:center}
+.order-confirm-mark{display:grid;place-items:center;width:62px;height:62px;margin:0 auto 20px;border:1px solid #d5ad68;border-radius:50%;color:#e7c987;font:30px Georgia,serif}
+.order-confirm-kicker{color:#d5ad68;font:10px Arial,sans-serif;letter-spacing:3px}
+.order-confirm-card h2{margin:12px 0;color:#fff1df;font:clamp(28px,7vw,38px) Georgia,serif}
+.order-confirm-copy{color:#c9b8aa;font:13px/1.7 Arial,sans-serif}
+.order-confirm-ref{margin:22px 0 12px;padding:15px;border:1px solid #624333;background:#1c1218}
+.order-confirm-ref small{display:block;color:#bba58d;font:9px Arial,sans-serif;letter-spacing:2px}
+.order-confirm-ref strong{display:block;margin-top:8px;color:#f0d18e;font:20px Georgia,serif;overflow-wrap:anywhere}
+.order-confirm-summary{display:flex;justify-content:space-between;gap:12px;margin:0 0 20px;padding:12px 0;border-bottom:1px solid #55313b;color:#d8c9bd;font:12px Arial,sans-serif}
+.order-confirm-summary strong{color:#f0d18e}
+.order-confirm-wa,.order-confirm-close{display:flex;justify-content:center;align-items:center;width:100%;min-height:52px;padding:13px 16px;font:700 11px Arial,sans-serif;letter-spacing:1px;text-decoration:none}
+.order-confirm-wa{border:1px solid #e0bd7c;background:linear-gradient(105deg,#800020,#570018);color:#fff4e6}
+.order-confirm-close{margin-top:10px;border:1px solid #755d4d;background:transparent;color:#d8c9bd}
+.order-confirm-note{margin-top:15px;color:#958477;font:10px/1.6 Arial,sans-serif}
+body.light-theme .order-confirm-card{background:linear-gradient(145deg,#fffaf3,#eadbd0)}
+body.light-theme .order-confirm-card h2{color:#38252a}
+body.light-theme .order-confirm-copy,body.light-theme .order-confirm-summary{color:#594c47}
+body.light-theme .order-confirm-ref{background:#f5e9df;border-color:#c9ad92}
+body.light-theme .order-confirm-ref strong,body.light-theme .order-confirm-summary strong{color:#70411c}
+@media(max-width:480px){.order-confirm-overlay{padding:10px}.order-confirm-card{padding:27px 19px}}
+
 /* CHECKOUT DETAILS MODAL */
 .checkout-overlay{
   position:fixed;inset:0;z-index:2500;display:grid;place-items:center;
@@ -956,7 +979,7 @@ function checkoutWhatsApp() {
       closeCart();
       const whatsappUrl = "https://wa.me/" + WHATSAPP_NUMBER + "?text=" + encodeURIComponent(message);
       if (whatsappWindow && !whatsappWindow.closed) whatsappWindow.location.href = whatsappUrl;
-      else window.location.href = whatsappUrl;
+      showOrderConfirmation(orderNumber, total, whatsappUrl);
     } catch (error) {
       if (whatsappWindow && !whatsappWindow.closed) whatsappWindow.close();
       console.error("VELTARO order submission:", error);
@@ -970,6 +993,33 @@ function checkoutWhatsApp() {
   });
 
   overlay.querySelector("#checkout-name").focus();
+}
+function showOrderConfirmation(orderNumber, total, whatsappUrl) {
+  document.querySelector(".order-confirm-overlay")?.remove();
+  const overlay = document.createElement("div");
+  overlay.className = "order-confirm-overlay";
+  overlay.setAttribute("role", "dialog");
+  overlay.setAttribute("aria-modal", "true");
+  overlay.setAttribute("aria-labelledby", "order-confirm-title");
+  overlay.innerHTML = `
+    <section class="order-confirm-card">
+      <div class="order-confirm-mark" aria-hidden="true">✓</div>
+      <p class="order-confirm-kicker">VELTARO WATCHES</p>
+      <h2 id="order-confirm-title">Order received</h2>
+      <p class="order-confirm-copy">Thank you for choosing VELTARO. Your order has been saved successfully. Our team will contact you to confirm the delivery.</p>
+      <div class="order-confirm-ref"><small>YOUR ORDER REFERENCE</small><strong>${escapeHTML(orderNumber)}</strong></div>
+      <div class="order-confirm-summary"><span>Payment method</span><strong>Cash on Delivery</strong></div>
+      <div class="order-confirm-summary"><span>Order total</span><strong>${formatMoney(total)}</strong></div>
+      <a class="order-confirm-wa" href="${escapeHTML(whatsappUrl)}" target="_blank" rel="noopener noreferrer">CONTINUE TO WHATSAPP <span>→</span></a>
+      <button class="order-confirm-close" type="button">CONTINUE SHOPPING</button>
+      <p class="order-confirm-note">Keep your order reference. Payment is collected when your order arrives.</p>
+    </section>`;
+  document.body.appendChild(overlay);
+  syncPageScroll();
+  const close = () => { overlay.remove(); syncPageScroll(); };
+  overlay.querySelector(".order-confirm-close").addEventListener("click", close);
+  overlay.addEventListener("click", event => { if (event.target === overlay) close(); });
+  overlay.querySelector(".order-confirm-close").focus();
 }
 function openImageViewer(src, alt) {
   const safeSrc = safeImageUrl(src);
