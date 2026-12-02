@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>VELTARO | Administration</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--bg:#080708;--panel:#140d11;--panel2:#1c1016;--wine:#800020;--gold:#d5ad68;--gold2:#f0d18e;--muted:#b9a99b;--line:#4a2633;--white:#f7efe8;--green:#74c69d;--red:#e58b8b}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% 0%,#2b101b 0,transparent 38%),var(--bg);color:var(--white);font:15px Arial,sans-serif;min-height:100vh}button,input,textarea,select{font:inherit}button{cursor:pointer}.hidden{display:none!important}
+.topbar{height:76px;padding:0 4%;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);background:#090709eF;position:sticky;top:0;z-index:5}.brand{font:26px Georgia,serif;letter-spacing:3px;color:var(--gold)}.brand small{display:block;font:9px Arial;letter-spacing:5px;text-align:center;margin-top:4px}.top-actions{display:flex;align-items:center;gap:16px;color:var(--muted)}.btn{border:1px solid var(--gold);background:linear-gradient(110deg,var(--wine),#4b0015);color:#fff;padding:11px 17px;border-radius:9px}.btn.secondary{background:transparent;color:var(--gold)}.btn.danger{border-color:#7d303c;background:#2a1017;color:#f0a0a0}.btn:disabled{opacity:.5;cursor:not-allowed}
+.wrap{max-width:1440px;margin:0 auto;padding:32px 4% 70px}.page-title{display:flex;justify-content:space-between;align-items:end;gap:15px;margin-bottom:28px}.eyebrow{color:var(--gold);letter-spacing:3px;font-size:11px;text-transform:uppercase}.page-title h1{font:36px Georgia,serif;margin:8px 0 5px}.sub{color:var(--muted);margin:0}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:25px}.stat,.panel{background:linear-gradient(145deg,#21121a,#100b0e);border:1px solid var(--line);border-radius:14px}.stat{padding:21px}.stat-label{font-size:12px;color:var(--muted);letter-spacing:1px}.stat-value{font:32px Georgia,serif;color:var(--gold2);margin-top:12px}.stat-note{font-size:12px;color:var(--muted);margin-top:5px}
+.panel{padding:22px;margin-bottom:22px}.panel-head{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:18px}.panel h2{font:24px Georgia,serif;margin:0;color:var(--gold2)}.toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.field{background:#0b080a;border:1px solid #593345;border-radius:8px;color:#fff;padding:11px 12px;min-width:180px;outline:none}.field:focus{border-color:var(--gold)}.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:760px}th{text-align:left;color:var(--gold);font-size:11px;letter-spacing:1px;text-transform:uppercase;padding:13px 12px;border-bottom:1px solid var(--line)}td{padding:13px 12px;border-bottom:1px solid #34202a;color:#eee;vertical-align:middle}.prod{display:flex;align-items:center;gap:12px;min-width:210px}.thumb{width:52px;height:52px;object-fit:contain;background:#eee5d8;border-radius:8px}.prod-name{font-weight:bold}.muted{color:var(--muted);font-size:12px;margin-top:5px}.pill{display:inline-block;padding:5px 9px;border-radius:30px;background:#2c1820;color:var(--gold2);font-size:11px}.pill.off{color:#e6a0a0;background:#35151c}.row-actions{display:flex;gap:7px}.small-btn{padding:7px 10px;border-radius:7px;border:1px solid var(--line);background:#1a1015;color:var(--gold2);font-size:12px}.empty,.loading{padding:35px;text-align:center;color:var(--muted)}
+#loginView{max-width:440px;margin:9vh auto;padding:0 18px}.login-card{background:linear-gradient(145deg,#24131c,#100b0e);border:1px solid var(--gold);border-radius:18px;padding:32px;box-shadow:0 20px 70px #0008}.login-card .brand{margin-bottom:30px;text-align:center}.login-card h1{font:29px Georgia,serif;color:var(--gold2);text-align:center;margin:0 0 8px}.login-card p{text-align:center;color:var(--muted);line-height:1.6;margin:0 0 24px}.login-card label,.form-grid label{display:block;color:var(--gold2);font-size:12px;margin:13px 0 7px}.login-card .field{width:100%}.login-card .btn{width:100%;margin-top:18px;padding:13px}.notice{padding:11px 13px;border-radius:8px;background:#2a141c;color:#efb3b3;margin-top:14px;line-height:1.5;font-size:13px}.success{color:var(--green)}
+.modal{position:fixed;inset:0;background:#000b;z-index:10;display:grid;place-items:center;padding:15px;overflow:auto}.modal-card{width:min(760px,100%);max-height:94vh;overflow:auto;background:#150d12;border:1px solid var(--gold);border-radius:16px;padding:24px}.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}.modal-head h2{font:26px Georgia,serif;color:var(--gold2);margin:0}.close{background:transparent;border:0;color:var(--gold);font-size:28px}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}.form-grid .full{grid-column:1/-1}.form-grid .field{width:100%}.checkline{display:flex;align-items:center;gap:10px;color:var(--muted);margin-top:15px}.modal-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:22px}
+@media(max-width:900px){.stats{grid-template-columns:repeat(2,1fr)}}@media(max-width:600px){.topbar{height:66px}.brand{font-size:21px}.top-actions{gap:8px}.top-actions #userEmail{display:none}.wrap{padding:25px 4% 55px}.page-title{align-items:start;flex-direction:column}.page-title h1{font-size:30px}.stats{gap:9px}.stat{padding:15px}.stat-value{font-size:26px}.panel{padding:14px}.panel-head{align-items:flex-start;flex-direction:column}.toolbar{width:100%}.toolbar .field{flex:1;min-width:0;width:100%}.form-grid{grid-template-columns:1fr}.form-grid .full{grid-column:auto}.modal-card{padding:18px}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">VELTARO <small>WATCHES · ADMIN</small></div>
+  <div class="top-actions"><span id="userEmail"></span><button id="logoutBtn" class="btn secondary hidden">Déconnexion</button><a class="btn secondary" href="./" target="_blank" rel="noopener">Voir la boutique ↗</a></div>
+</header>
+<section id="loginView">
+  <div class="login-card">
+    <div class="brand">VELTARO <small>WATCHES</small></div>
+    <h1>Espace Administration</h1>
+    <p>Connectez-vous avec votre compte administrateur pour gérer la boutique.</p>
+    <form id="loginForm">
+      <label for="email">Adresse e-mail</label><input class="field" id="email" type="email" autocomplete="username" required>
+      <label for="password">Mot de passe</label><input class="field" id="password" type="password" autocomplete="current-password" required>
+      <button class="btn" id="loginBtn" type="submit">Se connecter</button>
+      <div id="loginNotice" aria-live="polite"></div>
+    </form>
+  </div>
+</section>
+<main id="dashboard" class="wrap hidden">
+  <div class="page-title"><div><div class="eyebrow">Vue d'ensemble</div><h1>Tableau de bord</h1><p class="sub">Bienvenue dans votre espace de gestion VELTARO.</p></div><button class="btn" id="addProductBtn">＋ Ajouter un produit</button></div>
+  <section class="stats">
+    <div class="stat"><div class="stat-label">PRODUITS TOTAL</div><div class="stat-value" id="totalProducts">—</div><div class="stat-note">Catalogue enregistré</div></div>
+    <div class="stat"><div class="stat-label">PRODUITS ACTIFS</div><div class="stat-value" id="activeProducts">—</div><div class="stat-note">Visibles sur la boutique</div></div>
+    <div class="stat"><div class="stat-label">STOCK FAIBLE</div><div class="stat-value" id="lowStock">—</div><div class="stat-note">5 unités ou moins</div></div>
+    <div class="stat"><div class="stat-label">VALEUR DU STOCK</div><div class="stat-value" id="stockValue">—</div><div class="stat-note">Prix catalogue × quantité</div></div>
+  </section>
+  <section class="panel">
+    <div class="panel-head"><h2>Gestion des produits</h2><div class="toolbar"><input id="searchProducts" class="field" placeholder="Rechercher un produit…"><button id="refreshBtn" class="btn secondary">Actualiser</button></div></div>
+    <div id="tableStatus" class="loading">Chargement des produits…</div>
+    <div class="table-wrap"><table id="productsTable" class="hidden"><thead><tr><th>Produit</th><th>Catégorie</th><th>Prix</th><th>Stock</th><th>Statut</th><th>Actions</th></tr></thead><tbody id="productsBody"></tbody></table></div>
+  </section>
+</main>
+<div id="productModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+ <div class="modal-card">
+  <div class="modal-head"><h2 id="modalTitle">Ajouter un produit</h2><button class="close" id="closeModal" aria-label="Fermer">×</button></div>
+  <form id="productForm">
+   <input type="hidden" id="productId">
+   <div class="form-grid">
+    <div><label for="pName">Nom du produit *</label><input class="field" id="pName" required maxlength="120"></div>
+    <div><label for="pSku">Référence SKU</label><input class="field" id="pSku" maxlength="60"></div>
+    <div><label for="pCategory">Catégorie</label><input class="field" id="pCategory" maxlength="80"></div>
+    <div><label for="pPrice">Prix (MAD) *</label><input class="field" id="pPrice" type="number" min="0" step="0.01" required></div>
+    <div><label for="pDiscount">Réduction (%)</label><input class="field" id="pDiscount" type="number" min="0" max="100" step="0.01" value="0"></div>
+    <div><label for="pStock">Stock (unités)</label><input class="field" id="pStock" type="number" min="0" step="1" value="0"></div>
+    <div class="full"><label for="pImage">Lien de l'image (URL)</label><input class="field" id="pImage" type="url" placeholder="https://…"></div>
+    <div class="full"><label for="pDescription">Description</label><textarea class="field" id="pDescription" rows="3" style="width:100%;resize:vertical"></textarea></div>
+   </div>
+   <label class="checkline"><input id="pActive" type="checkbox" checked> Produit actif et visible sur la boutique</label>
+   <div id="formNotice" aria-live="polite"></div>
+   <div class="modal-actions"><button type="button" class="btn secondary" id="cancelModal">Annuler</button><button type="submit" class="btn" id="saveProductBtn">Enregistrer</button></div>
+  </form>
+ </div>
+</div>
+<script>
+(function(){
+"use strict";
+const SUPABASE_URL="https://rulvukfpyxwvsfjfbhve.supabase.co";
+const SUPABASE_KEY="sb_publishable_AVXp5Dy2GfOGPmVmlsakEg_mfoXugLV";
+const ADMIN_UID="06342b8d-7b90-43d2-a17d-99121afb7922";
+const $=id=>document.getElementById(id);
+const money=n=>new Intl.NumberFormat("fr-MA",{style:"currency",currency:"MAD",maximumFractionDigits:2}).format(Number(n)||0);
+const escapeHTML=value=>String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+const imageURL=value=>{try{const u=new URL(value);return ["http:","https:"].includes(u.protocol)?u.href:""}catch{return ""}};
+let supabase=null,products=[];
+function message(target,text,ok=false){$(target).innerHTML=text?'<div class="notice '+(ok?'success':'')+'">'+escapeHTML(text)+'</div>':""}
+function showLogin(){ $("loginView").classList.remove("hidden");$("dashboard").classList.add("hidden");$("logoutBtn").classList.add("hidden");$("userEmail").textContent=""; }
+function showDashboard(user){$("loginView").classList.add("hidden");$("dashboard").classList.remove("hidden");$("logoutBtn").classList.remove("hidden");$("userEmail").textContent=user.email||"Administrateur";loadProducts();}
+async function verifySession(){
+ const {data:{session},error}=await supabase.auth.getSession();
+ if(error||!session){showLogin();return}
+ const {data:{user},error:userError}=await supabase.auth.getUser();
+ if(userError||!user||user.id!==ADMIN_UID){await supabase.auth.signOut();showLogin();message("loginNotice","Ce compte n'a pas les droits administrateur.");return}
+ showDashboard(user);
+}
+function renderStats(){
+ const active=products.filter(p=>p.is_active===true);
+ const low=active.filter(p=>Number(p.stock||0)<=5);
+ const value=products.reduce((sum,p)=>sum+Number(p.price||0)*Number(p.stock||0),0);
+ $("totalProducts").textContent=products.length;
+ $("activeProducts").textContent=active.length;
+ $("lowStock").textContent=low.length;
+ $("stockValue").textContent=money(value);
+}
+function renderProducts(){
+ const term=$("searchProducts").value.trim().toLowerCase();
+ const list=products.filter(p=>[p.name,p.sku,p.category].some(v=>String(v||"").toLowerCase().includes(term)));
+ $("tableStatus").classList.toggle("hidden",list.length>0);
+ $("tableStatus").textContent=list.length?"":(products.length?"Aucun résultat pour cette recherche.":"Aucun produit enregistré.");
+ $("productsTable").classList.toggle("hidden",list.length===0);
+ $("productsBody").innerHTML=list.map(p=>{
+  const src=imageURL(p.image_url||p.imageUR);
+  return '<tr><td><div class="prod">'+(src?'<img class="thumb" src="'+escapeHTML(src)+'" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'">':'<div class="thumb"></div>')+'<div><div class="prod-name">'+escapeHTML(p.name)+'</div><div class="muted">'+escapeHTML(p.sku||"Sans SKU")+'</div></div></div></td><td>'+escapeHTML(p.category||"—")+'</td><td>'+money(p.price)+'</td><td>'+Number(p.stock||0)+'</td><td><span class="pill '+(p.is_active?"":"off")+'">'+(p.is_active?"Actif":"Désactivé")+'</span></td><td><div class="row-actions"><button class="small-btn" data-edit="'+p.id+'">Modifier</button><button class="small-btn" data-toggle="'+p.id+'">'+(p.is_active?"Désactiver":"Activer")+'</button></div></td></tr>';
+ }).join("");
+}
+async function loadProducts(){
+ $("tableStatus").classList.remove("hidden");$("tableStatus").textContent="Chargement des produits…";$("productsTable").classList.add("hidden");
+ const {data,error}=await supabase.from("products").select("*").order("created_at",{ascending:false});
+ if(error){$("tableStatus").textContent="Impossible de charger les produits. Vérifiez les autorisations et réessayez.";return}
+ products=data||[];renderStats();renderProducts();
+}
+function openModal(product){
+ $("productForm").reset();message("formNotice","");$("productId").value=product?.id||"";
+ $("modalTitle").textContent=product?"Modifier le produit":"Ajouter un produit";
+ $("pName").value=product?.name||"";$("pSku").value=product?.sku||"";
+ $("pCategory").value=product?.category||"";$("pPrice").value=product?.price??"";
+ $("pDiscount").value=product?.discount??0;$("pStock").value=product?.stock??0;
+ $("pImage").value=product?.image_url||product?.imageUR||"";
+ $("pDescription").value=product?.description||"";$("pActive").checked=product?product.is_active!==false:true;
+ $("productModal").classList.remove("hidden");$("pName").focus();
+}
+function closeModal(){$("productModal").classList.add("hidden")}
+$("loginForm").addEventListener("submit",async e=>{
+ e.preventDefault();message("loginNotice","");$("loginBtn").disabled=true;$("loginBtn").textContent="Connexion…";
+ const {data,error}=await supabase.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});
+ $("loginBtn").disabled=false;$("loginBtn").textContent="Se connecter";
+ if(error){message("loginNotice","Connexion impossible. Vérifiez votre e-mail et votre mot de passe.");return}
+ if(!data.user||data.user.id!==ADMIN_UID){await supabase.auth.signOut();message("loginNotice","Ce compte n'a pas les droits administrateur.");return}
+ showDashboard(data.user);
+});
+$("logoutBtn").addEventListener("click",async()=>{await supabase.auth.signOut();showLogin()});
+$("addProductBtn").addEventListener("click",()=>openModal(null));
+$("closeModal").addEventListener("click",closeModal);$("cancelModal").addEventListener("click",closeModal);
+$("productModal").addEventListener("click",e=>{if(e.target===$("productModal"))closeModal()});
+$("refreshBtn").addEventListener("click",loadProducts);
+$("searchProducts").addEventListener("input",renderProducts);
+$("productsBody").addEventListener("click",async e=>{
+ const edit=e.target.closest("[data-edit]");const toggle=e.target.closest("[data-toggle]");
+ if(edit){const p=products.find(x=>x.id===edit.dataset.edit);if(p)openModal(p)}
+ if(toggle){const p=products.find(x=>x.id===toggle.dataset.toggle);if(!p)return;toggle.disabled=true;
+  const {error}=await supabase.from("products").update({is_active:!p.is_active}).eq("id",p.id);
+  if(error)alert("Impossible de modifier le statut du produit.");await loadProducts();
+ }
+});
+$("productForm").addEventListener("submit",async e=>{
+ e.preventDefault();const price=Number($("pPrice").value),discount=Number($("pDiscount").value||0),stock=Number($("pStock").value||0);
+ if(!Number.isFinite(price)||price<0||discount<0||discount>100||stock<0||!Number.isInteger(stock)){message("formNotice","Vérifiez le prix, la réduction et le stock.");return}
+ const rawImage=$("pImage").value.trim();if(rawImage&&!imageURL(rawImage)){message("formNotice","Le lien de l'image doit commencer par https:// ou http://");return}
+ const payload={name:$("pName").value.trim(),sku:$("pSku").value.trim()||null,category:$("pCategory").value.trim()||null,price,discount,stock,image_url:rawImage||null,description:$("pDescription").value.trim()||null,is_active:$("pActive").checked};
+ const id=$("productId").value;$("saveProductBtn").disabled=true;$("saveProductBtn").textContent="Enregistrement…";message("formNotice","");
+ let result;
+ if(id)result=await supabase.from("products").update(payload).eq("id",id);
+ else result=await supabase.from("products").insert(payload);
+ $("saveProductBtn").disabled=false;$("saveProductBtn").textContent="Enregistrer";
+ if(result.error){message("formNotice",result.error.code==="23505"?"Cette référence SKU existe déjà.":"Enregistrement impossible. Vérifiez les champs et les autorisations.");return}
+ closeModal();await loadProducts();
+});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeModal()});
+try{
+ if(!window.supabase||typeof window.supabase.createClient!=="function")throw new Error("Client Supabase indisponible");
+ supabase=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+ supabase.auth.onAuthStateChange((event,session)=>{if(event==="SIGNED_OUT")showLogin();});
+ verifySession();
+}catch(e){showLogin();message("loginNotice","Le service de connexion est momentanément indisponible.")}
+})();
+</script>
+</body>
+</html>
