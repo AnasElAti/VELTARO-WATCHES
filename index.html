@@ -228,6 +228,15 @@ body.light-theme .back-to-top{background:linear-gradient(135deg,#800020,#4b0015)
 }
 @media(prefers-reduced-motion:reduce){.veltaro-loader,.loader-line:after,.back-to-top{animation:none!important;transition:none!important}}
 
+
+/* RECENTLY VIEWED — discreet luxury strip */
+.recently-viewed{display:none;padding:58px 5% 66px;background:linear-gradient(145deg,#160b10,#090809);border-top:1px solid #800020;border-bottom:1px solid #392027}
+.recently-viewed.visible{display:block}.recently-viewed .section-heading{margin-bottom:30px}.recent-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;max-width:1250px;margin:auto}
+.recent-card{min-width:0;background:linear-gradient(150deg,#241018,#0d090b);border:1px solid #5a2635;cursor:pointer;transition:border-color .2s,transform .2s;overflow:hidden}
+.recent-card:hover{border-color:var(--gold);transform:translateY(-3px)}.recent-card img{width:100%;height:170px;object-fit:contain;background:radial-gradient(ellipse at center,#800020,#100b0d);display:block;padding:10px}
+.recent-card-info{padding:13px 15px}.recent-card-info span{color:var(--gold);font-size:10px;letter-spacing:1.5px;text-transform:uppercase}.recent-card-info h3{font:17px Georgia,serif;margin-top:7px;color:#f5eadd;overflow-wrap:anywhere}
+@media(max-width:720px){.recently-viewed{padding:42px 5%}.recent-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.recent-card img{height:135px}.recent-card-info{padding:11px}.recent-card-info h3{font-size:15px}}
+@media(prefers-reduced-motion:reduce){.recent-card{transition:none}}
 </style>
 </head>
 <body>
@@ -274,6 +283,8 @@ body.light-theme .back-to-top{background:linear-gradient(135deg,#800020,#4b0015)
 <button class="favorites-toggle" id="favorites-toggle" type="button" onclick="toggleFavoritesView()">♡ Favorites</button><button class="filter-control" type="button" onclick="resetCollectionFilters()">Reset filters</button>
 </div></div>
 <p class="status" id="status" role="status" aria-live="polite">Loading our collection...</p><div id="products"></div></section>
+
+<section class="recently-viewed" id="recently-viewed" aria-labelledby="recently-viewed-title"><div class="section-heading"><p>YOUR PERSONAL SELECTION</p><h2 id="recently-viewed-title">RECENTLY VIEWED</h2><div class="gold-rule"></div></div><div class="recent-grid" id="recently-viewed-grid"></div></section>
 <section class="about-contact"><div id="about"><h2>About VELTARO</h2><p>Timeless design. Distinctive character. Discover watches selected to complement your style and make every moment count.</p></div><div id="contact"><h2>Contact</h2><p>Questions about a watch or an order? Contact our team directly through WhatsApp and we will be happy to help.</p><a class="shop-now contact-cta" href="https://wa.me/212642435831?text=Hello%20VELTARO%20WATCHES%2C%20I%20have%20a%20question." target="_blank" rel="noopener noreferrer">Chat with us <span>→</span></a></div></section>
 </main>
 <footer class="site-footer"><strong>VELTARO WATCHES</strong><p>Timeless Elegance. Lasting Impression.</p><p>© 2026 VELTARO WATCHES. All rights reserved.</p></footer>
@@ -298,6 +309,8 @@ let selectedGender = null;
 let activeProductType = "all";
 let favoritesOnly = false;
 let favoriteIds = [];
+let recentlyViewedIds = [];
+try { recentlyViewedIds = JSON.parse(localStorage.getItem("veltaro-recently-viewed") || "[]"); if (!Array.isArray(recentlyViewedIds)) recentlyViewedIds = []; else recentlyViewedIds = recentlyViewedIds.map(String).slice(0,4); } catch (_) { recentlyViewedIds = []; }
 try { favoriteIds = JSON.parse(localStorage.getItem("veltaro-favorites") || "[]"); if (!Array.isArray(favoriteIds)) favoriteIds = []; else favoriteIds = favoriteIds.map(String); } catch (_) { favoriteIds = []; }
 
 
@@ -483,7 +496,32 @@ function openImageViewer(src, alt) {
   document.body.appendChild(viewer);
   viewer.querySelector(".image-viewer-close").focus();
 }
+function renderRecentlyViewed() {
+  const section = document.getElementById("recently-viewed");
+  const grid = document.getElementById("recently-viewed-grid");
+  if (!section || !grid) return;
+  const recent = recentlyViewedIds.map(id => allProducts.find(product => productKey(product) === id)).filter(Boolean).slice(0,4);
+  if (!recent.length) { section.classList.remove("visible"); grid.innerHTML = ""; return; }
+  section.classList.add("visible");
+  grid.innerHTML = recent.map((product,index) => {
+    const src = productImage(product);
+    return '<article class="recent-card" data-recent-index="'+index+'" tabindex="0" role="button" aria-label="View '+escapeHTML(product.name)+'">'+(src ? '<img src="'+escapeHTML(src)+'" alt="'+escapeHTML(product.name)+'" loading="lazy" onerror="this.style.display=\'none\'">' : '<div class="recent-card-image-placeholder">⌚</div>')+'<div class="recent-card-info"><span>'+escapeHTML(product.category || "VELTARO COLLECTION")+'</span><h3>'+escapeHTML(product.name)+'</h3></div></article>';
+  }).join("");
+  grid.querySelectorAll(".recent-card").forEach(card => {
+    const open = () => { const product = recent[Number(card.dataset.recentIndex)]; if (product) showProductDetails(product); };
+    card.addEventListener("click", open);
+    card.addEventListener("keydown", event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); open(); } });
+  });
+}
+function trackRecentlyViewed(product) {
+  const key = productKey(product);
+  if (!key) return;
+  recentlyViewedIds = [key, ...recentlyViewedIds.filter(id => id !== key)].slice(0,4);
+  try { localStorage.setItem("veltaro-recently-viewed", JSON.stringify(recentlyViewedIds)); } catch (_) {}
+  renderRecentlyViewed();
+}
 function showProductDetails(product) {
+  trackRecentlyViewed(product);
   document.querySelectorAll(".detail-overlay").forEach(el => el.remove());
   const overlay = document.createElement("div");
   overlay.className = "detail-overlay";
@@ -648,6 +686,7 @@ async function loadProducts() {
     const { data, error } = await client.from("products").select("*").eq("is_active", true).order("created_at", { ascending: false });
     if (error) throw error;
     allProducts = Array.isArray(data) ? data : [];
+    renderRecentlyViewed();
     if (selectedGender) buildCollectionFilters();
     if (allProducts.length) {
       const hero = document.getElementById("hero-watch");
