@@ -796,7 +796,10 @@ function syncPageScroll() {
   const cartOpen = document.getElementById("cart-overlay")?.classList.contains("open");
   const detailsOpen = Boolean(document.querySelector(".detail-overlay"));
   const imageViewerOpen = Boolean(document.querySelector(".image-viewer"));
-  document.body.style.overflow = cartOpen || detailsOpen || imageViewerOpen ? "hidden" : "";
+  const modalOpen = Boolean(document.querySelector(
+    ".checkout-overlay, .tracking-overlay, .order-confirm-overlay"
+  ));
+  document.body.style.overflow = cartOpen || detailsOpen || imageViewerOpen || modalOpen ? "hidden" : "";
 }
 function escapeHTML(value) {
   return String(value ?? "").replace(/[&<>"']/g, char => ({
