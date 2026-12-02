@@ -10,7 +10,7 @@
 :root{--bg:#080708;--panel:#140d11;--panel2:#1c1016;--wine:#800020;--gold:#d5ad68;--gold2:#f0d18e;--muted:#b9a99b;--line:#4a2633;--white:#f7efe8;--green:#74c69d;--red:#e58b8b}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% 0%,#2b101b 0,transparent 38%),var(--bg);color:var(--white);font:15px Arial,sans-serif;min-height:100vh}button,input,textarea,select{font:inherit}button{cursor:pointer}.hidden{display:none!important}
 .topbar{height:76px;padding:0 4%;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);background:#090709eF;position:sticky;top:0;z-index:5}.brand{font:26px Georgia,serif;letter-spacing:3px;color:var(--gold)}.brand small{display:block;font:9px Arial;letter-spacing:5px;text-align:center;margin-top:4px}.top-actions{display:flex;align-items:center;gap:16px;color:var(--muted)}.btn{border:1px solid var(--gold);background:linear-gradient(110deg,var(--wine),#4b0015);color:#fff;padding:11px 17px;border-radius:9px}.btn.secondary{background:transparent;color:var(--gold)}.btn.danger{border-color:#7d303c;background:#2a1017;color:#f0a0a0}.btn:disabled{opacity:.5;cursor:not-allowed}
-.wrap{max-width:1440px;margin:0 auto;padding:32px 4% 70px}.page-title{display:flex;justify-content:space-between;align-items:end;gap:15px;margin-bottom:28px}.eyebrow{color:var(--gold);letter-spacing:3px;font-size:11px;text-transform:uppercase}.page-title h1{font:36px Georgia,serif;margin:8px 0 5px}.sub{color:var(--muted);margin:0}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:25px}.stat,.panel{background:linear-gradient(145deg,#21121a,#100b0e);border:1px solid var(--line);border-radius:14px}.stat{padding:21px}.stat-label{font-size:12px;color:var(--muted);letter-spacing:1px}.stat-value{font:32px Georgia,serif;color:var(--gold2);margin-top:12px}.stat-note{font-size:12px;color:var(--muted);margin-top:5px}
+.wrap{max-width:1440px;margin:0 auto;padding:32px 4% 70px}.page-title{display:flex;justify-content:space-between;align-items:end;gap:15px;margin-bottom:28px}.eyebrow{color:var(--gold);letter-spacing:3px;font-size:11px;text-transform:uppercase}.page-title h1{font:36px Georgia,serif;margin:8px 0 5px}.sub{color:var(--muted);margin:0}.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:16px;margin-bottom:25px}.stat,.panel{background:linear-gradient(145deg,#21121a,#100b0e);border:1px solid var(--line);border-radius:14px}.stat{padding:21px}.stat-label{font-size:12px;color:var(--muted);letter-spacing:1px}.stat-value{font:32px Georgia,serif;color:var(--gold2);margin-top:12px}.stat-note{font-size:12px;color:var(--muted);margin-top:5px}
 .panel{padding:22px;margin-bottom:22px}.panel-head{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:18px}.panel h2{font:24px Georgia,serif;margin:0;color:var(--gold2)}.toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.field{background:#0b080a;border:1px solid #593345;border-radius:8px;color:#fff;padding:11px 12px;min-width:180px;outline:none}.field:focus{border-color:var(--gold)}.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:760px}th{text-align:left;color:var(--gold);font-size:11px;letter-spacing:1px;text-transform:uppercase;padding:13px 12px;border-bottom:1px solid var(--line)}td{padding:13px 12px;border-bottom:1px solid #34202a;color:#eee;vertical-align:middle}.prod{display:flex;align-items:center;gap:12px;min-width:210px}.thumb{width:52px;height:52px;object-fit:contain;background:#eee5d8;border-radius:8px}.prod-name{font-weight:bold}.muted{color:var(--muted);font-size:12px;margin-top:5px}.pill{display:inline-block;padding:5px 9px;border-radius:30px;background:#2c1820;color:var(--gold2);font-size:11px}.pill.off{color:#e6a0a0;background:#35151c}.row-actions{display:flex;gap:7px}.small-btn{padding:7px 10px;border-radius:7px;border:1px solid var(--line);background:#1a1015;color:var(--gold2);font-size:12px}.empty,.loading{padding:35px;text-align:center;color:var(--muted)}
 #loginView{max-width:440px;margin:9vh auto;padding:0 18px}.login-card{background:linear-gradient(145deg,#24131c,#100b0e);border:1px solid var(--gold);border-radius:18px;padding:32px;box-shadow:0 20px 70px #0008}.login-card .brand{margin-bottom:30px;text-align:center}.login-card h1{font:29px Georgia,serif;color:var(--gold2);text-align:center;margin:0 0 8px}.login-card p{text-align:center;color:var(--muted);line-height:1.6;margin:0 0 24px}.login-card label,.form-grid label{display:block;color:var(--gold2);font-size:12px;margin:13px 0 7px}.login-card .field{width:100%}.login-card .btn{width:100%;margin-top:18px;padding:13px}.notice{padding:11px 13px;border-radius:8px;background:#2a141c;color:#efb3b3;margin-top:14px;line-height:1.5;font-size:13px}.success{color:var(--green)}
 .modal{position:fixed;inset:0;background:#000b;z-index:10;display:grid;place-items:center;padding:15px;overflow:auto}.modal-card{width:min(760px,100%);max-height:94vh;overflow:auto;background:#150d12;border:1px solid var(--gold);border-radius:16px;padding:24px}.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}.modal-head h2{font:26px Georgia,serif;color:var(--gold2);margin:0}.close{background:transparent;border:0;color:var(--gold);font-size:28px}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}.form-grid .full{grid-column:1/-1}.form-grid .field{width:100%}.checkline{display:flex;align-items:center;gap:10px;color:var(--muted);margin-top:15px}.modal-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:22px}
@@ -37,6 +37,14 @@
 @media(max-width:600px){.order-detail-grid{grid-template-columns:1fr}.order-detail-box.full{grid-column:auto}}
 
 .stock-chip{display:inline-flex;align-items:center;padding:5px 9px;border:1px solid #5b4934;border-radius:30px;background:#1c1510;color:#e6c98d;font-size:11px;white-space:nowrap}.stock-chip[data-stock="low"]{border-color:#80642f;background:#292012;color:#f3d58e}.stock-chip[data-stock="out"]{border-color:#85404a;background:#2a1218;color:#efabb2}.stock-chip[data-stock="untracked"]{border-color:#51424a;background:#1c171b;color:#c6b9c0}
+
+.zone-form{display:grid;grid-template-columns:1.2fr 1fr auto auto auto;align-items:end;gap:12px;margin:15px 0}
+.zone-form label{display:grid;gap:7px;color:var(--gold2);font-size:12px}
+.zone-active{display:flex!important;align-items:center;gap:8px;min-height:42px}
+.zone-active input{accent-color:var(--wine)}.zone-form .btn{white-space:nowrap}
+.review-preview{max-width:340px;white-space:normal;line-height:1.5;color:#d8c9bc}
+@media(max-width:800px){.zone-form{grid-template-columns:1fr 1fr}.zone-form .btn{width:100%}}
+@media(max-width:600px){.zone-form{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -64,6 +72,9 @@
     <div class="stat"><div class="stat-label">PRODUITS ACTIFS</div><div class="stat-value" id="activeProducts">—</div><div class="stat-note">Visibles sur la boutique</div></div>
     <div class="stat"><div class="stat-label">STOCK FAIBLE</div><div class="stat-value" id="lowStock">—</div><div class="stat-note">5 unités ou moins</div></div>
     <div class="stat"><div class="stat-label">VALEUR DU STOCK</div><div class="stat-value" id="stockValue">—</div><div class="stat-note">Prix catalogue × quantité</div></div>
+    <div class="stat"><div class="stat-label">COMMANDES</div><div class="stat-value" id="totalOrders">—</div><div class="stat-note">Toutes les commandes</div></div>
+    <div class="stat"><div class="stat-label">À TRAITER</div><div class="stat-value" id="pendingOrders">—</div><div class="stat-note">Nouvelles commandes</div></div>
+    <div class="stat"><div class="stat-label">CHIFFRE LIVRÉ</div><div class="stat-value" id="deliveredRevenue">—</div><div class="stat-note">Commandes livrées uniquement</div></div>
   </section>
   <section class="panel">
     <div class="panel-head"><h2>Gestion des produits</h2><div class="toolbar"><input id="searchProducts" class="field" placeholder="Rechercher un produit…"><button id="refreshBtn" class="btn secondary">Actualiser</button></div></div>
@@ -88,6 +99,24 @@
     </div>
     <div id="ordersStatus" class="loading">Chargement des commandes…</div>
     <div class="table-wrap"><table id="ordersTable" class="hidden"><thead><tr><th>Référence</th><th>Client</th><th>Articles</th><th>Total</th><th>Date</th><th>Statut</th><th>Détails</th></tr></thead><tbody id="ordersBody"></tbody></table></div>
+  </section>
+  <section class="panel" id="shippingPanel">
+    <div class="panel-head"><div><h2>Zones et frais de livraison</h2><div class="muted">Ajoutez les villes desservies et fixez le tarif en MAD.</div></div><button class="btn secondary" id="refreshZonesBtn" type="button">Actualiser</button></div>
+    <form id="shippingZoneForm" class="zone-form">
+      <input type="hidden" id="zoneId">
+      <label>Ville<input class="field" id="zoneCity" required maxlength="60" placeholder="Ex. Salé"></label>
+      <label>Frais (MAD)<input class="field" id="zoneFee" required type="number" min="0" step="0.01" placeholder="0.00"></label>
+      <label class="zone-active"><input id="zoneActive" type="checkbox" checked> Active</label>
+      <button class="btn" id="saveZoneBtn" type="submit">Ajouter la ville</button>
+      <button class="btn secondary" id="cancelZoneEdit" type="button">Annuler</button>
+    </form>
+    <div id="zonesNotice" aria-live="polite"></div><div id="zonesStatus" class="loading">Chargement des villes…</div>
+    <div class="table-wrap"><table id="zonesTable" class="hidden"><thead><tr><th>Ville</th><th>Frais</th><th>Statut</th><th>Actions</th></tr></thead><tbody id="zonesBody"></tbody></table></div>
+  </section>
+  <section class="panel" id="reviewsPanel">
+    <div class="panel-head"><div><h2>Avis clients</h2><div class="muted" id="reviewsCount">Modérez les avis avant publication.</div></div><button class="btn secondary" id="refreshReviewsBtn" type="button">Actualiser</button></div>
+    <div id="reviewsStatus" class="loading">Chargement des avis…</div>
+    <div class="table-wrap"><table id="reviewsTable" class="hidden"><thead><tr><th>Produit</th><th>Client</th><th>Note</th><th>Avis</th><th>Statut</th><th>Actions</th></tr></thead><tbody id="reviewsBody"></tbody></table></div>
   </section>
 </main>
 <div id="orderModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="orderModalTitle">
