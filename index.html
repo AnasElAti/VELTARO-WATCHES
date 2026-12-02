@@ -245,6 +245,64 @@ body.light-theme .back-to-top{background:linear-gradient(135deg,#800020,#4b0015)
 @media(max-width:720px){.recently-viewed{padding:42px 5%}.recent-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.recent-card img{height:135px}.recent-card-info{padding:11px}.recent-card-info h3{font-size:15px}}
 @media(prefers-reduced-motion:reduce){.recent-card{transition:none}}
 .detail-description{white-space:pre-line;line-height:1.9}
+
+/* PRODUCT IMAGE FINISH — CONSISTENT STUDIO PRESENTATION */
+.product-image{
+  height:clamp(285px,29vw,360px);
+  min-height:285px;
+  display:grid;
+  place-items:center;
+  background:
+    radial-gradient(ellipse at 50% 38%,rgba(255,255,255,.10),transparent 56%),
+    linear-gradient(145deg,#321521 0%,#1c0d14 58%,#10090e 100%);
+}
+.product-image img{
+  width:100%;
+  height:100%;
+  min-height:0;
+  max-width:100%;
+  max-height:100%;
+  object-fit:contain;
+  object-position:center;
+  padding:clamp(16px,3vw,30px);
+  opacity:0;
+  transform:scale(.985);
+  transition:opacity .25s ease,transform .35s ease,filter .35s ease;
+}
+.product-image img.is-loaded{opacity:1;transform:scale(1)}
+.product-image-placeholder,.detail-image-placeholder{
+  position:relative;z-index:1;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:12px;
+  width:100%;height:100%;min-height:inherit;color:#d5ad68;
+  font:clamp(64px,9vw,100px) Georgia,serif;
+  background:radial-gradient(ellipse at center,rgba(128,0,32,.22),transparent 68%);
+}
+.product-image-placeholder:after,.detail-image-placeholder span{
+  content:"";font:10px Arial,sans-serif;letter-spacing:3px;color:#c6a778;
+}
+.detail-photo{
+  min-height:420px;
+  background:radial-gradient(ellipse at 50% 40%,#f0e6d8 0%,#d8cbbb 72%,#bba995 100%);
+}
+.detail-photo img{
+  width:100%;height:100%;max-height:560px;object-fit:contain;
+  padding:clamp(18px,3vw,36px);opacity:0;
+  transition:opacity .25s ease;
+}
+.detail-photo img.is-loaded{opacity:1}
+.detail-image-placeholder{min-height:420px;color:#800020;background:radial-gradient(ellipse at center,#f0e6d8,#c8b9aa)}
+.detail-image-placeholder span{color:#80664b}
+.recent-card img{background:linear-gradient(145deg,#321521,#10090e);padding:16px;object-fit:contain}
+@media(max-width:720px){
+  .product-image{height:300px;min-height:300px}
+  .product-image img{padding:18px}
+  .detail-photo,.detail-image-placeholder{min-height:280px}
+  .detail-photo img{max-height:380px;padding:18px}
+}
+@media(prefers-reduced-motion:reduce){
+  .product-image img,.detail-photo img{transition:none}
+}
+
 </style>
 </head>
 <body>
@@ -350,8 +408,16 @@ function initializeVisualFeatures(){
 function hideVeltaroLoader(){document.getElementById("veltaro-loader")?.classList.add("is-hidden")}
 
 function safeImageUrl(value) {
-  const url = String(value ?? "").trim();
-  return /^https?:\/\//i.test(url) ? url : "";
+  const raw = String(value ?? "").trim();
+  if (!/^https?:\/\//i.test(raw)) return "";
+  try {
+    const parsed = new URL(raw);
+    const host = parsed.hostname.toLowerCase();
+    if (host === "share.google" || host === "drive.google.com" || host === "photos.google.com") return "";
+    return parsed.href;
+  } catch (_) {
+    return "";
+  }
 }
 function productImage(product) {
   return safeImageUrl(product?.image_url || product?.image || product?.imageUR);
@@ -535,7 +601,7 @@ function showProductDetails(product) {
   overlay.className = "detail-overlay";
   const unavailable = isOutOfStock(product);
   overlay.innerHTML = `<button class="detail-close" aria-label="Close details">✕ &nbsp; BACK TO SHOP</button>
-    <div class="detail-layout"><div class="detail-photo"><img src="${escapeHTML(productImage(product))}" alt="${escapeHTML(product.name)}" onerror="this.style.display='none';this.parentElement.classList.add('no-image')"></div>
+    <div class="detail-layout"><div class="detail-photo ${productImage(product) ? "" : "no-image"}">${productImage(product) ? `<img src="${escapeHTML(productImage(product))}" alt="${escapeHTML(product.name)}" onload="this.classList.add('is-loaded')" onerror="this.style.display='none';this.parentElement.classList.add('no-image')">` : '<div class="detail-image-placeholder">⌚<span>IMAGE COMING SOON</span></div>'}</div>
     <div class="detail-info"><div class="detail-category">${escapeHTML(product.category || "VELTARO COLLECTION")}</div>
     <h1>${escapeHTML(product.name)}</h1><div class="detail-price">${formatMoney(getFinalPrice(product))}</div>
     <p class="detail-description">${escapeHTML(product.description || "A timeless piece selected for distinctive style and everyday elegance.")}</p>
@@ -581,8 +647,9 @@ function renderProducts(products) {
     const unavailable = isOutOfStock(product);
     const key = productKey(product);
     const favorite = favoriteIds.includes(key);
+    const image = productImage(product);
     return `<article class="product"><button class="favorite-btn ${favorite ? "active" : ""}" type="button" data-favorite-index="${index}" aria-label="${favorite ? "Remove from favorites" : "Add to favorites"}">${favorite ? "♥" : "♡"}</button>${getDiscount(product) > 0 ? '<span class="product-badge">SPECIAL OFFER</span>' : ""}
-      <div class="product-image" data-product-index="${index}"><img src="${escapeHTML(productImage(product))}" alt="${escapeHTML(product.name)}" loading="lazy" decoding="async" onerror="this.style.display='none';this.parentElement.classList.add('no-image')"></div>
+      <div class="product-image ${image ? "" : "no-image"}" data-product-index="${index}">${image ? `<img src="${escapeHTML(image)}" alt="${escapeHTML(product.name)}" loading="lazy" decoding="async" onload="this.classList.add('is-loaded')" onerror="this.style.display='none';this.parentElement.classList.add('no-image')">` : '<div class="product-image-placeholder" aria-label="Image coming soon">⌚</div>'}</div>
       <div class="product-info"><div class="category">${escapeHTML(product.category || "WATCHES")}</div><h3>${escapeHTML(product.name)}</h3>
       <div class="price">${formatMoney(getFinalPrice(product))} ${discount > 0 ? `<span class="old-price">${formatMoney(product.price)}</span><span class="discount">-${discount}%</span>` : ""}</div>
       <div class="product-actions"><button class="add-card" data-index="${index}" ${unavailable ? "disabled" : ""}>${unavailable ? "OUT OF STOCK" : "ADD TO CART"}</button><button class="wa-card" data-index="${index}" ${unavailable ? "disabled" : ""}>WHATSAPP ORDER</button></div></div></article>`;
