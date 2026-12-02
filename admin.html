@@ -286,13 +286,19 @@ $("orderUpdateForm").addEventListener("submit",async e=>{
  if(!id||!Object.prototype.hasOwnProperty.call(ORDER_STATUSES,status))return;
  const button=$("saveOrderBtn");button.disabled=true;button.textContent="Enregistrement…";message("orderNotice","");
  try{
-  const {error}=await supabase.from("orders").update({status,admin_notes:notes||null,updated_at:new Date().toISOString()}).eq("id",id);
+  const {error}=await supabase.rpc("admin_update_order_status",{
+   p_order_id:id,
+   p_status:status,
+   p_admin_notes:notes||null
+  });
   if(error)throw error;
-  await loadOrders();
+  await Promise.all([loadOrders(),loadProducts()]);
   closeOrderModal();
  }catch(error){
   console.error("VELTARO admin order update:",error);
-  message("orderNotice","Impossible d'enregistrer les modifications. Vérifiez votre connexion et réessayez.");
+  const detail=String(error?.message||"");
+  const notice=detail.includes("Insufficient stock")?"Stock insuffisant pour confirmer cette commande. Vérifiez les quantités disponibles.":detail.includes("transition is not allowed")?"Ce changement de statut n'est pas autorisé. Respectez l'ordre des étapes de livraison.":"Impossible d'enregistrer les modifications. Vérifiez votre connexion et réessayez.";
+  message("orderNotice",notice);
  }finally{
   button.disabled=false;button.textContent="Enregistrer les modifications";
  }
