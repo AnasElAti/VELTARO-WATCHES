@@ -640,6 +640,14 @@ body.light-theme .detail-close{background:#fff8ef;color:#800020}
 .tracking-result strong{color:#f0d18e}.tracking-steps{display:grid;gap:8px;margin-top:12px}
 .tracking-step{padding:8px 10px;border-left:2px solid #5d3b46;color:#a9978b}.tracking-step.current{border-color:#d5ad68;color:#f0d18e;background:#ffffff08}
 
+
+.checkout-card select{display:block;width:100%;min-height:46px;padding:12px 13px;border:1px solid #604333;border-radius:2px;background:#0b080a;color:#fff4e8;font:14px Arial,sans-serif}
+.checkout-price-breakdown{margin:18px 0;padding:14px 16px;border:1px solid #5b3742;background:#0d090c}
+.checkout-price-breakdown>div{display:flex;justify-content:space-between;gap:12px;padding:6px 0;color:#d8c8b8;font-size:13px}
+.checkout-price-breakdown strong{color:#f0d18e}
+.checkout-price-breakdown .checkout-grand-total{border-top:1px solid #63424b;margin-top:7px;padding-top:12px;font-size:16px;color:#fff}
+.checkout-delivery-summary{margin-top:7px;color:#c8ad86;font-size:11px;line-height:1.5}
+
 </style>
 </head>
 <body>
@@ -880,12 +888,14 @@ function openWhatsApp(message) {
   const url = "https://wa.me/" + WHATSAPP_NUMBER + "?text=" + encodeURIComponent(message);
   window.open(url, "_blank", "noopener,noreferrer");
 }
-function checkoutWhatsApp() {
+async function checkoutWhatsApp() {
   if (!cartItems.length) {
     alert("Your cart is empty.");
     return;
   }
 
+  await loadShippingZones();
+  if (!shippingZones.length) { alert("Delivery cities are not configured yet. Please contact VELTARO WATCHES."); return; }
   document.querySelector(".checkout-overlay")?.remove();
   const overlay = document.createElement("div");
   overlay.className = "checkout-overlay";
@@ -1029,6 +1039,13 @@ function checkoutWhatsApp() {
   });
 
   overlay.querySelector("#checkout-name").focus();
+}
+async function loadShippingZones(){
+ try{
+  const {data,error}=await getSupabaseClient().from("shipping_zones").select("id,city,delivery_fee,is_active").eq("is_active",true).order("city");
+  if(error)throw error;
+  shippingZones=Array.isArray(data)?data:[];
+ }catch(error){shippingZones=[];console.error("VELTARO shipping zones:",error);}
 }
 async function loadProductReviews(productId,overlay){
  const list=overlay.querySelector("#product-reviews-list"),average=overlay.querySelector("#reviews-average");
