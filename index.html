@@ -439,6 +439,58 @@ body.light-theme .back-to-top{background:linear-gradient(135deg,#800020,#4b0015)
   .checkout-card h2{font-size:29px}
 }
 
+
+/* VELTARO PRODUCT COLLECTION — refined product-card hierarchy */
+#products{grid-template-columns:repeat(auto-fit,minmax(min(100%,255px),1fr));gap:clamp(14px,2vw,24px);align-items:stretch}
+.product{position:relative;display:flex;flex-direction:column;min-width:0;border-radius:3px;isolation:isolate}
+.product-image{height:clamp(270px,27vw,340px);min-height:270px;position:relative;background:radial-gradient(ellipse at 50% 38%,#48202d 0%,#24111a 53%,#100b0e 100%);border-bottom:1px solid #70404a}
+.product-image img{padding:clamp(18px,2.6vw,30px);object-fit:contain;object-position:center;mix-blend-mode:normal}
+.product-info{display:flex;flex:1;flex-direction:column;padding:19px 18px 18px;gap:0}
+.product-heading-meta{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:16px}
+.product-brand{color:#bca58e;font:10px Arial,sans-serif;letter-spacing:1.2px;text-transform:uppercase;text-align:right}
+.product-info h3{font:21px/1.3 Georgia,serif;min-height:54px;margin:12px 0 9px;overflow-wrap:anywhere}
+.price-row{display:flex;align-items:baseline;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.price-row .price{margin:0;font-size:19px;letter-spacing:.2px}
+.price-row .old-price{margin:0;font-size:12px}
+.price-row .discount{margin:0;padding:3px 6px;border:1px solid #8b4050;font-size:10px;letter-spacing:.5px}
+.product-stock{display:inline-flex;align-items:center;align-self:flex-start;min-height:24px;padding:4px 8px;margin:0 0 15px;border:1px solid #665039;background:#1b1412;color:#d9c39d;font:10px Arial,sans-serif;letter-spacing:.35px}
+.product-stock:before{content:"";width:6px;height:6px;margin-right:7px;border-radius:50%;background:#8fc39a}
+.product-stock.low{border-color:#80642f;color:#f0d28e;background:#251d12}
+.product-stock.low:before{background:#e4b65d}
+.product-stock.out{border-color:#85404a;color:#efabb2;background:#261117}
+.product-stock.out:before{background:#d66b7c}
+.product-stock.untracked{border-color:#51424a;color:#c6b9c0;background:#1c171b}
+.product-stock.untracked:before{background:#a99ba5}
+.product-actions{margin-top:auto;grid-template-columns:1fr 1fr;gap:8px}
+.product-actions button{min-height:43px;padding:10px 7px;font-size:10px;font-weight:700;letter-spacing:.8px}
+.product-actions button:disabled{opacity:.48;cursor:not-allowed}
+.product-image:focus-visible,.product-actions button:focus-visible,.favorite-btn:focus-visible{outline:2px solid #f0d18e;outline-offset:3px}
+.favorite-btn{z-index:3}
+.product-badge{z-index:3}
+body.light-theme .product-stock{background:#f4eee7;color:#6c5140;border-color:#d7c4ae}
+body.light-theme .product-stock.low{background:#fff4d9;color:#79551a}
+body.light-theme .product-stock.out{background:#fbe8eb;color:#8c2639}
+body.light-theme .product-stock.untracked{background:#f0eaee;color:#65535e}
+body.light-theme .product-brand{color:#806c60}
+@media(max-width:720px){
+ #products{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+ .product{border-radius:2px}
+ .product-image{height:clamp(170px,54vw,245px);min-height:170px}
+ .product-image img{padding:12px}
+ .product-info{padding:12px 10px 11px}
+ .product-heading-meta{align-items:flex-start;flex-direction:column;gap:4px}
+ .product-brand{text-align:left;font-size:9px}
+ .product-info h3{font-size:15px;line-height:1.3;min-height:40px;margin:8px 0}
+ .price-row{gap:5px;margin-bottom:9px}
+ .price-row .price{font-size:14px}
+ .price-row .old-price{font-size:10px}
+ .price-row .discount{font-size:9px;padding:2px 4px}
+ .product-stock{font-size:9px;min-height:22px;padding:3px 6px;margin-bottom:10px}
+ .product-actions{grid-template-columns:1fr;gap:6px}
+ .product-actions button{min-height:39px;font-size:9px;letter-spacing:.5px}
+}
+@media(max-width:360px){#products{gap:8px}.product-info{padding:10px 8px}.product-info h3{font-size:14px}.product-actions button{font-size:8px}}
+
 </style>
 </head>
 <body>
@@ -949,10 +1001,19 @@ function renderProducts(products) {
     const key = productKey(product);
     const favorite = favoriteIds.includes(key);
     const image = productImage(product);
-    return `<article class="product"><button class="favorite-btn ${favorite ? "active" : ""}" type="button" data-favorite-index="${index}" aria-label="${favorite ? "Remove from favorites" : "Add to favorites"}">${favorite ? "♥" : "♡"}</button>${getDiscount(product) > 0 ? '<span class="product-badge">SPECIAL OFFER</span>' : ""}
-      <div class="product-image ${image ? "" : "no-image"}" data-product-index="${index}">${image ? `<img src="${escapeHTML(image)}" alt="${escapeHTML(product.name)}" loading="lazy" decoding="async" onload="this.classList.add('is-loaded')" onerror="this.style.display='none';this.parentElement.classList.add('no-image')">` : '<div class="product-image-placeholder" aria-label="Image coming soon">⌚<span>IMAGE COMING SOON</span></div>'}</div>
-      <div class="product-info"><div class="category">${escapeHTML(product.category || "WATCHES")}</div><h3>${escapeHTML(product.name)}</h3>
-      <div class="price">${formatMoney(getFinalPrice(product))} ${discount > 0 ? `<span class="old-price">${formatMoney(product.price)}</span><span class="discount">-${discount}%</span>` : ""}</div>
+    const stockMarkup = !hasStockLimit(product)
+      ? '<span class="product-stock untracked">Availability on request</span>'
+      : unavailable
+        ? '<span class="product-stock out">Out of stock</span>'
+        : Number(product.stock) <= 5
+          ? '<span class="product-stock low">Only ' + Number(product.stock) + ' left</span>'
+          : '<span class="product-stock available">In stock</span>';
+    const brandMarkup = product.brand ? '<span class="product-brand">' + escapeHTML(product.brand) + '</span>' : '';
+    return `<article class="product"><button class="favorite-btn ${favorite ? "active" : ""}" type="button" data-favorite-index="${index}" aria-label="${favorite ? "Remove from favorites" : "Add to favorites"}">${favorite ? "♥" : "♡"}</button>${discount > 0 ? '<span class="product-badge">SPECIAL OFFER</span>' : ""}
+      <div class="product-image ${image ? "" : "no-image"}" data-product-index="${index}" role="button" tabindex="0" aria-label="View ${escapeHTML(product.name)}">${image ? `<img src="${escapeHTML(image)}" alt="${escapeHTML(product.name)}" loading="lazy" decoding="async" onload="this.classList.add('is-loaded')" onerror="this.style.display='none';this.parentElement.classList.add('no-image')">` : '<div class="product-image-placeholder" aria-label="Image coming soon">⌚<span>IMAGE COMING SOON</span></div>'}</div>
+      <div class="product-info"><div class="product-heading-meta"><div class="category">${escapeHTML(product.category || "WATCHES")}</div>${brandMarkup}</div><h3>${escapeHTML(product.name)}</h3>
+      <div class="price-row"><div class="price">${formatMoney(getFinalPrice(product))}</div>${discount > 0 ? `<span class="old-price">${formatMoney(product.price)}</span><span class="discount">-${discount}%</span>` : ""}</div>
+      ${stockMarkup}
       <div class="product-actions"><button class="add-card" data-index="${index}" ${unavailable ? "disabled" : ""}>${unavailable ? "OUT OF STOCK" : "ADD TO CART"}</button><button class="wa-card" data-index="${index}" ${unavailable ? "disabled" : ""}>WHATSAPP ORDER</button></div></div></article>`;
   }).join("");
   productsContainer.querySelectorAll(".product-image").forEach(el => el.addEventListener("click", () => showProductDetails(products[Number(el.dataset.productIndex)])));
