@@ -175,7 +175,7 @@ $("productForm").addEventListener("submit",async e=>{
  if(!Number.isFinite(price)||price<0||discount<0||discount>100||stock<0||!Number.isInteger(stock)){message("formNotice","Vérifiez le prix, la réduction et le stock.");return}
  const rawImage=$("pImage").value.trim();
  if(rawImage&&!imageURL(rawImage)){message("formNotice","Le lien de l'image doit commencer par https:// ou http://");return}
- if(rawImage&&/(^|\\.)((share\\.google)|(drive\\.google)|(photos\\.google))\\.com$/i.test(new URL(rawImage).hostname)){message("formNotice","Ce lien est une page de partage, pas un fichier image direct. Ajoutez l'URL directe de l'image.");return}
+ if(rawImage&&["share.google","drive.google.com","photos.google.com"].includes(new URL(rawImage).hostname.toLowerCase())){message("formNotice","Ce lien est une page de partage, pas un fichier image direct. Ajoutez l'URL directe de l'image.");return}
  const payload={name:$("pName").value.trim(),sku:$("pSku").value.trim()||null,category:$("pCategory").value.trim()||null,gender:$("pGender").value,price,discount,stock,image_url:rawImage||null,description:$("pDescription").value.trim()||null,is_active:$("pActive").checked};
  const id=$("productId").value;$("saveProductBtn").disabled=true;$("saveProductBtn").textContent="Enregistrement…";message("formNotice","");
  try {
