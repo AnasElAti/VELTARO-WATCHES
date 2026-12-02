@@ -190,21 +190,62 @@
 .collection-benefits{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;max-width:1100px;margin:0 auto 38px}
 .collection-benefit{border:1px solid #49303a;background:linear-gradient(135deg,#1b1015,#0c090b);border-radius:12px;padding:16px 12px;text-align:center;color:#e9d9c6;font-size:13px}
 .collection-benefit b{display:block;color:var(--gold2);font:17px Georgia,serif;margin-bottom:5px}
-@media(max-width:650px){.gender-selector{gap:10px;margin-bottom:28px}.gender-card{min-height:145px;padding:20px 16px;border-radius:13px}.gender-card strong{font-size:26px}.gender-card .gender-symbol{font-size:48px;right:13px;top:26px;transform:none}.gender-card small{font-size:10px;max-width:130px;line-height:1.5}.collection-subnav{gap:7px}.collection-subnav button{padding:9px 12px;font-size:11px}.collection-benefits{gap:7px}.collection-benefit{padding:12px 6px;font-size:10px}.collection-benefit b{font-size:13px}}</style>
+@media(max-width:650px){.gender-selector{gap:10px;margin-bottom:28px}.gender-card{min-height:145px;padding:20px 16px;border-radius:13px}.gender-card strong{font-size:26px}.gender-card .gender-symbol{font-size:48px;right:13px;top:26px;transform:none}.gender-card small{font-size:10px;max-width:130px;line-height:1.5}.collection-subnav{gap:7px}.collection-subnav button{padding:9px 12px;font-size:11px}.collection-benefits{gap:7px}.collection-benefit{padding:12px 6px;font-size:10px}.collection-benefit b{font-size:13px}}
+/* VELTARO FEATURE FOUNDATION — preserves the original dark luxury identity */
+.menu-toggle{display:none}
+.veltaro-loader{position:fixed;inset:0;z-index:10000;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 42%,#2a101a 0%,#10090d 52%,#070708 100%);transition:opacity .45s ease,visibility .45s ease}
+.veltaro-loader.is-hidden{opacity:0;visibility:hidden;pointer-events:none}
+.loader-mark{width:66px;height:66px;display:grid;place-items:center;border:1px solid var(--gold);border-radius:50%;font:42px Georgia,serif;color:var(--gold2);box-shadow:0 0 35px #80002066,inset 0 0 20px #d5ad681c}
+.loader-brand{margin-top:22px;font:18px Georgia,serif;letter-spacing:5px;color:var(--gold2)}
+.loader-caption{margin-top:9px;font-size:9px;letter-spacing:4px;color:#b9a99b}
+.loader-line{width:125px;height:2px;margin-top:25px;background:#3b202b;overflow:hidden}
+.loader-line:after{content:"";display:block;width:45%;height:100%;background:var(--gold);animation:loaderSweep 1.15s ease-in-out infinite}
+@keyframes loaderSweep{from{transform:translateX(-110%)}to{transform:translateX(240%)}}
+.back-to-top{position:fixed;right:22px;bottom:22px;z-index:90;width:46px;height:46px;border:1px solid var(--gold);border-radius:50%;background:linear-gradient(135deg,#800020,#260b14);color:var(--gold2);font-size:24px;box-shadow:0 8px 24px #0008;opacity:0;visibility:hidden;transform:translateY(10px);transition:.25s}
+.back-to-top.visible{opacity:1;visibility:visible;transform:translateY(0)}
+body.light-theme{--black:#f2eee8;--black2:#e9e1d8;--cream:#251b1d;--muted:#6f5b54;--line:rgba(128,0,32,.24);background:#f2eee8;color:#251b1d;color-scheme:light}
+body.light-theme .site-header{background:linear-gradient(100deg,#f7f1e9,#eadbd1 52%,#f7f1e9);border-bottom-color:#c6a15b;box-shadow:0 8px 24px #4a1b2812}
+body.light-theme .nav-link{color:#38252a}
+body.light-theme .nav-link.active,body.light-theme .nav-link:hover{color:#fff}
+body.light-theme .section,body.light-theme .site-footer{background:#f2eee8;color:#251b1d}
+body.light-theme .section-heading h2,body.light-theme .section-heading p{color:#38252a}
+body.light-theme .gender-card,body.light-theme .collection-benefit,body.light-theme .collection-subnav button{background:linear-gradient(120deg,#fffaf3,#eadfd5);color:#38252a}
+body.light-theme .gender-card small,body.light-theme .collection-benefit{color:#6f5b54}
+body.light-theme .search-wrap input,body.light-theme .filter-control,body.light-theme .category-chip{background:#fffaf4;color:#38252a;border-color:#c9b6a7}
+body.light-theme .product{background:#fffaf4;border-color:#d8c7b8;color:#38252a}
+body.light-theme .product-name,body.light-theme .product-price{color:#38252a}
+body.light-theme .main-nav{background:inherit}
+body.light-theme .back-to-top{background:linear-gradient(135deg,#800020,#4b0015)}
+@media(max-width:720px){
+ .site-header{flex-wrap:nowrap;position:relative}
+ .menu-toggle{display:grid;order:2}
+ .header-actions{order:3}
+ .main-nav{display:none;position:absolute;top:100%;left:0;right:0;width:100%;padding:14px 4%;background:linear-gradient(110deg,#10090d,#260d17);border-bottom:1px solid var(--gold);box-shadow:0 14px 24px #0008;z-index:30;flex-direction:column;align-items:stretch;gap:6px}
+ .main-nav.mobile-open{display:flex}
+ .main-nav .nav-link{justify-content:center;padding:12px}
+ .theme-toggle{width:36px;height:40px}
+ .back-to-top{right:14px;bottom:14px;width:42px;height:42px}
+}
+@media(prefers-reduced-motion:reduce){.veltaro-loader,.loader-line:after,.back-to-top{animation:none!important;transition:none!important}}
+
+</style>
 </head>
 <body>
+<div class="veltaro-loader" id="veltaro-loader" role="status" aria-label="Loading VELTARO WATCHES"><div class="loader-mark">V</div><div class="loader-brand">VELTARO WATCHES</div><div class="loader-caption">THE ART OF TIME</div><span class="loader-line"></span></div>
 <header class="site-header">
   <a class="brand" href="#home" aria-label="VELTARO Watches home">
     <svg class="crown" viewBox="0 0 100 70" aria-hidden="true"><path d="M12 19 30 42 49 8 68 42 88 18 80 57H20Z" fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round"/><path d="M19 62H82" stroke="currentColor" stroke-width="5" stroke-linecap="round"/><circle cx="12" cy="16" r="5" fill="currentColor"/><circle cx="49" cy="7" r="5" fill="currentColor"/><circle cx="89" cy="15" r="5" fill="currentColor"/></svg>
     <span class="brand-word">VELTARO<small>WATCHES</small></span>
   </a>
-  <nav class="main-nav" aria-label="Main navigation">
+  <button class="icon-button menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false" onclick="toggleMobileMenu()"><svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+  <nav class="main-nav" id="main-navigation" aria-label="Main navigation">
     <a class="nav-link active" href="#home"><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z"/></svg>Home</a>
     <a class="nav-link" href="#collection"><svg viewBox="0 0 24 24"><rect x="5" y="7" width="14" height="15" rx="2"/><path d="M9 7V5a3 3 0 0 1 6 0v2"/></svg>Shop</a>
     <a class="nav-link" href="#about"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9h.01"/></svg>About</a>
     <a class="nav-link" href="#contact"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m3 6 9 7 9-7"/></svg>Contact</a>
   </nav>
   <div class="header-actions">
+    <button class="icon-button theme-toggle" type="button" aria-label="Switch to light mode" title="Switch theme" onclick="toggleTheme()"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg></button>
     <button class="icon-button" aria-label="Search products" onclick="focusProductSearch()"><svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="7.5"/><path d="m16.5 16.5 5 5"/></svg></button>
     <button class="icon-button" aria-label="Open cart" onclick="openCart()"><svg viewBox="0 0 32 32"><path d="M3 5h4l3 17h16l4-12H9M12 27h.01M25 27h.01"/><path d="M12 13h13M17 9l-3 4 3 4"/></svg><span class="cart-count" id="cart-count">0</span></button>
   </div>
@@ -237,6 +278,7 @@
 </main>
 <footer class="site-footer"><strong>VELTARO WATCHES</strong><p>Timeless Elegance. Lasting Impression.</p><p>© 2026 VELTARO WATCHES. All rights reserved.</p></footer>
 <div class="cart-overlay" id="cart-overlay" onclick="overlayClose(event)"><aside class="cart-panel" role="dialog" aria-modal="true" aria-label="Your cart"><div class="cart-head"><div class="cart-title"><svg viewBox="0 0 40 40"><path d="M4 7h5l4 22h20l4-16H11M16 34h.01M30 34h.01"/><path d="M17 16h12m-7-5-5 5 5 5"/></svg><h2>YOUR CART</h2></div><button class="cart-close" onclick="closeCart()" aria-label="Close cart">×</button></div><div class="cart-items" id="cart-items"></div><div class="cart-bottom"><div class="subtotal-row"><span>◇ &nbsp; Subtotal</span><strong id="cart-subtotal">0.00 MAD</strong></div><div class="total-row"><div class="total-brand"><svg viewBox="0 0 40 40"><path d="m5 13 7 9 8-15 8 15 8-9-4 20H9Z"/><path d="M10 36h20"/></svg><span>Total</span></div><strong id="cart-total">0.00 MAD</strong></div><button class="checkout-btn" onclick="checkoutWhatsApp()">🛒 &nbsp; Proceed to Checkout &nbsp; →</button><button class="whatsapp-btn" onclick="checkoutWhatsApp()"><svg viewBox="0 0 32 32"><path d="M26 15a11 11 0 0 1-16 10L4 27l2-6A11 11 0 1 1 26 15Z"/><path d="M12 10c-2 3 4 10 7 9l2-2-3-2-2 1c-2-1-3-3-3-4l1-2-2-2Z"/></svg>Order via WhatsApp</button><div class="payment-note"><svg viewBox="0 0 32 32"><path d="M4 9h24v17H4zM4 13h24M10 22h5"/><path d="m11 4 5-2 5 2"/></svg><span>Cash on Delivery</span></div></div></aside></div>
+<button class="back-to-top" id="back-to-top" type="button" aria-label="Back to top" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
 <script>
 const SUPABASE_URL = "https://rulvukfpyxwvsfjfbhve.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_AVXp5Dy2GfOGPmVmlsakEg_mfoXugLV";
@@ -257,6 +299,34 @@ let activeProductType = "all";
 let favoritesOnly = false;
 let favoriteIds = [];
 try { favoriteIds = JSON.parse(localStorage.getItem("veltaro-favorites") || "[]"); if (!Array.isArray(favoriteIds)) favoriteIds = []; else favoriteIds = favoriteIds.map(String); } catch (_) { favoriteIds = []; }
+
+
+function toggleMobileMenu(){
+  const nav=document.getElementById("main-navigation");
+  const button=document.querySelector(".menu-toggle");
+  if(!nav||!button)return;
+  const opened=nav.classList.toggle("mobile-open");
+  button.setAttribute("aria-expanded",String(opened));
+  button.setAttribute("aria-label",opened?"Close navigation":"Open navigation");
+}
+function toggleTheme(){
+  const light=document.body.classList.toggle("light-theme");
+  try{localStorage.setItem("veltaro-theme",light?"light":"dark")}catch(_){}
+  const button=document.querySelector(".theme-toggle");
+  if(button){
+    button.setAttribute("aria-label",light?"Switch to dark mode":"Switch to light mode");
+    button.title=light?"Switch to dark mode":"Switch to light mode";
+    button.innerHTML=light?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 15.5A8.5 8.5 0 0 1 8.5 3.5 8.5 8.5 0 1 0 20.5 15.5Z"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>';
+  }
+}
+function initializeVisualFeatures(){
+  try{if(localStorage.getItem("veltaro-theme")==="light"){document.body.classList.add("light-theme");const b=document.querySelector(".theme-toggle");if(b){b.setAttribute("aria-label","Switch to dark mode");b.title="Switch to dark mode";b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 15.5A8.5 8.5 0 0 1 8.5 3.5 8.5 8.5 0 1 0 20.5 15.5Z"/></svg>'}}}catch(_){}
+  const top=document.getElementById("back-to-top");
+  const update=()=>{if(top)top.classList.toggle("visible",window.scrollY>420)};
+  window.addEventListener("scroll",update,{passive:true});update();
+  document.querySelectorAll(".main-nav a").forEach(link=>link.addEventListener("click",()=>{const nav=document.getElementById("main-navigation");const button=document.querySelector(".menu-toggle");nav?.classList.remove("mobile-open");button?.setAttribute("aria-expanded","false")}));
+}
+function hideVeltaroLoader(){document.getElementById("veltaro-loader")?.classList.add("is-hidden")}
 
 function safeImageUrl(value) {
   const url = String(value ?? "").trim();
@@ -596,7 +666,7 @@ async function loadProducts() {
   } catch (error) {
     statusText.textContent = "Unable to load products. Please try again later.";
     console.error("VELTARO products:", error);
-  }
+  } finally { hideVeltaroLoader(); }
 }
 document.addEventListener("keydown", event => {
   if (event.key !== "Escape") return;
@@ -607,6 +677,7 @@ document.addEventListener("keydown", event => {
   const cart = document.getElementById("cart-overlay");
   if (cart?.classList.contains("open")) closeCart();
 });
+initializeVisualFeatures();
 loadProducts();
 </script>
 </body>
