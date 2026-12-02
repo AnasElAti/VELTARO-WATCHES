@@ -96,6 +96,22 @@
 .product-actions button:disabled,.detail-action:disabled{opacity:.45;cursor:not-allowed;filter:saturate(.45)}
 .product-image img:not([src]),.detail-photo img:not([src]){display:none}
 
+
+/* COLLECTION FILTERS & WISHLIST */
+.collection-tools{max-width:1180px;margin:0 auto 28px}
+.category-chips{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:0 0 20px}
+.category-chip,.filter-control,.favorites-toggle{border:1px solid #965b73;background:#21121b;color:#f5e9df;border-radius:24px;padding:11px 16px;font-size:13px}
+.category-chip.active,.favorites-toggle.active{background:linear-gradient(110deg,#b04b73,#963b60);border-color:#e0b975;color:#fff}
+.filter-row{display:flex;justify-content:center;align-items:center;gap:12px;flex-wrap:wrap}
+.filter-control{min-width:145px;outline:none;color-scheme:dark}
+.filter-control option{background:#21121b;color:#fff}
+.favorites-toggle{cursor:pointer}
+.product{position:relative}
+.favorite-btn{position:absolute;z-index:3;top:12px;right:12px;width:39px;height:39px;border:1px solid #d5ad68;border-radius:50%;background:#10090dcc;color:#f2d8ae;font-size:22px;line-height:1}
+.favorite-btn.active{background:#963b60;color:#fff}
+.product-badge{position:absolute;z-index:2;top:14px;left:13px;background:#963b60;color:#fff;border:1px solid #d5ad68;padding:6px 9px;font-size:10px;letter-spacing:1px}
+@media(max-width:720px){.filter-row{gap:8px}.filter-control{min-width:calc(50% - 8px);flex:1}.category-chip,.favorites-toggle{padding:9px 12px;font-size:11px}}
+
 </style>
 </head>
 <body>
@@ -122,7 +138,16 @@
   <div class="hero-benefits"><div class="benefit"><svg viewBox="0 0 32 32"><path d="M16 3 27 7v8c0 7-5 11-11 14C10 26 5 22 5 15V7Z"/><path d="m10 16 4 4 8-9"/></svg><span>Cash on<br>Delivery</span></div><div class="benefit"><svg viewBox="0 0 32 32"><path d="M2 9h18v15H2zM20 14h6l5 6v4H20z"/><circle cx="9" cy="25" r="3"/><circle cx="25" cy="25" r="3"/></svg><span>Fast Delivery</span></div><div class="benefit"><svg viewBox="0 0 32 32"><path d="M5 18v-4a11 11 0 0 1 22 0v4M5 17H3v7h5v-7ZM27 17h2v7h-5v-7ZM24 25c-1 3-4 4-8 4"/></svg><span>24/7 Support</span></div></div>
   <div class="hero-dots"><i></i><i></i><i></i></div>
 </section>
-<section class="section" id="collection"><div class="section-heading"><p>THE VELTARO SELECTION</p><h2>OUR COLLECTION</h2><div class="gold-rule"></div></div><div class="search-wrap"><input id="product-search" type="search" placeholder="Search watches..." aria-label="Search watches" oninput="filterProducts()"></div><p class="status" id="status" role="status" aria-live="polite">Loading our collection...</p><div id="products"></div></section>
+<section class="section" id="collection"><div class="section-heading"><p>THE VELTARO SELECTION</p><h2>OUR COLLECTION</h2><div class="gold-rule"></div></div><div class="collection-tools">
+<div class="search-wrap"><input id="product-search" type="search" placeholder="Search watches..." aria-label="Search watches" oninput="filterProducts()"></div>
+<div class="category-chips" id="category-chips"><button class="category-chip active" data-category="all">All watches</button></div>
+<div class="filter-row">
+<select class="filter-control" id="brand-filter" aria-label="Filter by brand" onchange="filterProducts()"><option value="all">All brands</option></select>
+<select class="filter-control" id="price-filter" aria-label="Filter by price" onchange="filterProducts()"><option value="all">All prices</option><option value="under500">Under 500 MAD</option><option value="500-1000">500–1,000 MAD</option><option value="1000-2000">1,000–2,000 MAD</option><option value="over2000">Over 2,000 MAD</option></select>
+<select class="filter-control" id="sort-filter" aria-label="Sort products" onchange="filterProducts()"><option value="newest">Newest first</option><option value="price-low">Price: low to high</option><option value="price-high">Price: high to low</option><option value="name">Name: A to Z</option></select>
+<button class="favorites-toggle" id="favorites-toggle" type="button" onclick="toggleFavoritesView()">♡ Favorites</button>
+</div></div>
+<p class="status" id="status" role="status" aria-live="polite">Loading our collection...</p><div id="products"></div></section>
 <section class="about-contact"><div id="about"><h2>About VELTARO</h2><p>Timeless design. Distinctive character. Discover watches selected to complement your style and make every moment count.</p></div><div id="contact"><h2>Contact</h2><p>Questions about a watch or an order? Contact our team directly through WhatsApp and we will be happy to help.</p></div></section>
 </main>
 <footer class="site-footer"><strong>VELTARO WATCHES</strong><p>Timeless Elegance. Lasting Impression.</p><p>© 2026 VELTARO WATCHES. All rights reserved.</p></footer>
@@ -135,6 +160,10 @@ const productsContainer = document.getElementById("products");
 const statusText = document.getElementById("status");
 let allProducts = [];
 let cartItems = [];
+let activeCategory = "all";
+let favoritesOnly = false;
+let favoriteIds = [];
+try { favoriteIds = JSON.parse(localStorage.getItem("veltaro-favorites") || "[]"); if (!Array.isArray(favoriteIds)) favoriteIds = []; } catch (_) { favoriteIds = []; }
 
 function safeImageUrl(value) {
   const url = String(value ?? "").trim();
@@ -303,12 +332,23 @@ function renderProducts(products) {
   productsContainer.innerHTML = products.map((product, index) => {
     const discount = getDiscount(product);
     const unavailable = isOutOfStock(product);
-    return `<article class="product"><div class="product-image" data-product-index="${index}"><img src="${escapeHTML(safeImageUrl(product.image_url))}" alt="${escapeHTML(product.name)}" loading="lazy" decoding="async" onerror="this.style.display='none'"></div>
+    const key = productKey(product);
+    const favorite = favoriteIds.includes(key);
+    return `<article class="product"><button class="favorite-btn ${favorite ? "active" : ""}" type="button" data-favorite-index="${index}" aria-label="${favorite ? "Remove from favorites" : "Add to favorites"}">${favorite ? "♥" : "♡"}</button>${getDiscount(product) > 0 ? '<span class="product-badge">SPECIAL OFFER</span>' : ""}
+      <div class="product-image" data-product-index="${index}"><img src="${escapeHTML(safeImageUrl(product.image_url))}" alt="${escapeHTML(product.name)}" loading="lazy" decoding="async" onerror="this.style.display='none'"></div>
       <div class="product-info"><div class="category">${escapeHTML(product.category || "WATCHES")}</div><h3>${escapeHTML(product.name)}</h3>
       <div class="price">${formatMoney(getFinalPrice(product))} ${discount > 0 ? `<span class="old-price">${formatMoney(product.price)}</span><span class="discount">-${discount}%</span>` : ""}</div>
       <div class="product-actions"><button class="add-card" data-index="${index}" ${unavailable ? "disabled" : ""}>${unavailable ? "OUT OF STOCK" : "ADD TO CART"}</button><button class="wa-card" data-index="${index}" ${unavailable ? "disabled" : ""}>WHATSAPP ORDER</button></div></div></article>`;
   }).join("");
   productsContainer.querySelectorAll(".product-image").forEach(el => el.addEventListener("click", () => showProductDetails(products[Number(el.dataset.productIndex)])));
+  productsContainer.querySelectorAll(".favorite-btn").forEach(btn => btn.addEventListener("click", () => {
+    const product = products[Number(btn.dataset.favoriteIndex)];
+    if (!product) return;
+    const key = productKey(product);
+    favoriteIds = favoriteIds.includes(key) ? favoriteIds.filter(id => id !== key) : [...favoriteIds, key];
+    try { localStorage.setItem("veltaro-favorites", JSON.stringify(favoriteIds)); } catch (_) {}
+    filterProducts();
+  }));
   productsContainer.querySelectorAll(".add-card").forEach(btn => btn.addEventListener("click", () => {
     const product = products[Number(btn.dataset.index)];
     addToCart(product);
@@ -319,10 +359,49 @@ function renderProducts(products) {
   }));
   productsContainer.querySelectorAll(".wa-card").forEach(btn => btn.addEventListener("click", () => orderProductWhatsApp(products[Number(btn.dataset.index)])));
 }
+function buildCollectionFilters() {
+  const categories = [...new Set(allProducts.map(p => String(p.category || "Watches").trim()).filter(Boolean))].sort();
+  const chips = document.getElementById("category-chips");
+  chips.innerHTML = '<button class="category-chip ' + (activeCategory === "all" ? "active" : "") + '" data-category="all">All watches</button>' +
+    categories.map(category => '<button class="category-chip ' + (activeCategory === category ? "active" : "") + '" data-category="' + escapeHTML(category) + '">' + escapeHTML(category) + '</button>').join("");
+  chips.querySelectorAll(".category-chip").forEach(button => button.addEventListener("click", () => {
+    activeCategory = button.dataset.category;
+    filterProducts();
+  }));
+  const brands = [...new Set(allProducts.map(p => String(p.brand || "").trim()).filter(Boolean))].sort();
+  const brandSelect = document.getElementById("brand-filter");
+  const selectedBrand = brandSelect.value;
+  brandSelect.innerHTML = '<option value="all">All brands</option>' + brands.map(brand => '<option value="' + escapeHTML(brand) + '">' + escapeHTML(brand) + '</option>').join("");
+  if (brands.includes(selectedBrand)) brandSelect.value = selectedBrand;
+}
+function toggleFavoritesView() {
+  favoritesOnly = !favoritesOnly;
+  const button = document.getElementById("favorites-toggle");
+  button.classList.toggle("active", favoritesOnly);
+  button.textContent = favoritesOnly ? "♥ Favorites" : "♡ Favorites";
+  filterProducts();
+}
 function filterProducts() {
   const query = document.getElementById("product-search").value.trim().toLowerCase();
-  const filtered = allProducts.filter(product => [product.name, product.category, product.description, product.sku]
-    .some(value => String(value ?? "").toLowerCase().includes(query)));
+  const brand = document.getElementById("brand-filter").value;
+  const priceRange = document.getElementById("price-filter").value;
+  const sort = document.getElementById("sort-filter").value;
+  let filtered = allProducts.filter(product => {
+    const matchesSearch = [product.name, product.category, product.description, product.sku, product.brand]
+      .some(value => String(value ?? "").toLowerCase().includes(query));
+    const matchesCategory = activeCategory === "all" || String(product.category || "Watches").trim() === activeCategory;
+    const matchesBrand = brand === "all" || String(product.brand || "") === brand;
+    const price = getFinalPrice(product);
+    const matchesPrice = priceRange === "all" || (priceRange === "under500" && price < 500) ||
+      (priceRange === "500-1000" && price >= 500 && price <= 1000) ||
+      (priceRange === "1000-2000" && price > 1000 && price <= 2000) ||
+      (priceRange === "over2000" && price > 2000);
+    const matchesFavorite = !favoritesOnly || favoriteIds.includes(productKey(product));
+    return matchesSearch && matchesCategory && matchesBrand && matchesPrice && matchesFavorite;
+  });
+  if (sort === "price-low") filtered.sort((a,b) => getFinalPrice(a)-getFinalPrice(b));
+  if (sort === "price-high") filtered.sort((a,b) => getFinalPrice(b)-getFinalPrice(a));
+  if (sort === "name") filtered.sort((a,b) => String(a.name).localeCompare(String(b.name)));
   renderProducts(filtered);
 }
 function focusProductSearch() {
@@ -338,6 +417,7 @@ async function loadProducts() {
     const { data, error } = await client.from("products").select("*").eq("is_active", true).order("created_at", { ascending: false });
     if (error) throw error;
     allProducts = Array.isArray(data) ? data : [];
+    buildCollectionFilters();
     if (allProducts.length) {
       const hero = document.getElementById("hero-watch");
       const heroImage = safeImageUrl(allProducts[0].image_url);
