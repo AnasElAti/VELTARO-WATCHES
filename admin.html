@@ -36,6 +36,7 @@
 .order-lines-total{display:flex;justify-content:space-between;padding:13px 2px;color:var(--gold2);font-weight:700;border-top:1px solid var(--line)}
 @media(max-width:600px){.order-detail-grid{grid-template-columns:1fr}.order-detail-box.full{grid-column:auto}}
 
+.stock-chip{display:inline-flex;align-items:center;padding:5px 9px;border:1px solid #5b4934;border-radius:30px;background:#1c1510;color:#e6c98d;font-size:11px;white-space:nowrap}.stock-chip[data-stock="low"]{border-color:#80642f;background:#292012;color:#f3d58e}.stock-chip[data-stock="out"]{border-color:#85404a;background:#2a1218;color:#efabb2}.stock-chip[data-stock="untracked"]{border-color:#51424a;background:#1c171b;color:#c6b9c0}
 </style>
 </head>
 <body>
@@ -71,7 +72,7 @@
   </section>
   <section class="panel" id="ordersPanel">
     <div class="panel-head">
-      <div><h2>Gestion des commandes</h2><div class="muted" id="ordersCount">Commandes enregistrées</div></div>
+      <div><h2>Gestion des commandes</h2><div class="muted" id="ordersCount">Commandes enregistrées</div><div class="muted">Le stock est déduit à la confirmation et restitué si une commande confirmée est annulée.</div></div>
       <div class="toolbar">
         <input id="searchOrders" class="field" placeholder="Rechercher une commande…">
         <select id="orderStatusFilter" class="field" aria-label="Filtrer par statut">
@@ -172,7 +173,11 @@ function renderProducts(){
  $("productsTable").classList.toggle("hidden",list.length===0);
  $("productsBody").innerHTML=list.map(p=>{
   const src=imageURL(p.image_url||p.imageUR);
-  const stockLabel=p.stock===null||p.stock===undefined||p.stock===""?"Non suivi":Number(p.stock);
+  const stockTracked=p.stock!==null&&p.stock!==undefined&&p.stock!=="";
+  const stockNumber=stockTracked?Number(p.stock):null;
+  const stockState=!stockTracked?"untracked":stockNumber<=0?"out":stockNumber<=5?"low":"ok";
+  const stockText=!stockTracked?"Non suivi":stockState==="out"?"Rupture":stockState==="low"?"Faible · "+stockNumber:"En stock · "+stockNumber;
+  const stockLabel='<span class="stock-chip" data-stock="'+stockState+'">'+escapeHTML(stockText)+'</span>';
   return '<tr><td><div class="prod">'+(src?'<img class="thumb" src="'+escapeHTML(src)+'" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'">':'<div class="thumb"></div>')+'<div><div class="prod-name">'+escapeHTML(p.name)+'</div><div class="muted">'+escapeHTML(p.sku||"Sans SKU")+'</div></div></div></td><td>'+escapeHTML(p.category||"—")+'</td><td><span class="pill">'+escapeHTML(({homme:"Homme",femme:"Femme",unisex:"Unisexe"})[p.gender]||"Unisexe")+'</span></td><td>'+money(p.price)+'</td><td>'+stockLabel+'</td><td><span class="pill '+(p.is_active?"":"off")+'">'+(p.is_active?"Actif":"Désactivé")+'</span></td><td><div class="row-actions"><button class="small-btn" data-edit="'+p.id+'">Modifier</button><button class="small-btn" data-toggle="'+p.id+'">'+(p.is_active?"Désactiver":"Activer")+'</button></div></td></tr>';
  }).join("");
 }
