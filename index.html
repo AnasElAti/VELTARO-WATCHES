@@ -491,6 +491,112 @@ body.light-theme .product-brand{color:#806c60}
 }
 @media(max-width:360px){#products{gap:8px}.product-info{padding:10px 8px}.product-info h3{font-size:14px}.product-actions button{font-size:8px}}
 
+
+/* VELTARO PRODUCT DETAIL — editorial luxury presentation */
+.detail-overlay{
+  z-index:900;padding:clamp(16px,3vw,42px);
+  background:radial-gradient(ellipse at 15% 15%,#32111e 0%,transparent 38%),radial-gradient(ellipse at 88% 82%,#260d17 0%,transparent 34%),#080708;
+  scrollbar-color:#805332 #100b0e;animation:detailReveal .32s ease both
+}
+@keyframes detailReveal{from{opacity:0}to{opacity:1}}
+.detail-close{
+  position:sticky;top:0;right:auto;display:flex;align-items:center;gap:10px;
+  width:max-content;margin:0 0 10px auto;padding:11px 16px;
+  background:rgba(30,10,18,.92);border:1px solid #8b6846;color:#e8cb91;
+  font:11px Arial,sans-serif;letter-spacing:1.3px;backdrop-filter:blur(12px)
+}
+.detail-close span{font-size:9px;letter-spacing:1.8px}
+.detail-layout{
+  width:min(1180px,100%);margin:0 auto 32px;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);
+  gap:clamp(30px,5vw,76px);align-items:center
+}
+.detail-gallery{min-width:0}
+.detail-photo{
+  position:relative;min-height:clamp(420px,48vw,650px);padding:clamp(25px,4vw,58px);
+  overflow:hidden;border:1px solid rgba(213,173,104,.35);border-radius:3px;
+  background:radial-gradient(ellipse at 50% 42%,#4a1c2b 0%,#25101a 48%,#100b0f 100%);
+  box-shadow:0 28px 70px #0009,0 0 55px #80002020,inset 0 1px #ffffff12
+}
+.detail-photo:before{content:"";position:absolute;inset:12px;border:1px solid #d5ad682b;pointer-events:none}
+.detail-photo:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(135deg,#ffffff0c,transparent 35%,#d5ad680b 72%,transparent)}
+.detail-photo img{
+  position:relative;z-index:1;width:100%;height:100%;max-height:590px;min-height:340px;
+  object-fit:contain;filter:drop-shadow(0 25px 28px #000b);cursor:zoom-in;transition:transform .45s ease
+}
+.detail-photo:hover img{transform:scale(1.025)}
+.detail-photo-caption{
+  position:absolute;z-index:2;left:25px;bottom:20px;color:#cbb58e;
+  font:9px Arial,sans-serif;letter-spacing:2px
+}
+.detail-photo-caption i{color:#d5ad68;font-style:normal}
+.detail-zoom{
+  position:absolute;z-index:3;right:22px;bottom:14px;display:flex;align-items:center;gap:7px;
+  padding:8px 10px;border:1px solid #b18a59;background:#100a0de8;color:#e9d3a7;
+  font:10px Arial,sans-serif;letter-spacing:1px
+}
+.detail-gallery-note{display:flex;align-items:center;justify-content:center;gap:9px;margin-top:18px;color:#aa9276;font:9px Arial,sans-serif;letter-spacing:2.4px}
+.detail-gallery-note span{color:#d5ad68}
+.detail-info{min-width:0;padding:10px 0}
+.detail-topline{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.detail-category{font:10px Arial,sans-serif;letter-spacing:2.6px;color:#d5ad68}
+.detail-exclusive{padding:6px 9px;border:1px solid #74404c;color:#e1b7a5;font:9px Arial,sans-serif;letter-spacing:1.2px}
+.detail-brand{margin:28px 0 0;color:#b99b78;font:11px Arial,sans-serif;letter-spacing:3px;text-transform:uppercase}
+.detail-info h1{font:clamp(36px,4vw,58px)/1.08 Georgia,serif;letter-spacing:-.7px;color:#f5eadb;margin:14px 0 20px;text-wrap:balance}
+.detail-price-wrap{display:flex;align-items:center;flex-wrap:wrap;gap:13px;margin:0 0 18px}
+.detail-price{font:27px Georgia,serif;color:#f0d18e;letter-spacing:.3px;margin:0}
+.detail-old-price{font:14px Arial,sans-serif;color:#9b8b83;text-decoration:line-through}
+.detail-discount{padding:6px 9px;border:1px solid #914457;color:#efb0bc;font:10px Arial,sans-serif;letter-spacing:1px}
+.detail-stock{margin:0 0 25px}
+.detail-description-block{padding:20px 0;border-top:1px solid #55313b;border-bottom:1px solid #55313b}
+.detail-section-label{color:#d5ad68;font:9px Arial,sans-serif;letter-spacing:2.5px}
+.detail-description{font:14px/1.9 Arial,sans-serif;color:#d8c9bd;margin:12px 0 0;white-space:pre-line}
+.detail-sku{margin:17px 0 0}
+.detail-assurance{margin:22px 0 14px;border-color:#624333;background:linear-gradient(100deg,#27111a,#120c10)}
+.detail-promises{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 18px}
+.detail-promises>div{display:flex;align-items:center;gap:7px;min-width:0;color:#c9b7a2}
+.detail-promises span{color:#d5ad68;font-size:16px}
+.detail-promises small{font:9px/1.4 Arial,sans-serif;color:#b8a698}
+.detail-cta{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.detail-action{display:flex;justify-content:center;align-items:center;gap:12px;min-height:56px;margin:0;font-size:10px;letter-spacing:1.1px}
+.detail-action span{font-size:16px}
+.detail-help{margin-top:16px}
+.detail-photo.no-image{background:radial-gradient(ellipse at 50% 42%,#48202d 0%,#24111a 53%,#100b0e 100%)}
+.detail-image-placeholder{display:none;position:absolute;inset:0;z-index:1;place-content:center;justify-items:center;gap:14px;color:#d5ad68;font:64px Georgia,serif}
+.detail-image-placeholder.visible{display:grid}
+.detail-image-placeholder span{font:9px Arial,sans-serif;letter-spacing:3px}
+body.light-theme .detail-overlay{background:radial-gradient(ellipse at 15% 15%,#ead6d8 0%,transparent 38%),#f1eae2}
+body.light-theme .detail-photo{background:radial-gradient(ellipse at 50% 42%,#fffaf3 0%,#e8d9cc 65%,#d6c4b8 100%)}
+body.light-theme .detail-info h1{color:#2c2020}
+body.light-theme .detail-description{color:#594c47}
+body.light-theme .detail-description-block{border-color:#d4bdb0}
+body.light-theme .detail-promises small{color:#6d5a50}
+body.light-theme .detail-assurance{background:linear-gradient(100deg,#fff8ef,#eadbd0);border-color:#c9ad92}
+body.light-theme .detail-assurance strong{color:#38252a}
+body.light-theme .detail-assurance small{color:#79665b}
+body.light-theme .detail-gallery-note{color:#806b58}
+body.light-theme .detail-close{background:#fff8ef;color:#800020}
+@media(max-width:720px){
+ .detail-overlay{padding:10px 13px 25px}
+ .detail-close{position:sticky;top:0;margin:0 0 10px auto;padding:9px 12px;z-index:5}
+ .detail-layout{grid-template-columns:1fr;gap:24px;margin:0 auto 20px}
+ .detail-photo{min-height:clamp(300px,92vw,440px);padding:24px 20px 52px}
+ .detail-photo img{min-height:240px;max-height:390px}
+ .detail-photo-caption{left:18px;bottom:18px;font-size:8px}
+ .detail-zoom{right:15px;bottom:11px;padding:7px}
+ .detail-zoom span{font-size:8px}
+ .detail-info{padding:0 2px 12px}
+ .detail-brand{margin-top:22px}
+ .detail-info h1{font-size:clamp(34px,10vw,44px);margin:12px 0 17px}
+ .detail-price{font-size:25px}
+ .detail-description{font-size:13px;line-height:1.85}
+ .detail-promises{gap:5px}
+ .detail-promises>div{gap:4px}
+ .detail-promises small{font-size:8px}
+ .detail-cta{grid-template-columns:1fr}
+ .detail-action{min-height:53px}
+}
+@media(prefers-reduced-motion:reduce){.detail-overlay{animation:none}.detail-photo img{transition:none}}
+
 </style>
 </head>
 <body>
@@ -905,11 +1011,13 @@ function showProductDetails(product) {
   trackRecentlyViewed(product);
   document.querySelectorAll(".detail-overlay").forEach(el => el.remove());
 
+  const previousFocus = document.activeElement;
   const overlay = document.createElement("div");
   overlay.className = "detail-overlay";
   overlay.setAttribute("role", "dialog");
   overlay.setAttribute("aria-modal", "true");
   overlay.setAttribute("aria-labelledby", "detail-product-title");
+  overlay.setAttribute("aria-describedby", "detail-product-description");
 
   const unavailable = isOutOfStock(product);
   const image = productImage(product);
@@ -926,32 +1034,53 @@ function showProductDetails(product) {
   const skuMarkup = product.sku
     ? `<p class="detail-sku">REFERENCE <strong>${escapeHTML(product.sku)}</strong></p>`
     : "";
+  const brand = String(product.brand || "").trim();
+  const brandMarkup = brand ? `<p class="detail-brand">${escapeHTML(brand)}</p>` : "";
+  const category = escapeHTML(product.category || "THE VELTARO COLLECTION");
+  const imageMarkup = image
+    ? `<img src="${escapeHTML(image)}" alt="${escapeHTML(product.name)}" onload="this.classList.add('is-loaded')" onerror="this.style.display='none';this.parentElement.classList.add('no-image');this.parentElement.querySelector('.detail-image-placeholder')?.classList.add('visible')">`
+    : "";
+  const description = escapeHTML(product.description || "A timeless piece selected for distinctive style and everyday elegance.");
 
   overlay.innerHTML = `<button class="detail-close" type="button" aria-label="Close product details">✕ <span>BACK TO SHOP</span></button>
     <div class="detail-layout">
-      <div class="detail-photo ${image ? "" : "no-image"}">
-        ${image
-          ? `<img src="${escapeHTML(image)}" alt="${escapeHTML(product.name)}" onload="this.classList.add('is-loaded')" onerror="this.style.display='none';this.parentElement.classList.add('no-image')">`
-          : '<div class="detail-image-placeholder">⌚<span>IMAGE COMING SOON</span></div>'}
-        <span class="detail-photo-caption">VELTARO WATCHES · SELECTED TIMEPIECE</span>
-      </div>
-      <div class="detail-info">
-        <div class="detail-category">${escapeHTML(product.category || "VELTARO COLLECTION")}</div>
+      <section class="detail-gallery" aria-label="Product image">
+        <div class="detail-photo ${image ? "" : "no-image"}">
+          ${imageMarkup}
+          <div class="detail-image-placeholder ${image ? "" : "visible"}" aria-hidden="true">⌚<span>IMAGE COMING SOON</span></div>
+          <span class="detail-photo-caption">VELTARO WATCHES <i>·</i> SELECTED TIMEPIECE</span>
+          ${image ? '<button class="detail-zoom" type="button" aria-label="Enlarge product image">↗ <span>VIEW FULL IMAGE</span></button>' : ""}
+        </div>
+        <div class="detail-gallery-note"><span>✦</span> A TIMELESS EXPRESSION OF STYLE</div>
+      </section>
+      <section class="detail-info">
+        <div class="detail-topline"><span class="detail-category">${category}</span>${discount > 0 ? '<span class="detail-exclusive">SPECIAL OFFER</span>' : '<span class="detail-exclusive">CURATED SELECTION</span>'}</div>
+        ${brandMarkup}
         <h1 id="detail-product-title">${escapeHTML(product.name || "VELTARO WATCH")}</h1>
         <div class="detail-price-wrap">
           <div class="detail-price">${formatMoney(getFinalPrice(product))}</div>
           ${oldPrice}
         </div>
         <div class="detail-stock ${stockClass}" role="status"><span class="stock-dot"></span>${stockText}</div>
-        <p class="detail-description">${escapeHTML(product.description || "A timeless piece selected for distinctive style and everyday elegance.")}</p>
+        <div class="detail-description-block">
+          <span class="detail-section-label">ABOUT THIS TIMEPIECE</span>
+          <p class="detail-description" id="detail-product-description">${description}</p>
+        </div>
         ${skuMarkup}
         <div class="detail-assurance">
-          <span>✦</span><div><strong>Cash on Delivery</strong><small>Pay when your order arrives.</small></div>
+          <span>✦</span><div><strong>Cash on Delivery</strong><small>Pay securely when your order arrives.</small></div>
         </div>
-        <button class="detail-action add-detail" type="button" ${unavailable ? "disabled" : ""}>${unavailable ? "OUT OF STOCK" : "ADD TO CART"}</button>
-        <button class="detail-action secondary detail-wa" type="button" ${unavailable ? "disabled" : ""}>ORDER VIA WHATSAPP</button>
-        <p class="detail-help">Need assistance? Contact our team on WhatsApp.</p>
-      </div>
+        <div class="detail-promises">
+          <div><span>◇</span><small>Carefully selected</small></div>
+          <div><span>↗</span><small>WhatsApp assistance</small></div>
+          <div><span>✓</span><small>Order confirmation</small></div>
+        </div>
+        <div class="detail-cta">
+          <button class="detail-action add-detail" type="button" ${unavailable ? "disabled" : ""}>${unavailable ? "OUT OF STOCK" : "ADD TO CART"} <span>→</span></button>
+          <button class="detail-action secondary detail-wa" type="button" ${unavailable ? "disabled" : ""}>ORDER VIA WHATSAPP</button>
+        </div>
+        <p class="detail-help">Need assistance? Our team is one message away.</p>
+      </section>
     </div>`;
 
   document.body.appendChild(overlay);
@@ -960,26 +1089,46 @@ function showProductDetails(product) {
   const closeDetails = () => {
     overlay.remove();
     syncPageScroll();
+    if (previousFocus && typeof previousFocus.focus === "function" && previousFocus.isConnected) previousFocus.focus();
   };
-  overlay.querySelector(".detail-close").addEventListener("click", closeDetails);
+  const closeButton = overlay.querySelector(".detail-close");
+  closeButton.addEventListener("click", closeDetails);
   overlay.addEventListener("click", event => {
     if (event.target === overlay) closeDetails();
   });
-
-  const detailPhoto = overlay.querySelector(".detail-photo");
-  detailPhoto.addEventListener("click", () => {
-    const photo = detailPhoto.querySelector("img");
-    if (photo && photo.src && photo.style.display !== "none") openImageViewer(photo.src, photo.alt);
+  const handleEscape = event => {
+    if (event.key !== "Escape" || !overlay.isConnected) return;
+    if (document.querySelector(".image-viewer")) return;
+    event.preventDefault();
+    closeDetails();
+  };
+  document.addEventListener("keydown", handleEscape);
+  const observer = new MutationObserver(() => {
+    if (!overlay.isConnected) {
+      document.removeEventListener("keydown", handleEscape);
+      observer.disconnect();
+    }
   });
+  observer.observe(document.body, { childList: true, subtree: true });
+
+  const openFullImage = () => {
+    if (image) openImageViewer(image, product.name);
+  };
+  overlay.querySelector(".detail-photo")?.addEventListener("click", event => {
+    if (event.target.closest(".detail-zoom")) openFullImage();
+    else if (event.target.tagName === "IMG") openFullImage();
+  });
+  overlay.querySelector(".detail-zoom")?.addEventListener("click", openFullImage);
 
   if (!unavailable) {
     overlay.querySelector(".add-detail").addEventListener("click", event => {
       addToCart(product);
-      event.currentTarget.textContent = "ADDED TO CART ✓";
+      event.currentTarget.innerHTML = 'ADDED TO CART <span>✓</span>';
       event.currentTarget.classList.add("is-added");
     });
     overlay.querySelector(".detail-wa").addEventListener("click", () => orderProductWhatsApp(product));
   }
+  closeButton.focus();
 }
 function orderProductWhatsApp(product) {
   if (isOutOfStock(product)) {
