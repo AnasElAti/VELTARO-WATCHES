@@ -85,11 +85,19 @@ function message(target,text,ok=false){$(target).innerHTML=text?'<div class="not
 function showLogin(){ $("loginView").classList.remove("hidden");$("dashboard").classList.add("hidden");$("logoutBtn").classList.add("hidden");$("userEmail").textContent=""; }
 function showDashboard(user){$("loginView").classList.add("hidden");$("dashboard").classList.remove("hidden");$("logoutBtn").classList.remove("hidden");$("userEmail").textContent=user.email||"Administrateur";loadProducts();}
 async function verifySession(){
- const {data:{session},error}=await supabase.auth.getSession();
- if(error||!session){showLogin();return}
- const {data:{user},error:userError}=await supabase.auth.getUser();
- if(userError||!user||user.id!==ADMIN_UID){await supabase.auth.signOut();showLogin();message("loginNotice","Ce compte n'a pas les droits administrateur.");return}
- showDashboard(user);
+ try {
+  const {data:{session},error}=await supabase.auth.getSession();
+  if(error) throw error;
+  if(!session){showLogin();return}
+  const {data:{user},error:userError}=await supabase.auth.getUser();
+  if(userError) throw userError;
+  if(!user||user.id!==ADMIN_UID){await supabase.auth.signOut();showLogin();message("loginNotice","Ce compte n'a pas les droits administrateur.");return}
+  showDashboard(user);
+ } catch(error) {
+  console.error("VELTARO admin session:",error);
+  showLogin();
+  message("loginNotice","Impossible de contacter le service. Vérifiez votre connexion puis rechargez la page.");
+ }
 }
 function renderStats(){
  const active=products.filter(p=>p.is_active===true);
@@ -113,9 +121,14 @@ function renderProducts(){
 }
 async function loadProducts(){
  $("tableStatus").classList.remove("hidden");$("tableStatus").textContent="Chargement des produits…";$("productsTable").classList.add("hidden");
- const {data,error}=await supabase.from("products").select("*").order("created_at",{ascending:false});
- if(error){$("tableStatus").textContent="Impossible de charger les produits. Vérifiez les autorisations et réessayez.";return}
- products=data||[];renderStats();renderProducts();
+ try {
+  const {data,error}=await supabase.from("products").select("*").order("created_at",{ascending:false});
+  if(error) throw error;
+  products=data||[];renderStats();renderProducts();
+ } catch(error) {
+  console.error("VELTARO admin products:",error);
+  $("tableStatus").textContent="Connexion impossible. Vérifiez votre réseau puis cliquez sur Actualiser.";
+ }
 }
 function openModal(product){
  $("productForm").reset();message("formNotice","");$("productId").value=product?.id||"";
