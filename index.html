@@ -1016,7 +1016,16 @@ function renderProducts(products) {
       ${stockMarkup}
       <div class="product-actions"><button class="add-card" data-index="${index}" ${unavailable ? "disabled" : ""}>${unavailable ? "OUT OF STOCK" : "ADD TO CART"}</button><button class="wa-card" data-index="${index}" ${unavailable ? "disabled" : ""}>WHATSAPP ORDER</button></div></div></article>`;
   }).join("");
-  productsContainer.querySelectorAll(".product-image").forEach(el => el.addEventListener("click", () => showProductDetails(products[Number(el.dataset.productIndex)])));
+  productsContainer.querySelectorAll(".product-image").forEach(el => {
+    const openDetails = () => showProductDetails(products[Number(el.dataset.productIndex)]);
+    el.addEventListener("click", openDetails);
+    el.addEventListener("keydown", event => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        openDetails();
+      }
+    });
+  });
   productsContainer.querySelectorAll(".favorite-btn").forEach(btn => btn.addEventListener("click", () => {
     const product = products[Number(btn.dataset.favoriteIndex)];
     if (!product) return;
