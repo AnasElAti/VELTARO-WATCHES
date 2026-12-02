@@ -384,6 +384,52 @@ body.light-theme .back-to-top{background:linear-gradient(135deg,#800020,#4b0015)
 }
 @media(prefers-reduced-motion:reduce){.detail-action{transition:none}}
 
+
+/* CHECKOUT DETAILS MODAL */
+.checkout-overlay{
+  position:fixed;inset:0;z-index:2500;display:grid;place-items:center;
+  padding:18px;background:rgba(4,3,5,.84);backdrop-filter:blur(9px);
+  -webkit-backdrop-filter:blur(9px);overflow:auto;
+}
+.checkout-card{
+  position:relative;width:min(100%,520px);max-height:calc(100dvh - 36px);overflow:auto;
+  padding:clamp(24px,5vw,42px);border:1px solid rgba(213,173,104,.65);
+  background:radial-gradient(ellipse at 50% 0%,#351421 0%,#170d12 42%,#0b090b 100%);
+  box-shadow:0 28px 90px #000b,0 0 35px #80002030;
+}
+.checkout-close{
+  position:absolute;right:16px;top:13px;width:36px;height:36px;border-radius:50%;
+  border:1px solid #8d6a4c;background:#160d11;color:#e9cc94;font-size:25px;
+}
+.checkout-kicker{color:#d5ad68;font:10px Arial,sans-serif;letter-spacing:4px;margin-bottom:12px}
+.checkout-card h2{font:34px Georgia,serif;color:#fff1df;margin-bottom:10px}
+.checkout-intro{font:13px/1.6 Arial,sans-serif;color:#bba99a;margin-bottom:23px;max-width:390px}
+.checkout-card label{display:block;color:#e4c88e;font:11px Arial,sans-serif;letter-spacing:1px;margin:14px 0 7px}
+.checkout-card input,.checkout-card textarea{
+  display:block;width:100%;min-height:46px;padding:12px 13px;border:1px solid #604333;
+  border-radius:2px;background:#0b080a;color:#fff4e8;font:14px Arial,sans-serif;
+  outline:none;resize:vertical;
+}
+.checkout-card input:focus,.checkout-card textarea:focus{border-color:#d5ad68;box-shadow:0 0 0 3px #d5ad681c}
+.checkout-card input::placeholder,.checkout-card textarea::placeholder{color:#796c63}
+.checkout-cod-note{
+  display:flex;align-items:center;gap:10px;margin:19px 0;padding:12px;
+  border:1px solid #62462f;background:#1c1214;color:#e8d4b3;font:12px Arial,sans-serif;
+}
+.checkout-cod-note span{color:#d5ad68;font-size:18px}
+.checkout-submit{
+  display:flex;justify-content:space-between;align-items:center;width:100%;min-height:54px;
+  padding:14px 17px;border:1px solid #e0bd7c;background:linear-gradient(105deg,#800020,#570018);
+  color:#fff4e6;font:700 11px Arial,sans-serif;letter-spacing:1.3px;
+}
+.checkout-submit span{font-size:20px;color:#f0d18e}
+.checkout-privacy-note{text-align:center;color:#8f8075;font:10px/1.5 Arial,sans-serif;margin-top:13px}
+@media(max-width:480px){
+  .checkout-overlay{padding:10px}
+  .checkout-card{max-height:calc(100dvh - 20px);padding:25px 19px}
+  .checkout-card h2{font-size:29px}
+}
+
 </style>
 </head>
 <body>
@@ -619,9 +665,70 @@ function checkoutWhatsApp() {
     alert("Your cart is empty.");
     return;
   }
-  const total = cartItems.reduce((sum, item) => sum + Number(item.price) * item.quantity, 0);
-  const details = cartItems.map(item => `${item.name} — ${item.quantity} x ${formatMoney(item.price)}`).join("\n");
-  openWhatsApp(`Hello VELTARO WATCHES!\n\nI would like to place this order:\n${details}\n\nTotal: ${formatMoney(total)}\nPayment: Cash on Delivery\n\nMy details:\nFull name: \nPhone number: \nCity and full delivery address: \nPlease confirm availability and delivery details.`);
+
+  document.querySelector(".checkout-overlay")?.remove();
+  const overlay = document.createElement("div");
+  overlay.className = "checkout-overlay";
+  overlay.setAttribute("role", "dialog");
+  overlay.setAttribute("aria-modal", "true");
+  overlay.setAttribute("aria-labelledby", "checkout-title");
+  overlay.innerHTML = `
+    <form class="checkout-card" id="veltaro-checkout-form">
+      <button class="checkout-close" type="button" aria-label="Close checkout">×</button>
+      <p class="checkout-kicker">VELTARO WATCHES</p>
+      <h2 id="checkout-title">Delivery details</h2>
+      <p class="checkout-intro">Complete your details to send your order securely through WhatsApp.</p>
+      <label for="checkout-name">Full name</label>
+      <input id="checkout-name" name="name" autocomplete="name" maxlength="80" required placeholder="Your full name">
+      <label for="checkout-phone">Phone number</label>
+      <input id="checkout-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="24" required placeholder="+212 6XX XXX XXX">
+      <label for="checkout-city">City</label>
+      <input id="checkout-city" name="city" autocomplete="address-level2" maxlength="60" required placeholder="Your city">
+      <label for="checkout-address">Full delivery address</label>
+      <textarea id="checkout-address" name="address" autocomplete="street-address" maxlength="240" rows="3" required placeholder="Street, neighborhood, building..."></textarea>
+      <div class="checkout-cod-note"><span>✦</span> Cash on Delivery — pay when your order arrives.</div>
+      <button class="checkout-submit" type="submit">CONFIRM ORDER VIA WHATSAPP <span>→</span></button>
+      <p class="checkout-privacy-note">Your details will be included in the WhatsApp message to VELTARO WATCHES.</p>
+    </form>`;
+
+  document.body.appendChild(overlay);
+  syncPageScroll();
+
+  const close = () => {
+    overlay.remove();
+    syncPageScroll();
+  };
+  overlay.querySelector(".checkout-close").addEventListener("click", close);
+  overlay.addEventListener("click", event => {
+    if (event.target === overlay) close();
+  });
+  overlay.querySelector("form").addEventListener("submit", event => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    if (!form.reportValidity()) return;
+
+    const formData = new FormData(form);
+    const name = String(formData.get("name") || "").trim();
+    const phone = String(formData.get("phone") || "").trim();
+    const city = String(formData.get("city") || "").trim();
+    const address = String(formData.get("address") || "").trim();
+    const digits = phone.replace(/\\D/g, "");
+    if (digits.length < 8 || digits.length > 15) {
+      const phoneInput = form.querySelector("#checkout-phone");
+      phoneInput.setCustomValidity("Enter a valid phone number (8 to 15 digits).");
+      phoneInput.reportValidity();
+      phoneInput.addEventListener("input", () => phoneInput.setCustomValidity(""), { once: true });
+      return;
+    }
+
+    const total = cartItems.reduce((sum, item) => sum + Number(item.price) * item.quantity, 0);
+    const details = cartItems.map(item => `• ${item.name} — ${item.quantity} × ${formatMoney(item.price)}`).join("\\n");
+    const message = `Hello VELTARO WATCHES!\\n\\nI would like to place this order:\\n${details}\\n\\nTotal: ${formatMoney(total)}\\nPayment: Cash on Delivery\\n\\nDELIVERY DETAILS\\nFull name: ${name}\\nPhone: ${phone}\\nCity: ${city}\\nAddress: ${address}\\n\\nPlease confirm my order and delivery details.`;
+    openWhatsApp(message);
+    close();
+  });
+
+  overlay.querySelector("#checkout-name").focus();
 }
 function openImageViewer(src, alt) {
   const safeSrc = safeImageUrl(src);
@@ -912,6 +1019,8 @@ async function loadProducts() {
 }
 document.addEventListener("keydown", event => {
   if (event.key !== "Escape") return;
+  const checkout = document.querySelector(".checkout-overlay");
+  if (checkout) { checkout.remove(); syncPageScroll(); return; }
   const viewerClose = document.querySelector(".image-viewer .image-viewer-close");
   if (viewerClose) { viewerClose.click(); return; }
   const detail = document.querySelector(".detail-overlay");
