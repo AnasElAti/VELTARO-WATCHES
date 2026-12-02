@@ -15,6 +15,27 @@
 #loginView{max-width:440px;margin:9vh auto;padding:0 18px}.login-card{background:linear-gradient(145deg,#24131c,#100b0e);border:1px solid var(--gold);border-radius:18px;padding:32px;box-shadow:0 20px 70px #0008}.login-card .brand{margin-bottom:30px;text-align:center}.login-card h1{font:29px Georgia,serif;color:var(--gold2);text-align:center;margin:0 0 8px}.login-card p{text-align:center;color:var(--muted);line-height:1.6;margin:0 0 24px}.login-card label,.form-grid label{display:block;color:var(--gold2);font-size:12px;margin:13px 0 7px}.login-card .field{width:100%}.login-card .btn{width:100%;margin-top:18px;padding:13px}.notice{padding:11px 13px;border-radius:8px;background:#2a141c;color:#efb3b3;margin-top:14px;line-height:1.5;font-size:13px}.success{color:var(--green)}
 .modal{position:fixed;inset:0;background:#000b;z-index:10;display:grid;place-items:center;padding:15px;overflow:auto}.modal-card{width:min(760px,100%);max-height:94vh;overflow:auto;background:#150d12;border:1px solid var(--gold);border-radius:16px;padding:24px}.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}.modal-head h2{font:26px Georgia,serif;color:var(--gold2);margin:0}.close{background:transparent;border:0;color:var(--gold);font-size:28px}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}.form-grid .full{grid-column:1/-1}.form-grid .field{width:100%}.checkline{display:flex;align-items:center;gap:10px;color:var(--muted);margin-top:15px}.modal-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:22px}
 @media(max-width:900px){.stats{grid-template-columns:repeat(2,1fr)}}@media(max-width:600px){.topbar{height:66px}.brand{font-size:21px}.top-actions{gap:8px}.top-actions #userEmail{display:none}.wrap{padding:25px 4% 55px}.page-title{align-items:start;flex-direction:column}.page-title h1{font-size:30px}.stats{gap:9px}.stat{padding:15px}.stat-value{font-size:26px}.panel{padding:14px}.panel-head{align-items:flex-start;flex-direction:column}.toolbar{width:100%}.toolbar .field{flex:1;min-width:0;width:100%}.form-grid{grid-template-columns:1fr}.form-grid .full{grid-column:auto}.modal-card{padding:18px}}
+
+.orders-count{color:var(--muted)}
+.order-ref{font-weight:700;color:var(--gold2);letter-spacing:.6px;white-space:nowrap}
+.order-customer{font-weight:700}.order-items-preview{max-width:210px;color:#d8c9bc;font-size:12px;line-height:1.5}
+.order-total{font-weight:700;color:var(--gold2);white-space:nowrap}
+.order-status-pill{display:inline-block;padding:6px 9px;border:1px solid #765332;border-radius:30px;background:#24161b;color:#f0d18e;font-size:11px;white-space:nowrap}
+.order-status-pill[data-status="delivered"]{border-color:#3b7655;color:#9fe0b7;background:#12251a}
+.order-status-pill[data-status="cancelled"]{border-color:#85404a;color:#efabb2;background:#2a1218}
+.order-status-pill[data-status="shipped"]{border-color:#526e91;color:#b7d5f3;background:#14202d}
+.order-status-pill[data-status="confirmed"]{border-color:#8b7446;color:#f3d58e;background:#282014}
+.order-detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:10px 0 22px}
+.order-detail-box{padding:13px;border:1px solid var(--line);background:#100b0e;border-radius:9px;min-width:0}
+.order-detail-box.full{grid-column:1/-1}
+.order-detail-label{font-size:10px;letter-spacing:1.3px;color:var(--gold);text-transform:uppercase;margin-bottom:7px}
+.order-detail-value{font-size:14px;color:#f4e8d7;line-height:1.6;overflow-wrap:anywhere;white-space:pre-line}
+.order-lines{width:100%;border-collapse:collapse;min-width:0;margin:12px 0 18px}
+.order-lines td{padding:9px 4px;font-size:12px;border-bottom:1px solid #34202a}
+.order-lines td:last-child{text-align:right;white-space:nowrap}
+.order-lines-total{display:flex;justify-content:space-between;padding:13px 2px;color:var(--gold2);font-weight:700;border-top:1px solid var(--line)}
+@media(max-width:600px){.order-detail-grid{grid-template-columns:1fr}.order-detail-box.full{grid-column:auto}}
+
 </style>
 </head>
 <body>
@@ -48,7 +69,41 @@
     <div id="tableStatus" class="loading">Chargement des produits…</div>
     <div class="table-wrap"><table id="productsTable" class="hidden"><thead><tr><th>Produit</th><th>Catégorie</th><th>Genre</th><th>Prix</th><th>Stock</th><th>Statut</th><th>Actions</th></tr></thead><tbody id="productsBody"></tbody></table></div>
   </section>
+  <section class="panel" id="ordersPanel">
+    <div class="panel-head">
+      <div><h2>Gestion des commandes</h2><div class="muted" id="ordersCount">Commandes enregistrées</div></div>
+      <div class="toolbar">
+        <input id="searchOrders" class="field" placeholder="Rechercher une commande…">
+        <select id="orderStatusFilter" class="field" aria-label="Filtrer par statut">
+          <option value="all">Tous les statuts</option>
+          <option value="new">Nouvelles</option>
+          <option value="confirmed">Confirmées</option>
+          <option value="shipped">Expédiées</option>
+          <option value="delivered">Livrées</option>
+          <option value="cancelled">Annulées</option>
+        </select>
+        <button id="refreshOrdersBtn" class="btn secondary" type="button">Actualiser</button>
+      </div>
+    </div>
+    <div id="ordersStatus" class="loading">Chargement des commandes…</div>
+    <div class="table-wrap"><table id="ordersTable" class="hidden"><thead><tr><th>Référence</th><th>Client</th><th>Articles</th><th>Total</th><th>Date</th><th>Statut</th><th>Détails</th></tr></thead><tbody id="ordersBody"></tbody></table></div>
+  </section>
 </main>
+<div id="orderModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="orderModalTitle">
+ <div class="modal-card">
+  <div class="modal-head"><h2 id="orderModalTitle">Détails de la commande</h2><button class="close" id="closeOrderModal" aria-label="Fermer">×</button></div>
+  <div id="orderDetails"></div>
+  <form id="orderUpdateForm">
+   <input type="hidden" id="orderId">
+   <div class="form-grid">
+    <div><label for="orderStatus">Statut de la commande</label><select class="field" id="orderStatus" required><option value="new">Nouvelle</option><option value="confirmed">Confirmée</option><option value="shipped">Expédiée</option><option value="delivered">Livrée</option><option value="cancelled">Annulée</option></select></div>
+    <div class="full"><label for="orderNotes">Notes internes (visibles uniquement par l'administration)</label><textarea class="field" id="orderNotes" rows="3" maxlength="1000" style="width:100%;resize:vertical"></textarea></div>
+   </div>
+   <div id="orderNotice" aria-live="polite"></div>
+   <div class="modal-actions"><button type="button" class="btn secondary" id="cancelOrderModal">Fermer</button><button type="submit" class="btn" id="saveOrderBtn">Enregistrer les modifications</button></div>
+  </form>
+ </div>
+</div>
 <div id="productModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
  <div class="modal-card">
   <div class="modal-head"><h2 id="modalTitle">Ajouter un produit</h2><button class="close" id="closeModal" aria-label="Fermer">×</button></div>
@@ -81,10 +136,10 @@ const $=id=>document.getElementById(id);
 const money=n=>new Intl.NumberFormat("fr-MA",{style:"currency",currency:"MAD",maximumFractionDigits:2}).format(Number(n)||0);
 const escapeHTML=value=>String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
 const imageURL=value=>{try{const u=new URL(value);return ["http:","https:"].includes(u.protocol)?u.href:""}catch{return ""}};
-let supabase=null,products=[];
+let supabase=null,products=[],orders=[];
 function message(target,text,ok=false){$(target).innerHTML=text?'<div class="notice '+(ok?'success':'')+'">'+escapeHTML(text)+'</div>':""}
 function showLogin(){ $("loginView").classList.remove("hidden");$("dashboard").classList.add("hidden");$("logoutBtn").classList.add("hidden");$("userEmail").textContent=""; }
-function showDashboard(user){$("loginView").classList.add("hidden");$("dashboard").classList.remove("hidden");$("logoutBtn").classList.remove("hidden");$("userEmail").textContent=user.email||"Administrateur";loadProducts();}
+function showDashboard(user){$("loginView").classList.add("hidden");$("dashboard").classList.remove("hidden");$("logoutBtn").classList.remove("hidden");$("userEmail").textContent=user.email||"Administrateur";loadProducts();loadOrders();}
 async function verifySession(){
  try {
   const {data:{session},error}=await supabase.auth.getSession();
@@ -132,6 +187,59 @@ async function loadProducts(){
   $("tableStatus").textContent="Connexion impossible. Vérifiez votre réseau puis cliquez sur Actualiser.";
  }
 }
+const ORDER_STATUSES={new:"Nouvelle",confirmed:"Confirmée",shipped:"Expédiée",delivered:"Livrée",cancelled:"Annulée"};
+function formatOrderDate(value){
+ const date=new Date(value);
+ return Number.isNaN(date.getTime())?"—":new Intl.DateTimeFormat("fr-MA",{dateStyle:"medium",timeStyle:"short"}).format(date);
+}
+function renderOrders(){
+ const term=$("searchOrders").value.trim().toLowerCase();
+ const status=$("orderStatusFilter").value;
+ const list=orders.filter(o=>{
+  const haystack=[o.order_number,o.customer_name,o.phone,o.city,...(Array.isArray(o.items)?o.items.map(i=>i.name):[])].join(" ").toLowerCase();
+  return (!term||haystack.includes(term))&&(status==="all"||o.status===status);
+ });
+ $("ordersCount").textContent=orders.length+" commande(s) enregistrée(s)";
+ $("ordersStatus").classList.toggle("hidden",list.length>0);
+ $("ordersStatus").textContent=list.length?"":(orders.length?"Aucune commande ne correspond à ce filtre.":"Aucune commande pour le moment.");
+ $("ordersTable").classList.toggle("hidden",list.length===0);
+ $("ordersBody").innerHTML=list.map(o=>{
+  const items=Array.isArray(o.items)?o.items:[];
+  const preview=items.slice(0,2).map(i=>escapeHTML(i.name)+" × "+Number(i.quantity||0)).join("<br>")+(items.length>2?"<br>…":"");
+  return '<tr><td><span class="order-ref">'+escapeHTML(o.order_number)+'</span></td><td><div class="order-customer">'+escapeHTML(o.customer_name)+'</div><div class="muted">'+escapeHTML(o.phone)+'</div></td><td><div class="order-items-preview">'+preview+'</div></td><td><span class="order-total">'+money(o.total)+'</span></td><td>'+escapeHTML(formatOrderDate(o.created_at))+'</td><td><span class="order-status-pill" data-status="'+escapeHTML(o.status)+'">'+escapeHTML(ORDER_STATUSES[o.status]||o.status)+'</span></td><td><button class="small-btn" type="button" data-order-details="'+escapeHTML(o.id)+'">Voir / gérer</button></td></tr>';
+ }).join("");
+}
+async function loadOrders(){
+ $("ordersStatus").classList.remove("hidden");$("ordersStatus").textContent="Chargement des commandes…";$("ordersTable").classList.add("hidden");
+ try{
+  const {data,error}=await supabase.from("orders").select("*").order("created_at",{ascending:false}).limit(200);
+  if(error)throw error;
+  orders=Array.isArray(data)?data:[];
+  renderOrders();
+ }catch(error){
+  console.error("VELTARO admin orders:",error);
+  $("ordersStatus").textContent="Impossible de charger les commandes. Vérifiez votre connexion puis actualisez.";
+ }
+}
+function openOrderDetails(order){
+ if(!order)return;
+ const items=Array.isArray(order.items)?order.items:[];
+ const lines=items.map(item=>'<tr><td>'+escapeHTML(item.name||"Article")+'<br><span class="muted">'+Number(item.quantity||0)+' × '+money(item.unit_price)+'</span></td><td>'+money(item.line_total??(Number(item.unit_price||0)*Number(item.quantity||0)))+'</td></tr>').join("");
+ $("orderModalTitle").textContent="Commande "+(order.order_number||"");
+ $("orderDetails").innerHTML='<div class="order-detail-grid">'+
+  '<div class="order-detail-box"><div class="order-detail-label">Client</div><div class="order-detail-value">'+escapeHTML(order.customer_name)+'</div></div>'+
+  '<div class="order-detail-box"><div class="order-detail-label">Téléphone</div><div class="order-detail-value">'+escapeHTML(order.phone)+'</div></div>'+
+  '<div class="order-detail-box"><div class="order-detail-label">Ville</div><div class="order-detail-value">'+escapeHTML(order.city)+'</div></div>'+
+  '<div class="order-detail-box"><div class="order-detail-label">Date de commande</div><div class="order-detail-value">'+escapeHTML(formatOrderDate(order.created_at))+'</div></div>'+
+  '<div class="order-detail-box full"><div class="order-detail-label">Adresse de livraison</div><div class="order-detail-value">'+escapeHTML(order.address)+'</div></div>'+
+  '</div><div class="order-detail-label">Articles commandés</div><table class="order-lines"><tbody>'+lines+'</tbody></table><div class="order-lines-total"><span>Total · Paiement à la livraison</span><strong>'+money(order.total)+'</strong></div>';
+ $("orderId").value=order.id;
+ $("orderStatus").value=order.status;
+ $("orderNotes").value=order.admin_notes||"";
+ message("orderNotice","");
+ $("orderModal").classList.remove("hidden");
+ $("orderStatus").focus();
+}
 function openModal(product){
  $("productForm").reset();message("formNotice","");$("productId").value=product?.id||"";
  $("modalTitle").textContent=product?"Modifier le produit":"Ajouter un produit";
@@ -155,6 +263,38 @@ $("loginForm").addEventListener("submit",async e=>{
   message("loginNotice","Service momentanément indisponible. Vérifiez votre connexion puis réessayez.");
  } finally {
   $("loginBtn").disabled=false;$("loginBtn").textContent="Se connecter";
+ }
+});
+$("searchOrders").addEventListener("input",renderOrders);
+$("orderStatusFilter").addEventListener("change",renderOrders);
+$("refreshOrdersBtn").addEventListener("click",loadOrders);
+$("ordersBody").addEventListener("click",e=>{
+ const btn=e.target.closest("[data-order-details]");
+ if(!btn)return;
+ const order=orders.find(item=>item.id===btn.dataset.orderDetails);
+ if(order)openOrderDetails(order);
+});
+function closeOrderModal(){$("orderModal").classList.add("hidden")}
+$("closeOrderModal").addEventListener("click",closeOrderModal);
+$("cancelOrderModal").addEventListener("click",closeOrderModal);
+$("orderModal").addEventListener("click",e=>{if(e.target===$("orderModal"))closeOrderModal()});
+$("orderUpdateForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ const id=$("orderId").value;
+ const status=$("orderStatus").value;
+ const notes=$("orderNotes").value.trim();
+ if(!id||!Object.prototype.hasOwnProperty.call(ORDER_STATUSES,status))return;
+ const button=$("saveOrderBtn");button.disabled=true;button.textContent="Enregistrement…";message("orderNotice","");
+ try{
+  const {error}=await supabase.from("orders").update({status,admin_notes:notes||null,updated_at:new Date().toISOString()}).eq("id",id);
+  if(error)throw error;
+  await loadOrders();
+  closeOrderModal();
+ }catch(error){
+  console.error("VELTARO admin order update:",error);
+  message("orderNotice","Impossible d'enregistrer les modifications. Vérifiez votre connexion et réessayez.");
+ }finally{
+  button.disabled=false;button.textContent="Enregistrer les modifications";
  }
 });
 $("logoutBtn").addEventListener("click",async()=>{await supabase.auth.signOut();showLogin()});
@@ -197,7 +337,7 @@ $("productForm").addEventListener("submit",async e=>{
   $("saveProductBtn").disabled=false;$("saveProductBtn").textContent="Enregistrer";
  }
 });
-document.addEventListener("keydown",e=>{if(e.key==="Escape")closeModal()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeModal();closeOrderModal()}});
 try{
  if(!window.supabase||typeof window.supabase.createClient!=="function")throw new Error("Client Supabase indisponible");
  supabase=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
