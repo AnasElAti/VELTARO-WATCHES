@@ -277,8 +277,8 @@ body.light-theme .back-to-top{background:linear-gradient(135deg,#800020,#4b0015)
   font:clamp(64px,9vw,100px) Georgia,serif;
   background:radial-gradient(ellipse at center,rgba(128,0,32,.22),transparent 68%);
 }
-.product-image-placeholder:after,.detail-image-placeholder span{
-  content:"";font:10px Arial,sans-serif;letter-spacing:3px;color:#c6a778;
+.product-image-placeholder span,.detail-image-placeholder span{
+  font:10px Arial,sans-serif;letter-spacing:3px;color:#c6a778;
 }
 .detail-photo{
   min-height:420px;
@@ -649,7 +649,7 @@ function renderProducts(products) {
     const favorite = favoriteIds.includes(key);
     const image = productImage(product);
     return `<article class="product"><button class="favorite-btn ${favorite ? "active" : ""}" type="button" data-favorite-index="${index}" aria-label="${favorite ? "Remove from favorites" : "Add to favorites"}">${favorite ? "♥" : "♡"}</button>${getDiscount(product) > 0 ? '<span class="product-badge">SPECIAL OFFER</span>' : ""}
-      <div class="product-image ${image ? "" : "no-image"}" data-product-index="${index}">${image ? `<img src="${escapeHTML(image)}" alt="${escapeHTML(product.name)}" loading="lazy" decoding="async" onload="this.classList.add('is-loaded')" onerror="this.style.display='none';this.parentElement.classList.add('no-image')">` : '<div class="product-image-placeholder" aria-label="Image coming soon">⌚</div>'}</div>
+      <div class="product-image ${image ? "" : "no-image"}" data-product-index="${index}">${image ? `<img src="${escapeHTML(image)}" alt="${escapeHTML(product.name)}" loading="lazy" decoding="async" onload="this.classList.add('is-loaded')" onerror="this.style.display='none';this.parentElement.classList.add('no-image')">` : '<div class="product-image-placeholder" aria-label="Image coming soon">⌚<span>IMAGE COMING SOON</span></div>'}</div>
       <div class="product-info"><div class="category">${escapeHTML(product.category || "WATCHES")}</div><h3>${escapeHTML(product.name)}</h3>
       <div class="price">${formatMoney(getFinalPrice(product))} ${discount > 0 ? `<span class="old-price">${formatMoney(product.price)}</span><span class="discount">-${discount}%</span>` : ""}</div>
       <div class="product-actions"><button class="add-card" data-index="${index}" ${unavailable ? "disabled" : ""}>${unavailable ? "OUT OF STOCK" : "ADD TO CART"}</button><button class="wa-card" data-index="${index}" ${unavailable ? "disabled" : ""}>WHATSAPP ORDER</button></div></div></article>`;
