@@ -303,6 +303,87 @@ body.light-theme .back-to-top{background:linear-gradient(135deg,#800020,#4b0015)
   .product-image img,.detail-photo img{transition:none}
 }
 
+
+/* PRODUCT DETAIL — PREMIUM PURCHASE PANEL */
+.detail-overlay{
+  background:radial-gradient(ellipse at 50% 30%,#241019 0%,#100b0e 48%,#080708 100%);
+  padding:clamp(18px,4vw,42px);
+}
+.detail-close{
+  position:sticky;top:0;margin:0 0 0 auto;display:flex;align-items:center;gap:10px;
+  padding:12px 17px;border-radius:2px;background:#800020;border:1px solid #d5ad68;
+  color:#f0d18e;font-size:12px;letter-spacing:1.5px;box-shadow:0 8px 24px #0007;
+}
+.detail-close span{font-size:10px}
+.detail-layout{
+  max-width:1180px;margin:18px auto 38px;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);
+  gap:clamp(28px,5vw,68px);align-items:center;
+}
+.detail-photo{
+  min-height:clamp(360px,54vw,620px);border-radius:3px;padding:18px 18px 44px;
+  box-shadow:0 28px 70px #0008,0 0 0 1px #d5ad6830;
+}
+.detail-photo img{max-height:540px}
+.detail-photo-caption{
+  position:absolute;bottom:15px;left:12px;right:12px;text-align:center;
+  color:#7c6754;font:9px Arial,sans-serif;letter-spacing:2.5px;
+}
+.detail-info{max-width:540px;padding:12px 0}
+.detail-category{font:11px Arial,sans-serif;letter-spacing:3px;color:#e2bd7b}
+.detail-info h1{
+  font:clamp(34px,4vw,54px)/1.08 Georgia,serif;letter-spacing:.2px;
+  color:#fff5e9;margin:18px 0 20px;overflow-wrap:anywhere;
+}
+.detail-price-wrap{display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin:0 0 20px}
+.detail-price{font:700 clamp(25px,3vw,34px) Arial,sans-serif;color:#f0d18e;margin:0}
+.detail-old-price{font:15px Arial,sans-serif;color:#9c8b80;text-decoration:line-through}
+.detail-discount{
+  padding:5px 8px;border:1px solid #a94a61;color:#f0a5b5;
+  font:10px Arial,sans-serif;letter-spacing:1px;
+}
+.detail-stock{
+  display:flex;align-items:center;gap:9px;width:fit-content;
+  padding:9px 12px;border:1px solid #80603b;background:#1c1410;
+  color:#e9d4ad;font:12px Arial,sans-serif;letter-spacing:.3px;margin:0 0 22px;
+}
+.stock-dot{width:7px;height:7px;border-radius:50%;background:#7ac08b;box-shadow:0 0 9px #7ac08b66}
+.detail-stock.is-unavailable{border-color:#8b4050;color:#efb3bd}
+.detail-stock.is-unavailable .stock-dot{background:#d66b7c;box-shadow:0 0 9px #d66b7c66}
+.detail-description{font:15px/1.9 Arial,sans-serif;color:#d7c9bd;margin:0 0 20px;white-space:pre-line}
+.detail-sku{font:10px Arial,sans-serif;letter-spacing:1.5px;color:#a99582;margin:0 0 22px}
+.detail-sku strong{color:#e2c58f;font-weight:600;margin-left:8px}
+.detail-assurance{
+  display:flex;align-items:center;gap:13px;padding:15px 16px;margin:20px 0;
+  border:1px solid #60402e;background:linear-gradient(100deg,#211018,#120c10);
+}
+.detail-assurance>span{font-size:23px;color:#d5ad68}
+.detail-assurance strong,.detail-assurance small{display:block}
+.detail-assurance strong{font:13px Georgia,serif;color:#f2dfc2}
+.detail-assurance small{font:11px Arial,sans-serif;color:#ad9b8b;margin-top:4px}
+.detail-action{
+  min-height:54px;padding:15px 18px;margin-top:10px;border:1px solid #d5ad68;
+  background:linear-gradient(105deg,#800020,#560018);color:#fff5e9;
+  font:12px Arial,sans-serif;font-weight:700;letter-spacing:1.8px;
+  transition:transform .2s,box-shadow .2s,background .2s;
+}
+.detail-action:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 10px 24px #80002055}
+.detail-action.secondary{background:transparent;color:#e7c88f;border-color:#8c704d}
+.detail-action.is-added{background:#23402d;border-color:#7ab58a}
+.detail-action:disabled{opacity:.55;cursor:not-allowed}
+.detail-help{text-align:center;color:#a99788;font:11px Arial,sans-serif;margin:14px 0 0}
+@media(max-width:720px){
+  .detail-overlay{padding:14px}
+  .detail-close{top:0;padding:10px 13px}
+  .detail-layout{grid-template-columns:1fr;gap:24px;margin:12px auto 25px}
+  .detail-photo{min-height:280px;padding:12px 12px 38px}
+  .detail-photo img{max-height:350px}
+  .detail-info{max-width:none;padding:0 3px 20px}
+  .detail-info h1{font-size:34px;margin:12px 0 16px}
+  .detail-price{font-size:27px}
+  .detail-description{font-size:14px;line-height:1.8}
+}
+@media(prefers-reduced-motion:reduce){.detail-action{transition:none}}
+
 </style>
 </head>
 <body>
@@ -595,37 +676,84 @@ function trackRecentlyViewed(product) {
   renderRecentlyViewed();
 }
 function showProductDetails(product) {
+  if (!product) return;
   trackRecentlyViewed(product);
   document.querySelectorAll(".detail-overlay").forEach(el => el.remove());
+
   const overlay = document.createElement("div");
   overlay.className = "detail-overlay";
+  overlay.setAttribute("role", "dialog");
+  overlay.setAttribute("aria-modal", "true");
+  overlay.setAttribute("aria-labelledby", "detail-product-title");
+
   const unavailable = isOutOfStock(product);
-  overlay.innerHTML = `<button class="detail-close" aria-label="Close details">✕ &nbsp; BACK TO SHOP</button>
-    <div class="detail-layout"><div class="detail-photo ${productImage(product) ? "" : "no-image"}">${productImage(product) ? `<img src="${escapeHTML(productImage(product))}" alt="${escapeHTML(product.name)}" onload="this.classList.add('is-loaded')" onerror="this.style.display='none';this.parentElement.classList.add('no-image')">` : '<div class="detail-image-placeholder">⌚<span>IMAGE COMING SOON</span></div>'}</div>
-    <div class="detail-info"><div class="detail-category">${escapeHTML(product.category || "VELTARO COLLECTION")}</div>
-    <h1>${escapeHTML(product.name)}</h1><div class="detail-price">${formatMoney(getFinalPrice(product))}</div>
-    <p class="detail-description">${escapeHTML(product.description || "A timeless piece selected for distinctive style and everyday elegance.")}</p>
-    <p class="detail-stock">${unavailable ? "Out of stock" : (hasStockLimit(product) ? `Available stock: ${Number(product.stock)}` : "Available")}</p>
-    <p class="detail-sku">SKU: ${escapeHTML(product.sku || "N/A")}</p>
-    <button class="detail-action add-detail" ${unavailable ? "disabled" : ""}>${unavailable ? "OUT OF STOCK" : "ADD TO CART"}</button>
-    <button class="detail-action secondary detail-wa" ${unavailable ? "disabled" : ""}>ORDER VIA WHATSAPP</button></div></div>`;
+  const image = productImage(product);
+  const discount = getDiscount(product);
+  const stockText = unavailable
+    ? "Currently out of stock"
+    : hasStockLimit(product)
+      ? `${Number(product.stock)} available in stock`
+      : "Availability confirmed when ordering";
+  const stockClass = unavailable ? "is-unavailable" : "is-available";
+  const oldPrice = discount > 0
+    ? `<span class="detail-old-price">${formatMoney(product.price)}</span><span class="detail-discount">SAVE ${discount}%</span>`
+    : "";
+  const skuMarkup = product.sku
+    ? `<p class="detail-sku">REFERENCE <strong>${escapeHTML(product.sku)}</strong></p>`
+    : "";
+
+  overlay.innerHTML = `<button class="detail-close" type="button" aria-label="Close product details">✕ <span>BACK TO SHOP</span></button>
+    <div class="detail-layout">
+      <div class="detail-photo ${image ? "" : "no-image"}">
+        ${image
+          ? `<img src="${escapeHTML(image)}" alt="${escapeHTML(product.name)}" onload="this.classList.add('is-loaded')" onerror="this.style.display='none';this.parentElement.classList.add('no-image')">`
+          : '<div class="detail-image-placeholder">⌚<span>IMAGE COMING SOON</span></div>'}
+        <span class="detail-photo-caption">VELTARO WATCHES · SELECTED TIMEPIECE</span>
+      </div>
+      <div class="detail-info">
+        <div class="detail-category">${escapeHTML(product.category || "VELTARO COLLECTION")}</div>
+        <h1 id="detail-product-title">${escapeHTML(product.name || "VELTARO WATCH")}</h1>
+        <div class="detail-price-wrap">
+          <div class="detail-price">${formatMoney(getFinalPrice(product))}</div>
+          ${oldPrice}
+        </div>
+        <div class="detail-stock ${stockClass}" role="status"><span class="stock-dot"></span>${stockText}</div>
+        <p class="detail-description">${escapeHTML(product.description || "A timeless piece selected for distinctive style and everyday elegance.")}</p>
+        ${skuMarkup}
+        <div class="detail-assurance">
+          <span>✦</span><div><strong>Cash on Delivery</strong><small>Pay when your order arrives.</small></div>
+        </div>
+        <button class="detail-action add-detail" type="button" ${unavailable ? "disabled" : ""}>${unavailable ? "OUT OF STOCK" : "ADD TO CART"}</button>
+        <button class="detail-action secondary detail-wa" type="button" ${unavailable ? "disabled" : ""}>ORDER VIA WHATSAPP</button>
+        <p class="detail-help">Need assistance? Contact our team on WhatsApp.</p>
+      </div>
+    </div>`;
+
   document.body.appendChild(overlay);
   syncPageScroll();
-  const detailPhoto = overlay.querySelector(".detail-photo");
-  detailPhoto.addEventListener("click", () => {
-    const image = detailPhoto.querySelector("img");
-    if (image && image.src && image.style.display !== "none") openImageViewer(image.src, image.alt);
-  });
-  overlay.querySelector(".detail-close").onclick = () => {
+
+  const closeDetails = () => {
     overlay.remove();
     syncPageScroll();
   };
+  overlay.querySelector(".detail-close").addEventListener("click", closeDetails);
+  overlay.addEventListener("click", event => {
+    if (event.target === overlay) closeDetails();
+  });
+
+  const detailPhoto = overlay.querySelector(".detail-photo");
+  detailPhoto.addEventListener("click", () => {
+    const photo = detailPhoto.querySelector("img");
+    if (photo && photo.src && photo.style.display !== "none") openImageViewer(photo.src, photo.alt);
+  });
+
   if (!unavailable) {
-    overlay.querySelector(".add-detail").onclick = () => {
+    overlay.querySelector(".add-detail").addEventListener("click", event => {
       addToCart(product);
-      overlay.querySelector(".add-detail").textContent = "ADDED TO CART ✓";
-    };
-    overlay.querySelector(".detail-wa").onclick = () => orderProductWhatsApp(product);
+      event.currentTarget.textContent = "ADDED TO CART ✓";
+      event.currentTarget.classList.add("is-added");
+    });
+    overlay.querySelector(".detail-wa").addEventListener("click", () => orderProductWhatsApp(product));
   }
 }
 function orderProductWhatsApp(product) {
