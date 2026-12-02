@@ -93,6 +93,8 @@
  .product:hover .product-image img{transform:none}
 }
 @media(prefers-reduced-motion:reduce){.product-image img,.product,.nav-link,.shop-now{transition:none!important}}
+.product-actions button:disabled,.detail-action:disabled{opacity:.45;cursor:not-allowed;filter:saturate(.45)}
+.product-image img:not([src]),.detail-photo img:not([src]){display:none}
 
 </style>
 </head>
@@ -117,7 +119,7 @@
 <section class="hero" id="home">
   <div class="hero-copy"><div class="eyebrow">TIMELESS ELEGANCE</div><h1>VELTARO<span>WATCHES</span></h1><p>More than a watch...<br>a lifestyle.</p><a class="shop-now" href="#collection">Shop Now <span>→</span></a></div>
   <div class="hero-visual"><div class="hero-glow"></div><div class="hero-watch-fallback">⌚</div><img id="hero-watch" class="hero-watch placeholder" alt="Featured VELTARO luxury watch"></div>
-  <div class="hero-benefits"><div class="benefit"><svg viewBox="0 0 32 32"><path d="M16 3 27 7v8c0 7-5 11-11 14C10 26 5 22 5 15V7Z"/><path d="m10 16 4 4 8-9"/></svg><span>Secure<br>Payment</span></div><div class="benefit"><svg viewBox="0 0 32 32"><path d="M2 9h18v15H2zM20 14h6l5 6v4H20z"/><circle cx="9" cy="25" r="3"/><circle cx="25" cy="25" r="3"/></svg><span>Fast Delivery</span></div><div class="benefit"><svg viewBox="0 0 32 32"><path d="M5 18v-4a11 11 0 0 1 22 0v4M5 17H3v7h5v-7ZM27 17h2v7h-5v-7ZM24 25c-1 3-4 4-8 4"/></svg><span>24/7 Support</span></div></div>
+  <div class="hero-benefits"><div class="benefit"><svg viewBox="0 0 32 32"><path d="M16 3 27 7v8c0 7-5 11-11 14C10 26 5 22 5 15V7Z"/><path d="m10 16 4 4 8-9"/></svg><span>Cash on<br>Delivery</span></div><div class="benefit"><svg viewBox="0 0 32 32"><path d="M2 9h18v15H2zM20 14h6l5 6v4H20z"/><circle cx="9" cy="25" r="3"/><circle cx="25" cy="25" r="3"/></svg><span>Fast Delivery</span></div><div class="benefit"><svg viewBox="0 0 32 32"><path d="M5 18v-4a11 11 0 0 1 22 0v4M5 17H3v7h5v-7ZM27 17h2v7h-5v-7ZM24 25c-1 3-4 4-8 4"/></svg><span>24/7 Support</span></div></div>
   <div class="hero-dots"><i></i><i></i><i></i></div>
 </section>
 <section class="section" id="collection"><div class="section-heading"><p>THE VELTARO SELECTION</p><h2>OUR COLLECTION</h2><div class="gold-rule"></div></div><div class="search-wrap"><input id="product-search" type="search" placeholder="Search watches..." aria-label="Search watches" oninput="filterProducts()"></div><p class="status" id="status" role="status" aria-live="polite">Loading our collection...</p><div id="products"></div></section>
@@ -134,6 +136,15 @@ const statusText = document.getElementById("status");
 let allProducts = [];
 let cartItems = [];
 
+function safeImageUrl(value) {
+  const url = String(value ?? "").trim();
+  return /^https?:\\/\\//i.test(url) ? url : "";
+}
+function syncPageScroll() {
+  const cartOpen = document.getElementById("cart-overlay")?.classList.contains("open");
+  const detailsOpen = Boolean(document.querySelector(".detail-overlay"));
+  document.body.style.overflow = cartOpen || detailsOpen ? "hidden" : "";
+}
 function escapeHTML(value) {
   return String(value ?? "").replace(/[&<>"']/g, char => ({
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;"
@@ -180,8 +191,8 @@ function addToCart(product) {
   } else {
     cartItems.push({
       id: product.id, sku: product.sku, name: product.name,
-      price: Number(product.finalPrice ?? product.price) || 0,
-      image: product.image_url || product.image || "",
+      price: getFinalPrice(product),
+      image: safeImageUrl(product.image_url || product.image),
       stock: product.stock, quantity: 1
     });
   }
@@ -190,11 +201,11 @@ function addToCart(product) {
 function openCart() {
   renderCart();
   document.getElementById("cart-overlay").classList.add("open");
-  document.body.style.overflow = "hidden";
+  syncPageScroll();
 }
 function closeCart() {
   document.getElementById("cart-overlay").classList.remove("open");
-  document.body.style.overflow = "";
+  syncPageScroll();
 }
 function overlayClose(event) {
   if (event.target.id === "cart-overlay") closeCart();
@@ -248,11 +259,12 @@ function checkoutWhatsApp() {
   openWhatsApp(`Hello VELTARO WATCHES!\n\nI would like to place this order:\n${details}\n\nTotal: ${formatMoney(total)}\nPayment: Cash on Delivery`);
 }
 function showProductDetails(product) {
+  document.querySelectorAll(".detail-overlay").forEach(el => el.remove());
   const overlay = document.createElement("div");
   overlay.className = "detail-overlay";
   const unavailable = isOutOfStock(product);
   overlay.innerHTML = `<button class="detail-close" aria-label="Close details">✕ &nbsp; BACK TO SHOP</button>
-    <div class="detail-layout"><div class="detail-photo"><img src="${escapeHTML(product.image_url || "")}" alt="${escapeHTML(product.name)}"></div>
+    <div class="detail-layout"><div class="detail-photo"><img src="${escapeHTML(safeImageUrl(product.image_url))}" alt="${escapeHTML(product.name)}"></div>
     <div class="detail-info"><div class="detail-category">${escapeHTML(product.category || "VELTARO COLLECTION")}</div>
     <h1>${escapeHTML(product.name)}</h1><div class="detail-price">${formatMoney(getFinalPrice(product))}</div>
     <p class="detail-description">${escapeHTML(product.description || "A timeless piece selected for distinctive style and everyday elegance.")}</p>
@@ -261,10 +273,10 @@ function showProductDetails(product) {
     <button class="detail-action add-detail" ${unavailable ? "disabled" : ""}>${unavailable ? "OUT OF STOCK" : "ADD TO CART"}</button>
     <button class="detail-action secondary detail-wa" ${unavailable ? "disabled" : ""}>ORDER VIA WHATSAPP</button></div></div>`;
   document.body.appendChild(overlay);
-  document.body.style.overflow = "hidden";
+  syncPageScroll();
   overlay.querySelector(".detail-close").onclick = () => {
     overlay.remove();
-    document.body.style.overflow = "";
+    syncPageScroll();
   };
   if (!unavailable) {
     overlay.querySelector(".add-detail").onclick = () => {
@@ -291,7 +303,7 @@ function renderProducts(products) {
   productsContainer.innerHTML = products.map((product, index) => {
     const discount = getDiscount(product);
     const unavailable = isOutOfStock(product);
-    return `<article class="product"><div class="product-image" data-product-index="${index}"><img src="${escapeHTML(product.image_url || "")}" alt="${escapeHTML(product.name)}" loading="lazy" decoding="async" onerror="this.style.display='none'"></div>
+    return `<article class="product"><div class="product-image" data-product-index="${index}"><img src="${escapeHTML(safeImageUrl(product.image_url))}" alt="${escapeHTML(product.name)}" loading="lazy" decoding="async" onerror="this.style.display='none'"></div>
       <div class="product-info"><div class="category">${escapeHTML(product.category || "WATCHES")}</div><h3>${escapeHTML(product.name)}</h3>
       <div class="price">${formatMoney(getFinalPrice(product))} ${discount > 0 ? `<span class="old-price">${formatMoney(product.price)}</span><span class="discount">-${discount}%</span>` : ""}</div>
       <div class="product-actions"><button class="add-card" data-index="${index}" ${unavailable ? "disabled" : ""}>${unavailable ? "OUT OF STOCK" : "ADD TO CART"}</button><button class="wa-card" data-index="${index}" ${unavailable ? "disabled" : ""}>WHATSAPP ORDER</button></div></div></article>`;
@@ -328,7 +340,8 @@ async function loadProducts() {
     allProducts = Array.isArray(data) ? data : [];
     if (allProducts.length && allProducts[0].image_url) {
       const hero = document.getElementById("hero-watch");
-      hero.src = allProducts[0].image_url;
+      hero.src = safeImageUrl(allProducts[0].image_url);
+      hero.onerror = () => { hero.removeAttribute("src"); hero.classList.add("placeholder"); };
       hero.classList.remove("placeholder");
     }
     filterProducts();
@@ -343,7 +356,7 @@ document.addEventListener("keydown", event => {
     const detail = document.querySelector(".detail-overlay");
     if (detail) {
       detail.remove();
-      document.body.style.overflow = "";
+      syncPageScroll();
     }
   }
 });
