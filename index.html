@@ -338,11 +338,18 @@ async function loadProducts() {
     const { data, error } = await client.from("products").select("*").eq("is_active", true).order("created_at", { ascending: false });
     if (error) throw error;
     allProducts = Array.isArray(data) ? data : [];
-    if (allProducts.length && allProducts[0].image_url) {
+    if (allProducts.length) {
       const hero = document.getElementById("hero-watch");
-      hero.src = safeImageUrl(allProducts[0].image_url);
-      hero.onerror = () => { hero.removeAttribute("src"); hero.classList.add("placeholder"); };
-      hero.classList.remove("placeholder");
+      const heroImage = safeImageUrl(allProducts[0].image_url);
+      if (heroImage) {
+        hero.classList.add("placeholder");
+        hero.onload = () => hero.classList.remove("placeholder");
+        hero.onerror = () => {
+          hero.removeAttribute("src");
+          hero.classList.add("placeholder");
+        };
+        hero.src = heroImage;
+      }
     }
     filterProducts();
   } catch (error) {
