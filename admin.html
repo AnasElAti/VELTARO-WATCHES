@@ -199,7 +199,7 @@ function renderOrders(){
   const haystack=[o.order_number,o.customer_name,o.phone,o.city,...(Array.isArray(o.items)?o.items.map(i=>i.name):[])].join(" ").toLowerCase();
   return (!term||haystack.includes(term))&&(status==="all"||o.status===status);
  });
- $("ordersCount").textContent=orders.length+" commande(s) enregistrée(s)";
+ const newOrders=orders.filter(order=>order.status==="new").length;$("ordersCount").textContent=orders.length+" commande(s) · "+newOrders+" nouvelle(s) à traiter";
  $("ordersStatus").classList.toggle("hidden",list.length>0);
  $("ordersStatus").textContent=list.length?"":(orders.length?"Aucune commande ne correspond à ce filtre.":"Aucune commande pour le moment.");
  $("ordersTable").classList.toggle("hidden",list.length===0);
