@@ -621,6 +621,25 @@ body.light-theme .detail-close{background:#fff8ef;color:#800020}
 }
 @media(prefers-reduced-motion:reduce){.detail-overlay{animation:none}.detail-photo img{transition:none}}
 
+
+.product-reviews{margin-top:28px;padding-top:22px;border-top:1px solid #4c303a}
+.reviews-heading{display:flex;justify-content:space-between;align-items:center;gap:10px}.reviews-average{color:#f0d18e;font-size:15px}
+.reviews-list{display:grid;gap:10px;margin:14px 0;color:#bfae9e;font-size:13px}
+.review-card{padding:12px;border:1px solid #4b3039;background:#130c10}.review-card strong{color:#f2d9a8}.review-stars{color:#e4bd7c;letter-spacing:2px}
+.review-card p{margin-top:7px;line-height:1.65;color:#d6c8bd}
+.review-submit{margin-top:14px;border:1px solid #62414a;padding:12px;color:#e6c98d}.review-submit summary{cursor:pointer;font-size:12px;letter-spacing:1px}
+.review-submit form{display:grid;gap:9px;margin-top:12px}.review-submit input,.review-submit select,.review-submit textarea{width:100%;padding:11px;background:#0b080a;border:1px solid #604333;color:#fff;border-radius:2px;font:13px Arial}
+.review-form-message{color:#d9c49c;font-size:12px;line-height:1.5}
+.site-footer a{color:#e4bd7c;text-decoration:underline;text-underline-offset:4px}
+.tracking-overlay{position:fixed;inset:0;z-index:2600;background:#050405df;display:grid;place-items:center;padding:18px}
+.tracking-card{width:min(100%,480px);padding:28px;border:1px solid #d5ad68;background:linear-gradient(145deg,#2a111a,#0b090b);box-shadow:0 25px 70px #000b}
+.tracking-card h2{font:30px Georgia,serif;margin:0 0 8px}.tracking-card p{color:#c9b7a8;font-size:13px;line-height:1.6}
+.tracking-card form{display:grid;gap:10px;margin-top:18px}.tracking-card input{padding:13px;background:#090708;border:1px solid #63424b;color:white}
+.tracking-card button{padding:13px;border:1px solid #d5ad68;background:#800020;color:white}
+.tracking-result{margin-top:15px;padding:14px;border:1px solid #63424b;line-height:1.7;color:#e8d8c6}
+.tracking-result strong{color:#f0d18e}.tracking-steps{display:grid;gap:8px;margin-top:12px}
+.tracking-step{padding:8px 10px;border-left:2px solid #5d3b46;color:#a9978b}.tracking-step.current{border-color:#d5ad68;color:#f0d18e;background:#ffffff08}
+
 </style>
 </head>
 <body>
@@ -1011,6 +1030,39 @@ function checkoutWhatsApp() {
 
   overlay.querySelector("#checkout-name").focus();
 }
+async function loadProductReviews(productId,overlay){
+ const list=overlay.querySelector("#product-reviews-list"),average=overlay.querySelector("#reviews-average");
+ try{
+  const {data,error}=await getSupabaseClient().from("product_reviews")
+   .select("customer_name,rating,review_text,created_at").eq("product_id",productId)
+   .eq("is_approved",true).order("created_at",{ascending:false}).limit(12);
+  if(error)throw error;
+  if(!data?.length){list.textContent="No approved reviews yet. Be the first verified customer to share an experience.";average.textContent="No ratings";return;}
+  const avg=data.reduce((sum,r)=>sum+Number(r.rating),0)/data.length;
+  average.textContent="★ "+avg.toFixed(1)+" / 5 · "+data.length;
+  list.innerHTML=data.map(r=>'<article class="review-card"><div><strong>'+escapeHTML(r.customer_name)+'</strong> <span class="review-stars">'+("★".repeat(Number(r.rating)))+'</span></div><p>'+escapeHTML(r.review_text)+'</p></article>').join("");
+ }catch(error){list.textContent="Reviews are temporarily unavailable.";console.error("VELTARO reviews:",error);}
+}
+function openOrderTracking(){
+ document.querySelector(".tracking-overlay")?.remove();
+ const overlay=document.createElement("div");overlay.className="tracking-overlay";
+ overlay.innerHTML='<section class="tracking-card" role="dialog" aria-modal="true" aria-labelledby="tracking-title"><button type="button" class="tracking-close" aria-label="Close" style="float:right;background:transparent;border:0;color:#f0d18e;padding:0 5px;font-size:24px">×</button><h2 id="tracking-title">Track your order</h2><p>Enter the order reference and the phone number used at checkout.</p><form><input name="order_number" required maxlength="40" placeholder="Order reference · VT-…"><input name="phone" required type="tel" maxlength="24" placeholder="Phone number"><button type="submit">FIND MY ORDER</button></form><div class="tracking-result" aria-live="polite"></div></section>';
+ document.body.appendChild(overlay);syncPageScroll();const close=()=>{overlay.remove();syncPageScroll()};
+ overlay.querySelector(".tracking-close").addEventListener("click",close);
+ overlay.addEventListener("click",e=>{if(e.target===overlay)close()});
+ overlay.querySelector("form").addEventListener("submit",async e=>{
+  e.preventDefault();const form=e.currentTarget,button=form.querySelector("button"),result=overlay.querySelector(".tracking-result"),values=Object.fromEntries(new FormData(form).entries());
+  button.disabled=true;result.textContent="Searching securely…";
+  try{
+   const {data,error}=await getSupabaseClient().rpc("track_customer_order",{p_order_number:values.order_number.trim(),p_phone:values.phone.trim()});if(error)throw error;
+   if(!data){result.textContent="We could not find an order matching those details.";return;}
+   const steps=[["new","Order received"],["confirmed","Confirmed"],["shipped","Shipped"],["delivered","Delivered"]],status=data.status;
+   result.innerHTML='<strong>'+escapeHTML(data.order_number)+'</strong><br>'+escapeHTML(data.city)+' · '+formatMoney(data.total)+'<div class="tracking-steps">'+steps.map(([key,label])=>'<div class="tracking-step '+(key===status?'current':'')+'">'+(key===status?'● ':'○ ')+label+'</div>').join("")+(status==="cancelled"?'<div class="tracking-step current">Order cancelled</div>':"")+'</div><p style="margin-top:10px">Last update: '+escapeHTML(new Date(data.updated_at).toLocaleString())+'</p>';
+  }catch(error){console.error("VELTARO tracking:",error);result.textContent="Tracking is temporarily unavailable. Please try again."}
+  finally{button.disabled=false;}
+ });
+ overlay.querySelector('input[name="order_number"]').focus();
+}
 function showOrderConfirmation(orderNumber, total, whatsappUrl) {
   document.querySelector(".order-confirm-overlay")?.remove();
   const overlay = document.createElement("div");
@@ -1164,6 +1216,21 @@ function showProductDetails(product) {
           <button class="detail-action secondary detail-wa" type="button" ${unavailable ? "disabled" : ""}>ORDER VIA WHATSAPP</button>
         </div>
         <p class="detail-help">Need assistance? Our team is one message away.</p>
+        <section class="product-reviews" aria-label="Customer reviews">
+          <div class="reviews-heading"><span class="detail-section-label">CUSTOMER REVIEWS</span><strong class="reviews-average" id="reviews-average">—</strong></div>
+          <div id="product-reviews-list" class="reviews-list">Loading customer reviews…</div>
+          <details class="review-submit"><summary>Write a verified review</summary>
+            <form id="verified-review-form">
+              <input name="order_number" required maxlength="40" placeholder="Order reference (VT-…)">
+              <input name="phone" required type="tel" maxlength="24" placeholder="Phone used for the order">
+              <input name="customer_name" required minlength="2" maxlength="80" placeholder="Your name">
+              <select name="rating" required><option value="">Rating</option><option value="5">★★★★★ · Excellent</option><option value="4">★★★★ · Very good</option><option value="3">★★★ · Good</option><option value="2">★★ · Fair</option><option value="1">★ · Poor</option></select>
+              <textarea name="review_text" required minlength="8" maxlength="800" rows="3" placeholder="Share your experience (8–800 characters)"></textarea>
+              <button type="submit" class="detail-action secondary">SUBMIT REVIEW</button>
+              <p class="review-form-message" aria-live="polite"></p>
+            </form>
+          </details>
+        </section>
       </section>
     </div>`;
 
@@ -1211,6 +1278,26 @@ function showProductDetails(product) {
     });
     overlay.querySelector(".detail-wa").addEventListener("click", () => orderProductWhatsApp(product));
   }
+  loadProductReviews(product.id, overlay);
+  overlay.querySelector("#verified-review-form").addEventListener("submit", async event => {
+    event.preventDefault();
+    const form=event.currentTarget,button=form.querySelector("button[type=submit]"),message=form.querySelector(".review-form-message");
+    const values=Object.fromEntries(new FormData(form).entries());
+    button.disabled=true;message.textContent="Submitting your review…";
+    try {
+      const {error}=await getSupabaseClient().rpc("submit_verified_product_review",{
+        p_order_number:values.order_number.trim(),p_phone:values.phone.trim(),p_product_id:product.id,
+        p_customer_name:values.customer_name.trim(),p_rating:Number(values.rating),p_review_text:values.review_text.trim()
+      });
+      if(error)throw error;
+      form.reset();message.textContent="Thank you. Your review is awaiting approval.";
+    } catch(error) {
+      console.error("VELTARO review submission:",error);
+      message.textContent=String(error?.message||"").includes("duplicate key")
+        ?"You have already reviewed this product for that order."
+        :"We could not verify this delivered order. Check the order reference and phone number.";
+    } finally {button.disabled=false;}
+  });
   closeButton.focus();
 }
 function orderProductWhatsApp(product) {
