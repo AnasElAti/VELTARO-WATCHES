@@ -64,6 +64,50 @@
 .detail-action.secondary{background:transparent}
 @media(max-width:720px){.hero{background:radial-gradient(ellipse at 50% 47%,#28131b 0%,#10090d 48%,#070708 100%)}}
 
+
+/* VELTARO — VIBRANT DARK LUXURY REFINEMENT */
+:root{--black:#080708;--black2:#130b10;--wine:#3d0b20;--wine2:#651a36;--gold:#d5ad68;--gold2:#f0d18e;--line:rgba(213,173,104,.42)}
+.site-header{background:linear-gradient(100deg,#080708 0%,#1b0b14 48%,#080708 100%);box-shadow:0 8px 28px #0008}
+.brand-word{ text-shadow:0 0 18px #d5ad6840}
+.nav-link{transition:background .25s,border-color .25s,color .25s,transform .25s}
+.nav-link.active,.nav-link:hover{background:linear-gradient(115deg,#4b1029,#761e40);border-color:#a75a72;color:#fff;box-shadow:0 5px 22px #5b153655,inset 0 0 18px #c17a8a18}
+.hero{background:radial-gradient(ellipse at 73% 43%,#512238 0%,#24101b 24%,transparent 58%),radial-gradient(ellipse at 8% 92%,#3d0b20 0%,transparent 40%),linear-gradient(110deg,#080708 0%,#140b10 56%,#080708 100%)}
+.hero:before{background:radial-gradient(ellipse at 75% 50%,#d5ad681c,transparent 34%),linear-gradient(125deg,transparent 38%,#7c244522 52%,transparent 66%)}
+.hero-glow{background:#bd789044;filter:blur(78px)}
+.eyebrow{color:var(--gold2);text-shadow:0 0 16px #d5ad6844}
+.hero h1 span{color:var(--gold2);text-shadow:0 5px 35px #c58d5233}
+.shop-now{background:linear-gradient(110deg,#6c1b3a,#3d0b20 65%,#24101a);border-color:#d0a36b;box-shadow:0 8px 28px #4b102944,inset 0 1px #ffffff25}
+.shop-now:hover{box-shadow:0 12px 34px #7a294955,inset 0 1px #ffffff35}
+.section{background:radial-gradient(ellipse at 50% 0%,#29111d 0%,#100a0e 42%,#090809 100%)}
+.section-heading p{color:#e4bd7c}
+.section-heading h2{color:#f6eee5;text-shadow:0 3px 20px #d5ad6818}
+.gold-rule{background:linear-gradient(90deg,transparent,#e4bd7c,transparent);width:110px}
+.product{background:linear-gradient(155deg,#21121a 0%,#120b10 58%,#0b090b 100%);border:1px solid #593044;box-shadow:0 10px 28px #0005}
+.product:hover{transform:translateY(-8px);border-color:#d5ad68;box-shadow:0 18px 38px #0009,0 0 22px #6b1e3b44}
+.product-image{height:340px;background:radial-gradient(ellipse at 50% 38%,#563044 0%,#24131d 48%,#100b10 100%);border-bottom:1px solid #684052;position:relative}
+.product-image:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(145deg,#ffffff0b,transparent 42%,#d5ad6810)}
+.product-image img{position:relative;z-index:1;filter:drop-shadow(0 12px 15px #0008);transition:transform .35s ease}
+.product:hover .product-image img{transform:scale(1.045)}
+.product-info h3{color:#f8eee5}
+.product-actions button{background:linear-gradient(110deg,#6a1a39,#3d0b20);border-color:#b17b72}
+.product-actions .wa-card{background:transparent;border-color:#b58d5a;color:#e5c98e}
+.category{color:#e0b975}
+.price{color:#e5bf7c}
+.about-contact{background:radial-gradient(ellipse at 20% 50%,#3a1023 0%,transparent 55%),linear-gradient(110deg,#180b12,#090809);border-top:1px solid #63344a}
+.about-contact h2{color:#e4bd7c}
+.site-footer{background:linear-gradient(180deg,#10090e,#070708);border-top:1px solid #63344a}
+.cart-head{background:linear-gradient(105deg,#6a1a39,#3d0b20)}
+.total-row{background:linear-gradient(105deg,#6a1a39,#3d0b20)}
+.detail-photo{background:radial-gradient(ellipse at 50% 40%,#f1e6d7,#c8b9aa);box-shadow:0 14px 36px #0007}
+@media(max-width:720px){
+ .hero{background:radial-gradient(ellipse at 50% 46%,#512238 0%,#24101b 28%,#10090e 63%,#080708 100%)}
+ .hero-glow{filter:blur(35px);opacity:.8}
+ .product-image{height:310px}
+ .product:hover{transform:none}
+ .product:hover .product-image img{transform:none}
+}
+@media(prefers-reduced-motion:reduce){.product-image img,.product,.nav-link,.shop-now{transition:none!important}}
+
 </style>
 </head>
 <body>
