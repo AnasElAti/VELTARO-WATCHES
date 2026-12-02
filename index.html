@@ -106,6 +106,8 @@
 .filter-control{min-width:145px;outline:none;color-scheme:dark}
 .filter-control option{background:#21121b;color:#fff}
 .favorites-toggle{cursor:pointer}
+.contact-cta{margin-top:20px;padding:12px 22px;font-size:15px}
+.filter-control:focus-visible,.category-chip:focus-visible,.favorites-toggle:focus-visible,.favorite-btn:focus-visible,.product-actions button:focus-visible{outline:2px solid #f0d18e;outline-offset:3px}
 .product{position:relative}
 .favorite-btn{position:absolute;z-index:3;top:12px;right:12px;width:39px;height:39px;border:1px solid #d5ad68;border-radius:50%;background:#10090dcc;color:#f2d8ae;font-size:22px;line-height:1}
 .favorite-btn.active{background:#963b60;color:#fff}
@@ -145,10 +147,10 @@
 <select class="filter-control" id="brand-filter" aria-label="Filter by brand" onchange="filterProducts()"><option value="all">All brands</option></select>
 <select class="filter-control" id="price-filter" aria-label="Filter by price" onchange="filterProducts()"><option value="all">All prices</option><option value="under500">Under 500 MAD</option><option value="500-1000">500–1,000 MAD</option><option value="1000-2000">1,000–2,000 MAD</option><option value="over2000">Over 2,000 MAD</option></select>
 <select class="filter-control" id="sort-filter" aria-label="Sort products" onchange="filterProducts()"><option value="newest">Newest first</option><option value="price-low">Price: low to high</option><option value="price-high">Price: high to low</option><option value="name">Name: A to Z</option></select>
-<button class="favorites-toggle" id="favorites-toggle" type="button" onclick="toggleFavoritesView()">♡ Favorites</button>
+<button class="favorites-toggle" id="favorites-toggle" type="button" onclick="toggleFavoritesView()">♡ Favorites</button><button class="filter-control" type="button" onclick="resetCollectionFilters()">Reset filters</button>
 </div></div>
 <p class="status" id="status" role="status" aria-live="polite">Loading our collection...</p><div id="products"></div></section>
-<section class="about-contact"><div id="about"><h2>About VELTARO</h2><p>Timeless design. Distinctive character. Discover watches selected to complement your style and make every moment count.</p></div><div id="contact"><h2>Contact</h2><p>Questions about a watch or an order? Contact our team directly through WhatsApp and we will be happy to help.</p></div></section>
+<section class="about-contact"><div id="about"><h2>About VELTARO</h2><p>Timeless design. Distinctive character. Discover watches selected to complement your style and make every moment count.</p></div><div id="contact"><h2>Contact</h2><p>Questions about a watch or an order? Contact our team directly through WhatsApp and we will be happy to help.</p><a class="shop-now contact-cta" href="https://wa.me/212642435831?text=Hello%20VELTARO%20WATCHES%2C%20I%20have%20a%20question." target="_blank" rel="noopener noreferrer">Chat with us <span>→</span></a></div></section>
 </main>
 <footer class="site-footer"><strong>VELTARO WATCHES</strong><p>Timeless Elegance. Lasting Impression.</p><p>© 2026 VELTARO WATCHES. All rights reserved.</p></footer>
 <div class="cart-overlay" id="cart-overlay" onclick="overlayClose(event)"><aside class="cart-panel" role="dialog" aria-modal="true" aria-label="Your cart"><div class="cart-head"><div class="cart-title"><svg viewBox="0 0 40 40"><path d="M4 7h5l4 22h20l4-16H11M16 34h.01M30 34h.01"/><path d="M17 16h12m-7-5-5 5 5 5"/></svg><h2>YOUR CART</h2></div><button class="cart-close" onclick="closeCart()" aria-label="Close cart">×</button></div><div class="cart-items" id="cart-items"></div><div class="cart-bottom"><div class="subtotal-row"><span>◇ &nbsp; Subtotal</span><strong id="cart-subtotal">0.00 MAD</strong></div><div class="total-row"><div class="total-brand"><svg viewBox="0 0 40 40"><path d="m5 13 7 9 8-15 8 15 8-9-4 20H9Z"/><path d="M10 36h20"/></svg><span>Total</span></div><strong id="cart-total">0.00 MAD</strong></div><button class="checkout-btn" onclick="checkoutWhatsApp()">🛒 &nbsp; Proceed to Checkout &nbsp; →</button><button class="whatsapp-btn" onclick="checkoutWhatsApp()"><svg viewBox="0 0 32 32"><path d="M26 15a11 11 0 0 1-16 10L4 27l2-6A11 11 0 1 1 26 15Z"/><path d="M12 10c-2 3 4 10 7 9l2-2-3-2-2 1c-2-1-3-3-3-4l1-2-2-2Z"/></svg>Order via WhatsApp</button><div class="payment-note"><svg viewBox="0 0 32 32"><path d="M4 9h24v17H4zM4 13h24M10 22h5"/><path d="m11 4 5-2 5 2"/></svg><span>Cash on Delivery</span></div></div></aside></div>
@@ -160,6 +162,7 @@ const productsContainer = document.getElementById("products");
 const statusText = document.getElementById("status");
 let allProducts = [];
 let cartItems = [];
+try { const savedCart = JSON.parse(localStorage.getItem("veltaro-cart") || "[]"); if (Array.isArray(savedCart)) cartItems = savedCart.filter(item => item && typeof item.name === "string" && Number.isFinite(Number(item.price)) && Number.isInteger(Number(item.quantity)) && Number(item.quantity) > 0); } catch (_) { cartItems = []; }
 let activeCategory = "all";
 let favoritesOnly = false;
 let favoriteIds = [];
@@ -203,6 +206,7 @@ function productKey(product) {
 function updateCartCount() {
   const count = cartItems.reduce((sum, item) => sum + item.quantity, 0);
   document.getElementById("cart-count").textContent = count;
+  try { localStorage.setItem("veltaro-cart", JSON.stringify(cartItems)); } catch (_) {}
 }
 function addToCart(product) {
   if (!product || isOutOfStock(product)) {
@@ -285,7 +289,7 @@ function checkoutWhatsApp() {
   }
   const total = cartItems.reduce((sum, item) => sum + Number(item.price) * item.quantity, 0);
   const details = cartItems.map(item => `${item.name} — ${item.quantity} x ${formatMoney(item.price)}`).join("\n");
-  openWhatsApp(`Hello VELTARO WATCHES!\n\nI would like to place this order:\n${details}\n\nTotal: ${formatMoney(total)}\nPayment: Cash on Delivery`);
+  openWhatsApp(`Hello VELTARO WATCHES!\n\nI would like to place this order:\n${details}\n\nTotal: ${formatMoney(total)}\nPayment: Cash on Delivery\n\nMy details:\nFull name: \nPhone number: \nCity and full delivery address: \nPlease confirm availability and delivery details.`);
 }
 function showProductDetails(product) {
   document.querySelectorAll(".detail-overlay").forEach(el => el.remove());
@@ -373,6 +377,19 @@ function buildCollectionFilters() {
   const selectedBrand = brandSelect.value;
   brandSelect.innerHTML = '<option value="all">All brands</option>' + brands.map(brand => '<option value="' + escapeHTML(brand) + '">' + escapeHTML(brand) + '</option>').join("");
   if (brands.includes(selectedBrand)) brandSelect.value = selectedBrand;
+}
+function resetCollectionFilters() {
+  document.getElementById("product-search").value = "";
+  document.getElementById("brand-filter").value = "all";
+  document.getElementById("price-filter").value = "all";
+  document.getElementById("sort-filter").value = "newest";
+  activeCategory = "all";
+  favoritesOnly = false;
+  const button = document.getElementById("favorites-toggle");
+  button.classList.remove("active");
+  button.textContent = "♡ Favorites";
+  buildCollectionFilters();
+  filterProducts();
 }
 function toggleFavoritesView() {
   favoritesOnly = !favoritesOnly;
