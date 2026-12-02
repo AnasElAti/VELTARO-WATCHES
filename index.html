@@ -490,11 +490,11 @@ function renderProducts(products) {
   }));
   productsContainer.querySelectorAll(".wa-card").forEach(btn => btn.addEventListener("click", () => orderProductWhatsApp(products[Number(btn.dataset.index)])));
 }
-function normalizeText(value) { return String(value ?? "").normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLowerCase(); }
+function normalizeText(value) { return String(value ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(); }
 function productGender(product) {
  const t=normalizeText([product.gender,product.target_gender,product.audience,product.collection,product.category,product.name].join(" "));
- if (/(^|\\W)(femme|women|woman|ladies|female|girl)(\\W|$)/.test(t)) return "femme";
- if (/(^|\\W)(homme|men|man|mens|male|boy)(\\W|$)/.test(t)) return "homme";
+ if (/(^|\W)(femme|women|woman|ladies|female|girl)(\W|$)/.test(t)) return "femme";
+ if (/(^|\W)(homme|men|man|mens|male|boy)(\W|$)/.test(t)) return "homme";
  return "unisex";
 }
 function productType(product) {
