@@ -931,7 +931,7 @@ async function checkoutWhatsApp() {
       <label for="checkout-phone">Phone number</label>
       <input id="checkout-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="24" minlength="8" pattern="[+0-9() .-]{8,24}" required placeholder="+212 6XX XXX XXX" aria-describedby="checkout-phone-help"><small class="checkout-field-help" id="checkout-phone-help">Use a reachable number, including your country code.</small>
       <label for="checkout-city">City</label>
-      <select id="checkout-city" name="city" autocomplete="address-level2" required><option value="">Choose your city</option>${shippingZones.filter(zone=>zone.is_active).map(zone=>`<option value="${escapeHTML(zone.city)}">${escapeHTML(zone.city)}</option>`).join("")}</select><div class="checkout-delivery-summary" id="checkout-delivery-summary" aria-live="polite">Choose a city to calculate delivery.</div>
+      <select id="checkout-city" name="city" autocomplete="address-level2" required><option value="">Choose your city</option>${shippingZones.filter(zone=>zone.is_active).map(zone=>`<option value="${escapeHTML(zone.city)}">${escapeHTML(zone.city.toLowerCase()==="sale" ? "Salé" : zone.city)}</option>`).join("")}</select><div class="checkout-delivery-summary" id="checkout-delivery-summary" aria-live="polite">Choose a city to calculate delivery.</div>
       <label for="checkout-address">Full delivery address</label>
       <textarea id="checkout-address" name="address" autocomplete="street-address" minlength="8" maxlength="240" rows="3" required placeholder="Street, neighborhood, building..."></textarea>
       <div class="checkout-price-breakdown"><div><span>Subtotal</span><strong id="checkout-subtotal">—</strong></div><div><span>Delivery</span><strong id="checkout-delivery-fee">Choose a city</strong></div><div class="checkout-grand-total"><span>Total</span><strong id="checkout-total">—</strong></div></div><div class="checkout-cod-note"><span>✦</span> Cash on Delivery — pay when your order arrives.</div>
@@ -1008,8 +1008,6 @@ async function checkoutWhatsApp() {
       return;
     }
 
-    const whatsappWindow = window.open("about:blank", "_blank");
-    if (whatsappWindow) whatsappWindow.opener = null;
     const submitButton = form.querySelector(".checkout-submit");
     const closeButton = form.querySelector(".checkout-close");
     form.dataset.submitting = "true";
@@ -1042,17 +1040,16 @@ async function checkoutWhatsApp() {
       close();
       closeCart();
       const whatsappUrl = "https://wa.me/" + WHATSAPP_NUMBER + "?text=" + encodeURIComponent(message);
-      if (whatsappWindow && !whatsappWindow.closed) whatsappWindow.location.href = whatsappUrl;
       showOrderConfirmation(orderNumber, total, whatsappUrl);
     } catch (error) {
-      if (whatsappWindow && !whatsappWindow.closed) whatsappWindow.close();
       console.error("VELTARO order submission:", error);
       form.dataset.submitting = "false";
       submitButton.disabled = false;
       closeButton.disabled = false;
       form.querySelectorAll("input, textarea").forEach(input => { input.readOnly = false; });
       submitButton.textContent = "TRY AGAIN";
-      alert("We could not save your order. Your cart is safe. Please check your connection and try again.");
+      const reason = String(error?.message || error?.details || error?.hint || "Unknown error").slice(0, 260);
+      alert("Your order was not saved. Your cart is safe.\n\nReason: " + reason);
     }
   });
 
@@ -1114,7 +1111,8 @@ function showOrderConfirmation(orderNumber, total, whatsappUrl) {
       <div class="order-confirm-ref"><small>YOUR ORDER REFERENCE</small><strong>${escapeHTML(orderNumber)}</strong></div>
       <div class="order-confirm-summary"><span>Payment method</span><strong>Cash on Delivery</strong></div>
       <div class="order-confirm-summary"><span>Order total</span><strong>${formatMoney(total)}</strong></div>
-      <a class="order-confirm-wa" href="${escapeHTML(whatsappUrl)}" target="_blank" rel="noopener noreferrer">CONTINUE TO WHATSAPP <span>→</span></a>
+      <p class="order-confirm-copy">Your order is saved. Tap below to open WhatsApp and send the confirmation message to our team.</p>
+      <a class="order-confirm-wa" href="${escapeHTML(whatsappUrl)}" target="_self">OPEN WHATSAPP &amp; SEND ORDER <span>→</span></a>
       <button class="order-confirm-close" type="button">CONTINUE SHOPPING</button>
       <p class="order-confirm-note">Keep your order reference. Payment is collected when your order arrives.</p>
     </section>`;
