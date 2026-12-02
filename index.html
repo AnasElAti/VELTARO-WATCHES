@@ -7,6 +7,7 @@
 <meta name="description" content="Discover timeless elegance with VELTARO luxury watches.">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
+.search-wrap{max-width:520px;margin:0 auto 24px}.search-wrap input{width:100%;padding:14px 18px;border:1px solid var(--line);border-radius:30px;background:#120b0c;color:#fff;font-size:16px;outline:none}.search-wrap input:focus{border-color:var(--gold);box-shadow:0 0 0 3px #e7b65e22}.search-wrap input::placeholder{color:#b9a99b}
 :root{--black:#080606;--black2:#10090a;--wine:#650018;--wine2:#8b001f;--gold:#e7b65e;--gold2:#f6d58a;--cream:#f4e8d7;--muted:#b9a99b;--line:rgba(231,182,94,.42)}
 *{box-sizing:border-box;margin:0;padding:0}html{scroll-behavior:smooth}body{font-family:Arial,Helvetica,sans-serif;background:var(--black);color:#fff;overflow-x:hidden}button,a{font:inherit}button{cursor:pointer}a{color:inherit;text-decoration:none}
 .site-header{height:106px;padding:0 4.2%;display:flex;align-items:center;justify-content:space-between;gap:28px;background:linear-gradient(90deg,#080606,#100607 55%,#080606);border-bottom:1px solid var(--line);position:relative;z-index:20}
@@ -40,7 +41,7 @@
     <a class="nav-link" href="#contact"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m3 6 9 7 9-7"/></svg>Contact</a>
   </nav>
   <div class="header-actions">
-    <button class="icon-button" aria-label="Search" onclick="document.getElementById('collection').scrollIntoView({behavior:'smooth'})"><svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="7.5"/><path d="m16.5 16.5 5 5"/></svg></button>
+    <button class="icon-button" aria-label="Search products" onclick="focusProductSearch()"><svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="7.5"/><path d="m16.5 16.5 5 5"/></svg></button>
     <button class="icon-button" aria-label="Open cart" onclick="openCart()"><svg viewBox="0 0 32 32"><path d="M3 5h4l3 17h16l4-12H9M12 27h.01M25 27h.01"/><path d="M12 13h13M17 9l-3 4 3 4"/></svg><span class="cart-count" id="cart-count">0</span></button>
   </div>
 </header>
@@ -51,32 +52,233 @@
   <div class="hero-benefits"><div class="benefit"><svg viewBox="0 0 32 32"><path d="M16 3 27 7v8c0 7-5 11-11 14C10 26 5 22 5 15V7Z"/><path d="m10 16 4 4 8-9"/></svg><span>Secure<br>Payment</span></div><div class="benefit"><svg viewBox="0 0 32 32"><path d="M2 9h18v15H2zM20 14h6l5 6v4H20z"/><circle cx="9" cy="25" r="3"/><circle cx="25" cy="25" r="3"/></svg><span>Fast Delivery</span></div><div class="benefit"><svg viewBox="0 0 32 32"><path d="M5 18v-4a11 11 0 0 1 22 0v4M5 17H3v7h5v-7ZM27 17h2v7h-5v-7ZM24 25c-1 3-4 4-8 4"/></svg><span>24/7 Support</span></div></div>
   <div class="hero-dots"><i></i><i></i><i></i></div>
 </section>
-<section class="section" id="collection"><div class="section-heading"><p>THE VELTARO SELECTION</p><h2>OUR COLLECTION</h2><div class="gold-rule"></div></div><p class="status" id="status">Loading our collection...</p><div id="products"></div></section>
+<section class="section" id="collection"><div class="section-heading"><p>THE VELTARO SELECTION</p><h2>OUR COLLECTION</h2><div class="gold-rule"></div></div><div class="search-wrap"><input id="product-search" type="search" placeholder="Search watches..." aria-label="Search watches" oninput="filterProducts()"></div><p class="status" id="status" role="status" aria-live="polite">Loading our collection...</p><div id="products"></div></section>
 <section class="about-contact"><div id="about"><h2>About VELTARO</h2><p>Timeless design. Distinctive character. Discover watches selected to complement your style and make every moment count.</p></div><div id="contact"><h2>Contact</h2><p>Questions about a watch or an order? Contact our team directly through WhatsApp and we will be happy to help.</p></div></section>
 </main>
 <footer class="site-footer"><strong>VELTARO WATCHES</strong><p>Timeless Elegance. Lasting Impression.</p><p>© 2026 VELTARO WATCHES. All rights reserved.</p></footer>
 <div class="cart-overlay" id="cart-overlay" onclick="overlayClose(event)"><aside class="cart-panel" role="dialog" aria-modal="true" aria-label="Your cart"><div class="cart-head"><div class="cart-title"><svg viewBox="0 0 40 40"><path d="M4 7h5l4 22h20l4-16H11M16 34h.01M30 34h.01"/><path d="M17 16h12m-7-5-5 5 5 5"/></svg><h2>YOUR CART</h2></div><button class="cart-close" onclick="closeCart()" aria-label="Close cart">×</button></div><div class="cart-items" id="cart-items"></div><div class="cart-bottom"><div class="subtotal-row"><span>◇ &nbsp; Subtotal</span><strong id="cart-subtotal">0.00 MAD</strong></div><div class="total-row"><div class="total-brand"><svg viewBox="0 0 40 40"><path d="m5 13 7 9 8-15 8 15 8-9-4 20H9Z"/><path d="M10 36h20"/></svg><span>Total</span></div><strong id="cart-total">0.00 MAD</strong></div><button class="checkout-btn" onclick="checkoutWhatsApp()">🛒 &nbsp; Proceed to Checkout &nbsp; →</button><button class="whatsapp-btn" onclick="checkoutWhatsApp()"><svg viewBox="0 0 32 32"><path d="M26 15a11 11 0 0 1-16 10L4 27l2-6A11 11 0 1 1 26 15Z"/><path d="M12 10c-2 3 4 10 7 9l2-2-3-2-2 1c-2-1-3-3-3-4l1-2-2-2Z"/></svg>Order via WhatsApp</button><div class="payment-note"><svg viewBox="0 0 32 32"><path d="M4 9h24v17H4zM4 13h24M10 22h5"/><path d="m11 4 5-2 5 2"/></svg><span>Cash on Delivery</span></div></div></aside></div>
 <script>
-const SUPABASE_URL="https://rulvukfpyxwvsfjfbhve.supabase.co";
-const SUPABASE_ANON_KEY="sb_publishable_AVXp5Dy2GfOGPmVmlsakEg_mfoXugLV";
-const productsContainer=document.getElementById('products');
-const statusText=document.getElementById('status');
-let cartItems=[];
-function escapeHTML(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[c]));}
-function formatMoney(value){return Number(value||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})+' MAD';}
-function updateCartCount(){const count=cartItems.reduce((sum,item)=>sum+item.quantity,0);document.getElementById('cart-count').textContent=count;}
-function addToCart(product){if(!product)return;const existing=cartItems.find(item=>item.sku&&item.sku===product.sku);if(existing)existing.quantity++;else cartItems.push({...product,quantity:1});updateCartCount();}
-function openCart(){renderCart();document.getElementById('cart-overlay').classList.add('open');document.body.style.overflow='hidden';}
-function closeCart(){document.getElementById('cart-overlay').classList.remove('open');document.body.style.overflow='';}
-function overlayClose(event){if(event.target.id==='cart-overlay')closeCart();}
-function renderCart(){const wrap=document.getElementById('cart-items');const subtotal=cartItems.reduce((sum,item)=>sum+Number(item.price)*item.quantity,0);document.getElementById('cart-subtotal').textContent=formatMoney(subtotal);document.getElementById('cart-total').textContent=formatMoney(subtotal);if(!cartItems.length){wrap.innerHTML='<div class="empty-cart">YOUR CART IS EMPTY<small>Discover your next timeless piece.</small></div>';return;}wrap.innerHTML=cartItems.map((item,index)=>`<div class="cart-item"><img class="cart-item-image" src="${escapeHTML(item.image)}" alt="${escapeHTML(item.name)}"><div><div class="cart-item-name">${escapeHTML(item.name)}</div><div class="cart-item-price">${formatMoney(item.price)}</div></div><div class="quantity"><button aria-label="Decrease quantity" onclick="changeQuantity(${index},-1)">−</button><span>${item.quantity}</span><button aria-label="Increase quantity" onclick="changeQuantity(${index},1)">+</button></div><button class="remove-item" aria-label="Remove item" onclick="removeItem(${index})">♜</button></div>`).join('');}
-function changeQuantity(index,delta){if(!cartItems[index])return;cartItems[index].quantity+=delta;if(cartItems[index].quantity<=0)cartItems.splice(index,1);updateCartCount();renderCart();}
-function removeItem(index){cartItems.splice(index,1);updateCartCount();renderCart();}
-function checkoutWhatsApp(){if(!cartItems.length){alert('Your cart is empty.');return;}const total=cartItems.reduce((sum,item)=>sum+Number(item.price)*item.quantity,0);const details=cartItems.map(item=>`${item.name} — ${item.quantity} x ${formatMoney(item.price)}`).join('\n');const message=`Hello VELTARO WATCHES!\n\nI would like to place this order:\n${details}\n\nTotal: ${formatMoney(total)}\nPayment: Cash on Delivery`;window.open('https://wa.me/212642435831?text='+encodeURIComponent(message),'_blank');}
-function showProductDetails(product){const overlay=document.createElement('div');overlay.className='detail-overlay';overlay.innerHTML=`<button class="detail-close" aria-label="Close details">✕ &nbsp; BACK TO SHOP</button><div class="detail-layout"><div class="detail-photo"><img src="${escapeHTML(product.image_url||'')}" alt="${escapeHTML(product.name)}"></div><div class="detail-info"><div class="detail-category">${escapeHTML(product.category||'VELTARO COLLECTION')}</div><h1>${escapeHTML(product.name)}</h1><div class="detail-price">${formatMoney(product.finalPrice)}</div><p class="detail-description">${escapeHTML(product.description||'A timeless piece selected for distinctive style and everyday elegance.')}</p><p class="detail-stock">Available stock: ${Number(product.stock)||0}</p><p class="detail-sku">SKU: ${escapeHTML(product.sku||'N/A')}</p><button class="detail-action add-detail">ADD TO CART</button><button class="detail-action secondary detail-wa">ORDER VIA WHATSAPP</button></div></div>`;document.body.appendChild(overlay);document.body.style.overflow='hidden';overlay.querySelector('.detail-close').onclick=()=>{overlay.remove();document.body.style.overflow='';};overlay.querySelector('.add-detail').onclick=()=>{addToCart({name:product.name,price:product.finalPrice,image:product.image_url||'',sku:product.sku||''});overlay.querySelector('.add-detail').textContent='ADDED TO CART ✓';};overlay.querySelector('.detail-wa').onclick=()=>{const message=`Hello VELTARO WATCHES!\nI would like to order ${product.name} for ${formatMoney(product.finalPrice)}.\nPayment: Cash on Delivery`;window.open('https://wa.me/212642435831?text='+encodeURIComponent(message),'_blank');};}
-function orderProductWhatsApp(product){const message=`Hello VELTARO WATCHES!\nI would like to order ${product.name} for ${formatMoney(product.finalPrice)}.\nSKU: ${product.sku||'N/A'}\nPayment: Cash on Delivery`;window.open('https://wa.me/212642435831?text='+encodeURIComponent(message),'_blank');}
-async function loadProducts(){try{if(!window.supabase){throw new Error('Supabase library could not be loaded.');}const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);const {data,error}=await client.from('products').select('*').eq('is_active',true).order('created_at',{ascending:false});if(error)throw error;statusText.textContent=data.length?'':'New watches coming soon.';if(data.length&&data[0].image_url){const hero=document.getElementById('hero-watch');hero.src=data[0].image_url;hero.classList.remove('placeholder');}productsContainer.innerHTML=data.map((product,index)=>{const base=Number(product.price)||0;const discount=Math.min(100,Math.max(0,Number(product.discount)||0));const finalPrice=base*(1-discount/100);const item={...product,finalPrice};return `<article class="product"><div class="product-image" data-product-index="${index}"><img src="${escapeHTML(product.image_url||'')}" alt="${escapeHTML(product.name)}" onerror="this.style.display='none'"></div><div class="product-info"><div class="category">${escapeHTML(product.category||'WATCHES')}</div><h3>${escapeHTML(product.name)}</h3><div class="price">${formatMoney(finalPrice)} ${discount>0?`<span class="old-price">${formatMoney(base)}</span><span class="discount">-${discount}%</span>`:''}</div><div class="product-actions"><button class="add-card" data-index="${index}">ADD TO CART</button><button class="wa-card" data-index="${index}">WHATSAPP ORDER</button></div></div></article>`;}).join('');productsContainer.querySelectorAll('.product-image').forEach(el=>el.addEventListener('click',()=>showProductDetails({...data[Number(el.dataset.productIndex)],finalPrice:(Number(data[Number(el.dataset.productIndex)].price)||0)*(1-(Math.min(100,Math.max(0,Number(data[Number(el.dataset.productIndex)].discount)||0)))/100)})));productsContainer.querySelectorAll('.add-card').forEach(btn=>btn.addEventListener('click',()=>{const p=data[Number(btn.dataset.index)];const discount=Math.min(100,Math.max(0,Number(p.discount)||0));addToCart({name:p.name,price:(Number(p.price)||0)*(1-discount/100),image:p.image_url||'',sku:p.sku||''});btn.textContent='ADDED ✓';setTimeout(()=>btn.textContent='ADD TO CART',1200);}));productsContainer.querySelectorAll('.wa-card').forEach(btn=>btn.addEventListener('click',()=>{const p=data[Number(btn.dataset.index)];const discount=Math.min(100,Math.max(0,Number(p.discount)||0));orderProductWhatsApp({...p,finalPrice:(Number(p.price)||0)*(1-discount/100)});}));}catch(error){statusText.textContent='Unable to load products. Please try again later.';console.error('VELTARO products:',error);}}
-document.addEventListener('keydown',event=>{if(event.key==='Escape'){closeCart();const detail=document.querySelector('.detail-overlay');if(detail){detail.remove();document.body.style.overflow='';}}});
+const SUPABASE_URL = "https://rulvukfpyxwvsfjfbhve.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_AVXp5Dy2GfOGPmVmlsakEg_mfoXugLV";
+const WHATSAPP_NUMBER = "212642435831";
+const productsContainer = document.getElementById("products");
+const statusText = document.getElementById("status");
+let allProducts = [];
+let cartItems = [];
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;"
+  })[char]);
+}
+function formatMoney(value) {
+  const amount = Number(value);
+  return (Number.isFinite(amount) ? amount : 0).toLocaleString("en-US", {
+    minimumFractionDigits: 2, maximumFractionDigits: 2
+  }) + " MAD";
+}
+function getDiscount(product) {
+  return Math.min(100, Math.max(0, Number(product.discount) || 0));
+}
+function getFinalPrice(product) {
+  return Math.max(0, Number(product.price) || 0) * (1 - getDiscount(product) / 100);
+}
+function hasStockLimit(product) {
+  return product.stock !== null && product.stock !== undefined && product.stock !== "" && Number.isFinite(Number(product.stock));
+}
+function isOutOfStock(product) {
+  return hasStockLimit(product) && Number(product.stock) <= 0;
+}
+function productKey(product) {
+  return String(product.id ?? product.sku ?? product.name ?? "");
+}
+function updateCartCount() {
+  const count = cartItems.reduce((sum, item) => sum + item.quantity, 0);
+  document.getElementById("cart-count").textContent = count;
+}
+function addToCart(product) {
+  if (!product || isOutOfStock(product)) {
+    alert("This watch is currently out of stock.");
+    return;
+  }
+  const key = productKey(product);
+  const existing = cartItems.find(item => productKey(item) === key);
+  if (existing) {
+    if (hasStockLimit(product) && existing.quantity >= Number(product.stock)) {
+      alert("You have reached the available stock for this watch.");
+      return;
+    }
+    existing.quantity += 1;
+  } else {
+    cartItems.push({
+      id: product.id, sku: product.sku, name: product.name,
+      price: Number(product.finalPrice ?? product.price) || 0,
+      image: product.image_url || product.image || "",
+      stock: product.stock, quantity: 1
+    });
+  }
+  updateCartCount();
+}
+function openCart() {
+  renderCart();
+  document.getElementById("cart-overlay").classList.add("open");
+  document.body.style.overflow = "hidden";
+}
+function closeCart() {
+  document.getElementById("cart-overlay").classList.remove("open");
+  document.body.style.overflow = "";
+}
+function overlayClose(event) {
+  if (event.target.id === "cart-overlay") closeCart();
+}
+function renderCart() {
+  const wrap = document.getElementById("cart-items");
+  const subtotal = cartItems.reduce((sum, item) => sum + Number(item.price) * item.quantity, 0);
+  document.getElementById("cart-subtotal").textContent = formatMoney(subtotal);
+  document.getElementById("cart-total").textContent = formatMoney(subtotal);
+  if (!cartItems.length) {
+    wrap.innerHTML = '<div class="empty-cart">YOUR CART IS EMPTY<small>Discover your next timeless piece.</small></div>';
+    return;
+  }
+  wrap.innerHTML = cartItems.map((item, index) => `
+    <div class="cart-item">
+      <img class="cart-item-image" src="${escapeHTML(item.image)}" alt="${escapeHTML(item.name)}">
+      <div><div class="cart-item-name">${escapeHTML(item.name)}</div><div class="cart-item-price">${formatMoney(item.price)}</div></div>
+      <div class="quantity"><button aria-label="Decrease quantity" onclick="changeQuantity(${index},-1)">−</button><span>${item.quantity}</span><button aria-label="Increase quantity" onclick="changeQuantity(${index},1)">+</button></div>
+      <button class="remove-item" aria-label="Remove item" onclick="removeItem(${index})">×</button>
+    </div>`).join("");
+}
+function changeQuantity(index, delta) {
+  const item = cartItems[index];
+  if (!item) return;
+  if (delta > 0 && hasStockLimit(item) && item.quantity >= Number(item.stock)) {
+    alert("You have reached the available stock for this watch.");
+    return;
+  }
+  item.quantity += delta;
+  if (item.quantity <= 0) cartItems.splice(index, 1);
+  updateCartCount();
+  renderCart();
+}
+function removeItem(index) {
+  if (index < 0 || index >= cartItems.length) return;
+  cartItems.splice(index, 1);
+  updateCartCount();
+  renderCart();
+}
+function openWhatsApp(message) {
+  const url = "https://wa.me/" + WHATSAPP_NUMBER + "?text=" + encodeURIComponent(message);
+  window.open(url, "_blank", "noopener,noreferrer");
+}
+function checkoutWhatsApp() {
+  if (!cartItems.length) {
+    alert("Your cart is empty.");
+    return;
+  }
+  const total = cartItems.reduce((sum, item) => sum + Number(item.price) * item.quantity, 0);
+  const details = cartItems.map(item => `${item.name} — ${item.quantity} x ${formatMoney(item.price)}`).join("\n");
+  openWhatsApp(`Hello VELTARO WATCHES!\n\nI would like to place this order:\n${details}\n\nTotal: ${formatMoney(total)}\nPayment: Cash on Delivery`);
+}
+function showProductDetails(product) {
+  const overlay = document.createElement("div");
+  overlay.className = "detail-overlay";
+  const unavailable = isOutOfStock(product);
+  overlay.innerHTML = `<button class="detail-close" aria-label="Close details">✕ &nbsp; BACK TO SHOP</button>
+    <div class="detail-layout"><div class="detail-photo"><img src="${escapeHTML(product.image_url || "")}" alt="${escapeHTML(product.name)}"></div>
+    <div class="detail-info"><div class="detail-category">${escapeHTML(product.category || "VELTARO COLLECTION")}</div>
+    <h1>${escapeHTML(product.name)}</h1><div class="detail-price">${formatMoney(getFinalPrice(product))}</div>
+    <p class="detail-description">${escapeHTML(product.description || "A timeless piece selected for distinctive style and everyday elegance.")}</p>
+    <p class="detail-stock">${unavailable ? "Out of stock" : (hasStockLimit(product) ? `Available stock: ${Number(product.stock)}` : "Available")}</p>
+    <p class="detail-sku">SKU: ${escapeHTML(product.sku || "N/A")}</p>
+    <button class="detail-action add-detail" ${unavailable ? "disabled" : ""}>${unavailable ? "OUT OF STOCK" : "ADD TO CART"}</button>
+    <button class="detail-action secondary detail-wa" ${unavailable ? "disabled" : ""}>ORDER VIA WHATSAPP</button></div></div>`;
+  document.body.appendChild(overlay);
+  document.body.style.overflow = "hidden";
+  overlay.querySelector(".detail-close").onclick = () => {
+    overlay.remove();
+    document.body.style.overflow = "";
+  };
+  if (!unavailable) {
+    overlay.querySelector(".add-detail").onclick = () => {
+      addToCart(product);
+      overlay.querySelector(".add-detail").textContent = "ADDED TO CART ✓";
+    };
+    overlay.querySelector(".detail-wa").onclick = () => orderProductWhatsApp(product);
+  }
+}
+function orderProductWhatsApp(product) {
+  if (isOutOfStock(product)) {
+    alert("This watch is currently out of stock.");
+    return;
+  }
+  openWhatsApp(`Hello VELTARO WATCHES!\nI would like to order ${product.name} for ${formatMoney(getFinalPrice(product))}.\nSKU: ${product.sku || "N/A"}\nPayment: Cash on Delivery`);
+}
+function renderProducts(products) {
+  if (!products.length) {
+    productsContainer.innerHTML = "";
+    statusText.textContent = allProducts.length ? "No watches match your search." : "New watches coming soon.";
+    return;
+  }
+  statusText.textContent = "";
+  productsContainer.innerHTML = products.map((product, index) => {
+    const discount = getDiscount(product);
+    const unavailable = isOutOfStock(product);
+    return `<article class="product"><div class="product-image" data-product-index="${index}"><img src="${escapeHTML(product.image_url || "")}" alt="${escapeHTML(product.name)}" onerror="this.style.display='none'"></div>
+      <div class="product-info"><div class="category">${escapeHTML(product.category || "WATCHES")}</div><h3>${escapeHTML(product.name)}</h3>
+      <div class="price">${formatMoney(getFinalPrice(product))} ${discount > 0 ? `<span class="old-price">${formatMoney(product.price)}</span><span class="discount">-${discount}%</span>` : ""}</div>
+      <div class="product-actions"><button class="add-card" data-index="${index}" ${unavailable ? "disabled" : ""}>${unavailable ? "OUT OF STOCK" : "ADD TO CART"}</button><button class="wa-card" data-index="${index}" ${unavailable ? "disabled" : ""}>WHATSAPP ORDER</button></div></div></article>`;
+  }).join("");
+  productsContainer.querySelectorAll(".product-image").forEach(el => el.addEventListener("click", () => showProductDetails(products[Number(el.dataset.productIndex)])));
+  productsContainer.querySelectorAll(".add-card").forEach(btn => btn.addEventListener("click", () => {
+    const product = products[Number(btn.dataset.index)];
+    addToCart(product);
+    if (!isOutOfStock(product)) {
+      btn.textContent = "ADDED ✓";
+      setTimeout(() => { if (btn.isConnected) btn.textContent = "ADD TO CART"; }, 1200);
+    }
+  }));
+  productsContainer.querySelectorAll(".wa-card").forEach(btn => btn.addEventListener("click", () => orderProductWhatsApp(products[Number(btn.dataset.index)])));
+}
+function filterProducts() {
+  const query = document.getElementById("product-search").value.trim().toLowerCase();
+  const filtered = allProducts.filter(product => [product.name, product.category, product.description, product.sku]
+    .some(value => String(value ?? "").toLowerCase().includes(query)));
+  renderProducts(filtered);
+}
+function focusProductSearch() {
+  document.getElementById("collection").scrollIntoView({ behavior: "smooth" });
+  window.setTimeout(() => document.getElementById("product-search").focus(), 350);
+}
+async function loadProducts() {
+  try {
+    if (!window.supabase || typeof window.supabase.createClient !== "function") {
+      throw new Error("Supabase library could not be loaded.");
+    }
+    const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    const { data, error } = await client.from("products").select("*").eq("is_active", true).order("created_at", { ascending: false });
+    if (error) throw error;
+    allProducts = Array.isArray(data) ? data : [];
+    if (allProducts.length && allProducts[0].image_url) {
+      const hero = document.getElementById("hero-watch");
+      hero.src = allProducts[0].image_url;
+      hero.classList.remove("placeholder");
+    }
+    filterProducts();
+  } catch (error) {
+    statusText.textContent = "Unable to load products. Please try again later.";
+    console.error("VELTARO products:", error);
+  }
+}
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape") {
+    closeCart();
+    const detail = document.querySelector(".detail-overlay");
+    if (detail) {
+      detail.remove();
+      document.body.style.overflow = "";
+    }
+  }
+});
 loadProducts();
 </script>
 </body>
