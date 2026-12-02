@@ -169,7 +169,7 @@ const imageURL=value=>{try{const u=new URL(value);return ["http:","https:"].incl
 let supabase=null,products=[],orders=[];
 function message(target,text,ok=false){$(target).innerHTML=text?'<div class="notice '+(ok?'success':'')+'">'+escapeHTML(text)+'</div>':""}
 function showLogin(){ $("loginView").classList.remove("hidden");$("dashboard").classList.add("hidden");$("logoutBtn").classList.add("hidden");$("userEmail").textContent=""; }
-function showDashboard(user){$("loginView").classList.add("hidden");$("dashboard").classList.remove("hidden");$("logoutBtn").classList.remove("hidden");$("userEmail").textContent=user.email||"Administrateur";loadProducts();loadOrders();}
+function showDashboard(user){$("loginView").classList.add("hidden");$("dashboard").classList.remove("hidden");$("logoutBtn").classList.remove("hidden");$("userEmail").textContent=user.email||"Administrateur";loadProducts();loadOrders();loadShippingZonesAdmin();loadReviewsAdmin();}
 async function verifySession(){
  try {
   const {data:{session},error}=await supabase.auth.getSession();
@@ -185,6 +185,41 @@ async function verifySession(){
   message("loginNotice","Impossible de contacter le service. Vérifiez votre connexion puis rechargez la page.");
  }
 }
+
+let shippingZonesAdmin=[],reviewsAdmin=[];
+function resetZoneForm(){
+ $("shippingZoneForm").reset();$("zoneId").value="";$("zoneActive").checked=true;
+ $("saveZoneBtn").textContent="Ajouter la ville";
+}
+async function loadShippingZonesAdmin(){
+ $("zonesStatus").classList.remove("hidden");$("zonesStatus").textContent="Chargement des villes…";$("zonesTable").classList.add("hidden");
+ try{
+  const {data,error}=await supabase.from("shipping_zones").select("*").order("city");
+  if(error)throw error;shippingZonesAdmin=Array.isArray(data)?data:[];renderShippingZones();
+ }catch(error){console.error("VELTARO admin zones:",error);$("zonesStatus").textContent="Impossible de charger les villes."}
+}
+function renderShippingZones(){
+ $("zonesStatus").classList.toggle("hidden",shippingZonesAdmin.length>0);
+ $("zonesStatus").textContent=shippingZonesAdmin.length?"":"Aucune ville configurée. Ajoutez une zone pour activer la livraison.";
+ $("zonesTable").classList.toggle("hidden",shippingZonesAdmin.length===0);
+ $("zonesBody").innerHTML=shippingZonesAdmin.map(z=>'<tr><td>'+escapeHTML(z.city)+'</td><td>'+money(z.delivery_fee)+'</td><td><span class="order-status-pill">'+(z.is_active?"Active":"Inactive")+'</span></td><td><button class="small-btn" data-zone-edit="'+z.id+'">Modifier</button> <button class="small-btn" data-zone-toggle="'+z.id+'">'+(z.is_active?"Désactiver":"Activer")+'</button> <button class="small-btn" data-zone-delete="'+z.id+'">Supprimer</button></td></tr>').join("");
+}
+async function loadReviewsAdmin(){
+ $("reviewsStatus").classList.remove("hidden");$("reviewsStatus").textContent="Chargement des avis…";$("reviewsTable").classList.add("hidden");
+ try{
+  const {data,error}=await supabase.from("product_reviews").select("id,product_id,customer_name,rating,review_text,is_approved,created_at,products(name)").order("created_at",{ascending:false}).limit(200);
+  if(error)throw error;reviewsAdmin=Array.isArray(data)?data:[];renderReviewsAdmin();
+ }catch(error){console.error("VELTARO admin reviews:",error);$("reviewsStatus").textContent="Impossible de charger les avis."}
+}
+function renderReviewsAdmin(){
+ const pending=reviewsAdmin.filter(r=>!r.is_approved).length;
+ $("reviewsCount").textContent=reviewsAdmin.length+" avis · "+pending+" en attente";
+ $("reviewsStatus").classList.toggle("hidden",reviewsAdmin.length>0);
+ $("reviewsStatus").textContent=reviewsAdmin.length?"":"Aucun avis reçu pour le moment.";
+ $("reviewsTable").classList.toggle("hidden",reviewsAdmin.length===0);
+ $("reviewsBody").innerHTML=reviewsAdmin.map(r=>'<tr><td>'+escapeHTML(r.products?.name||"Produit supprimé")+'</td><td>'+escapeHTML(r.customer_name)+'</td><td>'+("★".repeat(Number(r.rating)))+'</td><td><div class="review-preview">'+escapeHTML(r.review_text)+'</div></td><td>'+(r.is_approved?"Publié":"En attente")+'</td><td><button class="small-btn" data-review-toggle="'+r.id+'">'+(r.is_approved?"Masquer":"Approuver")+'</button> <button class="small-btn" data-review-delete="'+r.id+'">Supprimer</button></td></tr>').join("");
+}
+
 function renderStats(){
  const active=products.filter(p=>p.is_active===true);
  const low=active.filter(p=>p.stock!==null&&p.stock!==undefined&&p.stock!==""&&Number.isFinite(Number(p.stock))&&Number(p.stock)<=5);
@@ -193,6 +228,9 @@ function renderStats(){
  $("activeProducts").textContent=active.length;
  $("lowStock").textContent=low.length;
  $("stockValue").textContent=money(value);
+ $("totalOrders").textContent=orders.length;
+ $("pendingOrders").textContent=orders.filter(o=>o.status==="new").length;
+ $("deliveredRevenue").textContent=money(orders.filter(o=>o.status==="delivered").reduce((sum,o)=>sum+Number(o.total||0),0));
 }
 function renderProducts(){
  const term=$("searchProducts").value.trim().toLowerCase();
@@ -249,7 +287,7 @@ async function loadOrders(){
   const {data,error}=await supabase.from("orders").select("*").order("created_at",{ascending:false}).limit(200);
   if(error)throw error;
   orders=Array.isArray(data)?data:[];
-  renderOrders();
+  renderOrders();renderStats();
  }catch(error){
   console.error("VELTARO admin orders:",error);
   $("ordersStatus").textContent="Impossible de charger les commandes. Vérifiez votre connexion puis actualisez.";
@@ -338,6 +376,41 @@ $("orderUpdateForm").addEventListener("submit",async e=>{
  }
 });
 $("logoutBtn").addEventListener("click",async()=>{await supabase.auth.signOut();showLogin()});
+$("refreshZonesBtn").addEventListener("click",loadShippingZonesAdmin);
+$("refreshReviewsBtn").addEventListener("click",loadReviewsAdmin);
+$("cancelZoneEdit").addEventListener("click",resetZoneForm);
+$("shippingZoneForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ const id=$("zoneId").value,city=$("zoneCity").value.trim(),fee=Number($("zoneFee").value),active=$("zoneActive").checked;
+ if(city.length<2||!Number.isFinite(fee)||fee<0){message("zonesNotice","Vérifiez la ville et les frais de livraison.");return}
+ if(shippingZonesAdmin.some(z=>z.city.toLowerCase()===city.toLowerCase()&&z.id!==id)){message("zonesNotice","Cette ville existe déjà. Modifiez la zone existante.");return}
+ const button=$("saveZoneBtn");button.disabled=true;message("zonesNotice","");
+ try{
+  const payload={city,delivery_fee:fee,is_active:active,updated_at:new Date().toISOString()};
+  const result=id?await supabase.from("shipping_zones").update(payload).eq("id",id):await supabase.from("shipping_zones").insert(payload);
+  if(result.error)throw result.error;
+  resetZoneForm();await loadShippingZonesAdmin();message("zonesNotice","Zone de livraison enregistrée.",true);
+ }catch(error){console.error("VELTARO save zone:",error);message("zonesNotice","Impossible d'enregistrer cette zone. Vérifiez qu'elle n'existe pas déjà.");}
+ finally{button.disabled=false;}
+});
+$("zonesBody").addEventListener("click",async e=>{
+ const edit=e.target.closest("[data-zone-edit]"),toggle=e.target.closest("[data-zone-toggle]"),del=e.target.closest("[data-zone-delete]");
+ const id=(edit||toggle||del)?.dataset.zoneEdit||(toggle?.dataset.zoneToggle)||(del?.dataset.zoneDelete);
+ if(!id)return;const zone=shippingZonesAdmin.find(z=>z.id===id);if(!zone)return;
+ if(edit){$("zoneId").value=zone.id;$("zoneCity").value=zone.city;$("zoneFee").value=zone.delivery_fee;$("zoneActive").checked=zone.is_active;$("saveZoneBtn").textContent="Enregistrer la modification";$("zoneCity").focus();return}
+ try{
+  const result=del?await supabase.from("shipping_zones").delete().eq("id",id):await supabase.from("shipping_zones").update({is_active:!zone.is_active,updated_at:new Date().toISOString()}).eq("id",id);
+  if(result.error)throw result.error;await loadShippingZonesAdmin();
+ }catch(error){console.error("VELTARO zone action:",error);alert("Impossible de modifier cette zone.");}
+});
+$("reviewsBody").addEventListener("click",async e=>{
+ const toggle=e.target.closest("[data-review-toggle]"),del=e.target.closest("[data-review-delete]"),id=toggle?.dataset.reviewToggle||del?.dataset.reviewDelete;
+ if(!id)return;
+ try{
+  const result=del?await supabase.from("product_reviews").delete().eq("id",id):await supabase.from("product_reviews").update({is_approved:!reviewsAdmin.find(r=>r.id===id)?.is_approved}).eq("id",id);
+  if(result.error)throw result.error;await loadReviewsAdmin();
+ }catch(error){console.error("VELTARO review moderation:",error);alert("Impossible de modifier cet avis.");}
+});
 $("addProductBtn").addEventListener("click",()=>openModal(null));
 $("closeModal").addEventListener("click",closeModal);$("cancelModal").addEventListener("click",closeModal);
 $("productModal").addEventListener("click",e=>{if(e.target===$("productModal"))closeModal()});
