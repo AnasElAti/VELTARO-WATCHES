@@ -420,6 +420,7 @@ body.light-theme .back-to-top{background:linear-gradient(135deg,#800020,#4b0015)
   outline:none;resize:vertical;
 }
 .checkout-card input:focus,.checkout-card textarea:focus{border-color:#d5ad68;box-shadow:0 0 0 3px #d5ad681c}
+.checkout-field-help{display:block;margin-top:7px;color:#a99788;font:10px/1.5 Arial,sans-serif}.checkout-card input:invalid:not(:placeholder-shown),.checkout-card textarea:invalid:not(:placeholder-shown){border-color:#a94a61}.checkout-close:disabled{opacity:.45;cursor:wait}
 .checkout-card input::placeholder,.checkout-card textarea::placeholder{color:#796c63}
 .checkout-cod-note{
   display:flex;align-items:center;gap:10px;margin:19px 0;padding:12px;
@@ -855,13 +856,13 @@ function checkoutWhatsApp() {
       <h2 id="checkout-title">Delivery details</h2>
       <p class="checkout-intro">Complete your details to send your order securely through WhatsApp.</p>
       <label for="checkout-name">Full name</label>
-      <input id="checkout-name" name="name" autocomplete="name" maxlength="80" required placeholder="Your full name">
+      <input id="checkout-name" name="name" type="text" autocomplete="name" autocapitalize="words" minlength="2" maxlength="80" required placeholder="Your full name">
       <label for="checkout-phone">Phone number</label>
-      <input id="checkout-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="24" required placeholder="+212 6XX XXX XXX">
+      <input id="checkout-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="24" minlength="8" pattern="[+0-9() .-]{8,24}" required placeholder="+212 6XX XXX XXX" aria-describedby="checkout-phone-help"><small class="checkout-field-help" id="checkout-phone-help">Use a reachable number, including your country code.</small>
       <label for="checkout-city">City</label>
-      <input id="checkout-city" name="city" autocomplete="address-level2" maxlength="60" required placeholder="Your city">
+      <input id="checkout-city" name="city" type="text" autocomplete="address-level2" autocapitalize="words" minlength="2" maxlength="60" required placeholder="Your city">
       <label for="checkout-address">Full delivery address</label>
-      <textarea id="checkout-address" name="address" autocomplete="street-address" maxlength="240" rows="3" required placeholder="Street, neighborhood, building..."></textarea>
+      <textarea id="checkout-address" name="address" autocomplete="street-address" minlength="8" maxlength="240" rows="3" required placeholder="Street, neighborhood, building..."></textarea>
       <div class="checkout-cod-note"><span>✦</span> Cash on Delivery — pay when your order arrives.</div>
       <button class="checkout-submit" type="submit">CONFIRM ORDER VIA WHATSAPP <span>→</span></button>
       <p class="checkout-privacy-note">Your details will be included in the WhatsApp message to VELTARO WATCHES.</p>
@@ -881,21 +882,30 @@ function checkoutWhatsApp() {
   overlay.querySelector("form").addEventListener("submit", async event => {
     event.preventDefault();
     const form = event.currentTarget;
-    if (!form.reportValidity()) return;
+    if (form.dataset.submitting === "true" || !form.reportValidity()) return;
 
     const formData = new FormData(form);
     const name = String(formData.get("name") || "").trim();
     const phone = String(formData.get("phone") || "").trim();
     const city = String(formData.get("city") || "").trim();
     const address = String(formData.get("address") || "").trim();
+    const phoneInput = form.querySelector("#checkout-phone");
+    const nameInput = form.querySelector("#checkout-name");
+    const cityInput = form.querySelector("#checkout-city");
+    const addressInput = form.querySelector("#checkout-address");
     const digits = phone.replace(/\\D/g, "");
-    if (digits.length < 8 || digits.length > 15) {
-      const phoneInput = form.querySelector("#checkout-phone");
-      phoneInput.setCustomValidity("Enter a valid phone number (8 to 15 digits).");
-      phoneInput.reportValidity();
-      phoneInput.addEventListener("input", () => phoneInput.setCustomValidity(""), { once: true });
-      return;
-    }
+    const validations = [
+      [nameInput, name.length >= 2, "Please enter your full name (at least 2 characters)."],
+      [phoneInput, digits.length >= 8 && digits.length <= 15, "Enter a valid phone number with 8 to 15 digits."],
+      [cityInput, city.length >= 2, "Please enter a valid city name."],
+      [addressInput, address.length >= 8, "Please enter a more complete delivery address (at least 8 characters)."]
+    ];
+    let firstInvalid = null;
+    validations.forEach(([input, valid, message]) => {
+      input.setCustomValidity(valid ? "" : message);
+      if (!valid && !firstInvalid) firstInvalid = input;
+    });
+    if (firstInvalid) { firstInvalid.reportValidity(); firstInvalid.focus(); return; }
 
     const total = Math.round(cartItems.reduce((sum, item) => sum + Number(item.price) * item.quantity, 0) * 100) / 100;
     const orderNumber = "VT-" + Date.now().toString(36).toUpperCase() + "-" + Math.random().toString(36).slice(2, 8).toUpperCase();
@@ -915,7 +925,11 @@ function checkoutWhatsApp() {
     const whatsappWindow = window.open("about:blank", "_blank");
     if (whatsappWindow) whatsappWindow.opener = null;
     const submitButton = form.querySelector(".checkout-submit");
+    const closeButton = form.querySelector(".checkout-close");
+    form.dataset.submitting = "true";
     submitButton.disabled = true;
+    closeButton.disabled = true;
+    form.querySelectorAll("input, textarea").forEach(input => { input.readOnly = true; });
     submitButton.textContent = "SAVING YOUR ORDER…";
     try {
       const client = getSupabaseClient();
@@ -946,7 +960,10 @@ function checkoutWhatsApp() {
     } catch (error) {
       if (whatsappWindow && !whatsappWindow.closed) whatsappWindow.close();
       console.error("VELTARO order submission:", error);
+      form.dataset.submitting = "false";
       submitButton.disabled = false;
+      closeButton.disabled = false;
+      form.querySelectorAll("input, textarea").forEach(input => { input.readOnly = false; });
       submitButton.textContent = "TRY AGAIN";
       alert("We could not save your order. Your cart is safe. Please check your connection and try again.");
     }
