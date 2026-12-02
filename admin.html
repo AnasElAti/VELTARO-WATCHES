@@ -46,7 +46,7 @@
   <section class="panel">
     <div class="panel-head"><h2>Gestion des produits</h2><div class="toolbar"><input id="searchProducts" class="field" placeholder="Rechercher un produit…"><button id="refreshBtn" class="btn secondary">Actualiser</button></div></div>
     <div id="tableStatus" class="loading">Chargement des produits…</div>
-    <div class="table-wrap"><table id="productsTable" class="hidden"><thead><tr><th>Produit</th><th>Catégorie</th><th>Prix</th><th>Stock</th><th>Statut</th><th>Actions</th></tr></thead><tbody id="productsBody"></tbody></table></div>
+    <div class="table-wrap"><table id="productsTable" class="hidden"><thead><tr><th>Produit</th><th>Catégorie</th><th>Genre</th><th>Prix</th><th>Stock</th><th>Statut</th><th>Actions</th></tr></thead><tbody id="productsBody"></tbody></table></div>
   </section>
 </main>
 <div id="productModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
@@ -58,6 +58,7 @@
     <div><label for="pName">Nom du produit *</label><input class="field" id="pName" required maxlength="120"></div>
     <div><label for="pSku">Référence SKU</label><input class="field" id="pSku" maxlength="60"></div>
     <div><label for="pCategory">Catégorie</label><input class="field" id="pCategory" maxlength="80"></div>
+    <div><label for="pGender">Genre *</label><select class="field" id="pGender" required><option value="unisex">Unisexe</option><option value="homme">Homme</option><option value="femme">Femme</option></select></div>
     <div><label for="pPrice">Prix (MAD) *</label><input class="field" id="pPrice" type="number" min="0" step="0.01" required></div>
     <div><label for="pDiscount">Réduction (%)</label><input class="field" id="pDiscount" type="number" min="0" max="100" step="0.01" value="0"></div>
     <div><label for="pStock">Stock (unités)</label><input class="field" id="pStock" type="number" min="0" step="1" value="0"></div>
@@ -110,13 +111,13 @@ function renderStats(){
 }
 function renderProducts(){
  const term=$("searchProducts").value.trim().toLowerCase();
- const list=products.filter(p=>[p.name,p.sku,p.category].some(v=>String(v||"").toLowerCase().includes(term)));
+ const list=products.filter(p=>[p.name,p.sku,p.category,p.gender].some(v=>String(v||"").toLowerCase().includes(term)));
  $("tableStatus").classList.toggle("hidden",list.length>0);
  $("tableStatus").textContent=list.length?"":(products.length?"Aucun résultat pour cette recherche.":"Aucun produit enregistré.");
  $("productsTable").classList.toggle("hidden",list.length===0);
  $("productsBody").innerHTML=list.map(p=>{
   const src=imageURL(p.image_url||p.imageUR);
-  return '<tr><td><div class="prod">'+(src?'<img class="thumb" src="'+escapeHTML(src)+'" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'">':'<div class="thumb"></div>')+'<div><div class="prod-name">'+escapeHTML(p.name)+'</div><div class="muted">'+escapeHTML(p.sku||"Sans SKU")+'</div></div></div></td><td>'+escapeHTML(p.category||"—")+'</td><td>'+money(p.price)+'</td><td>'+Number(p.stock||0)+'</td><td><span class="pill '+(p.is_active?"":"off")+'">'+(p.is_active?"Actif":"Désactivé")+'</span></td><td><div class="row-actions"><button class="small-btn" data-edit="'+p.id+'">Modifier</button><button class="small-btn" data-toggle="'+p.id+'">'+(p.is_active?"Désactiver":"Activer")+'</button></div></td></tr>';
+  return '<tr><td><div class="prod">'+(src?'<img class="thumb" src="'+escapeHTML(src)+'" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'">':'<div class="thumb"></div>')+'<div><div class="prod-name">'+escapeHTML(p.name)+'</div><div class="muted">'+escapeHTML(p.sku||"Sans SKU")+'</div></div></div></td><td>'+escapeHTML(p.category||"—")+'</td><td><span class="pill">'+escapeHTML(({homme:"Homme",femme:"Femme",unisex:"Unisexe"})[p.gender]||"Unisexe")+'</span></td><td>'+money(p.price)+'</td><td>'+Number(p.stock||0)+'</td><td><span class="pill '+(p.is_active?"":"off")+'">'+(p.is_active?"Actif":"Désactivé")+'</span></td><td><div class="row-actions"><button class="small-btn" data-edit="'+p.id+'">Modifier</button><button class="small-btn" data-toggle="'+p.id+'">'+(p.is_active?"Désactiver":"Activer")+'</button></div></td></tr>';
  }).join("");
 }
 async function loadProducts(){
@@ -134,7 +135,7 @@ function openModal(product){
  $("productForm").reset();message("formNotice","");$("productId").value=product?.id||"";
  $("modalTitle").textContent=product?"Modifier le produit":"Ajouter un produit";
  $("pName").value=product?.name||"";$("pSku").value=product?.sku||"";
- $("pCategory").value=product?.category||"";$("pPrice").value=product?.price??"";
+ $("pCategory").value=product?.category||"";$("pGender").value=product?.gender||"unisex";$("pPrice").value=product?.price??"";
  $("pDiscount").value=product?.discount??0;$("pStock").value=product?.stock??0;
  $("pImage").value=product?.image_url||product?.imageUR||"";
  $("pDescription").value=product?.description||"";$("pActive").checked=product?product.is_active!==false:true;
@@ -167,7 +168,7 @@ $("productForm").addEventListener("submit",async e=>{
  e.preventDefault();const price=Number($("pPrice").value),discount=Number($("pDiscount").value||0),stock=Number($("pStock").value||0);
  if(!Number.isFinite(price)||price<0||discount<0||discount>100||stock<0||!Number.isInteger(stock)){message("formNotice","Vérifiez le prix, la réduction et le stock.");return}
  const rawImage=$("pImage").value.trim();if(rawImage&&!imageURL(rawImage)){message("formNotice","Le lien de l'image doit commencer par https:// ou http://");return}
- const payload={name:$("pName").value.trim(),sku:$("pSku").value.trim()||null,category:$("pCategory").value.trim()||null,price,discount,stock,image_url:rawImage||null,description:$("pDescription").value.trim()||null,is_active:$("pActive").checked};
+ const payload={name:$("pName").value.trim(),sku:$("pSku").value.trim()||null,category:$("pCategory").value.trim()||null,gender:$("pGender").value,price,discount,stock,image_url:rawImage||null,description:$("pDescription").value.trim()||null,is_active:$("pActive").checked};
  const id=$("productId").value;$("saveProductBtn").disabled=true;$("saveProductBtn").textContent="Enregistrement…";message("formNotice","");
  let result;
  if(id)result=await supabase.from("products").update(payload).eq("id",id);
