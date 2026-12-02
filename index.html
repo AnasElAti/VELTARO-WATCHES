@@ -1240,7 +1240,7 @@ function showProductDetails(product) {
             <form id="verified-review-form">
               <input name="order_number" required maxlength="40" placeholder="Order reference (VT-…)">
               <input name="phone" required type="tel" maxlength="24" placeholder="Phone used for the order">
-              <input name="customer_name" required minlength="2" maxlength="80" placeholder="Your name">
+              <input name="customer_name" required minlength="2" maxlength="80" placeholder="Name used for the order">
               <select name="rating" required><option value="">Rating</option><option value="5">★★★★★ · Excellent</option><option value="4">★★★★ · Very good</option><option value="3">★★★ · Good</option><option value="2">★★ · Fair</option><option value="1">★ · Poor</option></select>
               <textarea name="review_text" required minlength="8" maxlength="800" rows="3" placeholder="Share your experience (8–800 characters)"></textarea>
               <button type="submit" class="detail-action secondary">SUBMIT REVIEW</button>
@@ -1312,7 +1312,7 @@ function showProductDetails(product) {
       console.error("VELTARO review submission:",error);
       message.textContent=String(error?.message||"").includes("duplicate key")
         ?"You have already reviewed this product for that order."
-        :"We could not verify this delivered order. Check the order reference and phone number.";
+        :"We could not verify this delivered order. Check the order reference, phone number and name used at checkout.";
     } finally {button.disabled=false;}
   });
   closeButton.focus();
