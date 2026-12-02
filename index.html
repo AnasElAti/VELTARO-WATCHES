@@ -114,6 +114,20 @@
 .product-badge{position:absolute;z-index:2;top:14px;left:13px;background:#800020;color:#fff;border:1px solid #d5ad68;padding:6px 9px;font-size:10px;letter-spacing:1px}
 @media(max-width:720px){.filter-row{gap:8px}.filter-control{min-width:calc(50% - 8px);flex:1}.category-chip,.favorites-toggle{padding:9px 12px;font-size:11px}}
 
+/* PRODUCT IMAGE PRESENTATION — VELTARO */
+.product-image{position:relative;isolation:isolate;min-height:300px;background:radial-gradient(ellipse at 50% 42%,#4b1728 0%,#24101a 48%,#100b10 100%);border-bottom:1px solid rgba(213,173,104,.28)}
+.product-image:before,.detail-photo:before{content:'⌚';position:absolute;inset:0;display:grid;place-items:center;color:#d5ad68;font:100px Georgia,serif;opacity:.22;pointer-events:none}
+.product-image img{width:100%;height:100%;min-height:300px;object-fit:contain;padding:20px;position:relative;z-index:1;filter:drop-shadow(0 18px 18px #0009);transition:transform .35s ease,filter .35s ease}
+.product-image.no-image img,.detail-photo.no-image img{display:none!important}
+.product-image.no-image:before,.detail-photo.no-image:before{opacity:.5}
+.product-image:not(.no-image):before,.detail-photo:not(.no-image):before{opacity:0}
+.detail-photo{position:relative;isolation:isolate;overflow:hidden;cursor:zoom-in;min-height:420px;border:1px solid rgba(213,173,104,.3)}
+.detail-photo img{position:relative;z-index:1;cursor:zoom-in;filter:drop-shadow(0 20px 20px #0005)}
+.product-image:hover img{transform:scale(1.055);filter:drop-shadow(0 22px 22px #000b)}
+.image-viewer{position:fixed;inset:0;z-index:2000;background:rgba(4,3,4,.96);display:grid;place-items:center;padding:55px 18px 25px;cursor:zoom-out;backdrop-filter:blur(8px)}
+.image-viewer img{max-width:min(94vw,1050px);max-height:88vh;object-fit:contain;filter:drop-shadow(0 20px 35px #000);cursor:default}
+.image-viewer button{position:absolute;right:20px;top:16px;border:1px solid #d5ad68;background:#800020;color:#fff;padding:10px 16px;font-size:14px;cursor:pointer}
+@media(max-width:720px){.product-image,.product-image img{min-height:275px}.product-image img{padding:14px}.detail-photo{min-height:300px}.image-viewer{padding:60px 10px 20px}}
 </style>
 </head>
 <body>
@@ -294,13 +308,26 @@ function checkoutWhatsApp() {
   const details = cartItems.map(item => `${item.name} — ${item.quantity} x ${formatMoney(item.price)}`).join("\n");
   openWhatsApp(`Hello VELTARO WATCHES!\n\nI would like to place this order:\n${details}\n\nTotal: ${formatMoney(total)}\nPayment: Cash on Delivery\n\nMy details:\nFull name: \nPhone number: \nCity and full delivery address: \nPlease confirm availability and delivery details.`);
 }
+function openImageViewer(src, alt) {
+  const safeSrc = safeImageUrl(src);
+  if (!safeSrc) return;
+  const viewer = document.createElement('div');
+  viewer.className = 'image-viewer';
+  viewer.setAttribute('role', 'dialog');
+  viewer.setAttribute('aria-modal', 'true');
+  viewer.setAttribute('aria-label', 'Enlarged product image');
+  viewer.innerHTML = '<button type="button" aria-label="Close image">CLOSE ✕</button><img alt="' + escapeHTML(alt) + '" src="' + escapeHTML(safeSrc) + '">';
+  const close = () => viewer.remove();
+  viewer.addEventListener('click', event => { if (event.target === viewer || event.target.tagName === 'BUTTON') close(); });
+  document.body.appendChild(viewer);
+}
 function showProductDetails(product) {
   document.querySelectorAll(".detail-overlay").forEach(el => el.remove());
   const overlay = document.createElement("div");
   overlay.className = "detail-overlay";
   const unavailable = isOutOfStock(product);
   overlay.innerHTML = `<button class="detail-close" aria-label="Close details">✕ &nbsp; BACK TO SHOP</button>
-    <div class="detail-layout"><div class="detail-photo"><img src="${escapeHTML(productImage(product))}" alt="${escapeHTML(product.name)}" onerror="this.style.display='none'"></div>
+    <div class="detail-layout"><div class="detail-photo"><img src="${escapeHTML(productImage(product))}" alt="${escapeHTML(product.name)}" onerror="this.style.display='none';this.parentElement.classList.add('no-image')"></div>
     <div class="detail-info"><div class="detail-category">${escapeHTML(product.category || "VELTARO COLLECTION")}</div>
     <h1>${escapeHTML(product.name)}</h1><div class="detail-price">${formatMoney(getFinalPrice(product))}</div>
     <p class="detail-description">${escapeHTML(product.description || "A timeless piece selected for distinctive style and everyday elegance.")}</p>
@@ -310,6 +337,11 @@ function showProductDetails(product) {
     <button class="detail-action secondary detail-wa" ${unavailable ? "disabled" : ""}>ORDER VIA WHATSAPP</button></div></div>`;
   document.body.appendChild(overlay);
   syncPageScroll();
+  const detailPhoto = overlay.querySelector(".detail-photo");
+  detailPhoto.addEventListener("click", () => {
+    const image = detailPhoto.querySelector("img");
+    if (image && image.src && image.style.display !== "none") openImageViewer(image.src, image.alt);
+  });
   overlay.querySelector(".detail-close").onclick = () => {
     overlay.remove();
     syncPageScroll();
@@ -342,7 +374,7 @@ function renderProducts(products) {
     const key = productKey(product);
     const favorite = favoriteIds.includes(key);
     return `<article class="product"><button class="favorite-btn ${favorite ? "active" : ""}" type="button" data-favorite-index="${index}" aria-label="${favorite ? "Remove from favorites" : "Add to favorites"}">${favorite ? "♥" : "♡"}</button>${getDiscount(product) > 0 ? '<span class="product-badge">SPECIAL OFFER</span>' : ""}
-      <div class="product-image" data-product-index="${index}"><img src="${escapeHTML(productImage(product))}" alt="${escapeHTML(product.name)}" loading="lazy" decoding="async" onerror="this.style.display='none'"></div>
+      <div class="product-image" data-product-index="${index}"><img src="${escapeHTML(productImage(product))}" alt="${escapeHTML(product.name)}" loading="lazy" decoding="async" onerror="this.style.display='none';this.parentElement.classList.add('no-image')"></div>
       <div class="product-info"><div class="category">${escapeHTML(product.category || "WATCHES")}</div><h3>${escapeHTML(product.name)}</h3>
       <div class="price">${formatMoney(getFinalPrice(product))} ${discount > 0 ? `<span class="old-price">${formatMoney(product.price)}</span><span class="discount">-${discount}%</span>` : ""}</div>
       <div class="product-actions"><button class="add-card" data-index="${index}" ${unavailable ? "disabled" : ""}>${unavailable ? "OUT OF STOCK" : "ADD TO CART"}</button><button class="wa-card" data-index="${index}" ${unavailable ? "disabled" : ""}>WHATSAPP ORDER</button></div></div></article>`;
@@ -460,6 +492,7 @@ async function loadProducts() {
 document.addEventListener("keydown", event => {
   if (event.key === "Escape") {
     closeCart();
+    document.querySelector(".image-viewer")?.remove();
     const detail = document.querySelector(".detail-overlay");
     if (detail) {
       detail.remove();
