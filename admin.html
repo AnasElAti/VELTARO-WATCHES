@@ -304,7 +304,7 @@ function openOrderDetails(order){
   '<div class="order-detail-box"><div class="order-detail-label">Ville</div><div class="order-detail-value">'+escapeHTML(order.city)+'</div></div>'+
   '<div class="order-detail-box"><div class="order-detail-label">Date de commande</div><div class="order-detail-value">'+escapeHTML(formatOrderDate(order.created_at))+'</div></div>'+
   '<div class="order-detail-box full"><div class="order-detail-label">Adresse de livraison</div><div class="order-detail-value">'+escapeHTML(order.address)+'</div></div>'+
-  '</div><div class="order-detail-label">Articles commandés</div><table class="order-lines"><tbody>'+lines+'</tbody></table><div class="order-lines-total"><span>Total · Paiement à la livraison</span><strong>'+money(order.total)+'</strong></div>';
+  '</div><div class="order-detail-label">Articles commandés</div><table class="order-lines"><tbody>'+lines+'</tbody></table><div class="order-lines-total"><span>Sous-total</span><strong>'+money(order.subtotal)+'</strong></div><div class="order-lines-total"><span>Livraison</span><strong>'+money(order.delivery_fee||0)+'</strong></div><div class="order-lines-total"><span>Total · Paiement à la livraison</span><strong>'+money(order.total)+'</strong></div>';
  $("orderId").value=order.id;
  $("orderStatus").value=order.status;
  $("orderNotes").value=order.admin_notes||"";
