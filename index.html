@@ -744,6 +744,8 @@ function checkoutWhatsApp() {
       return;
     }
 
+    const whatsappWindow = window.open("about:blank", "_blank");
+    if (whatsappWindow) whatsappWindow.opener = null;
     const submitButton = form.querySelector(".checkout-submit");
     submitButton.disabled = true;
     submitButton.textContent = "SAVING YOUR ORDER…";
@@ -768,8 +770,12 @@ function checkoutWhatsApp() {
       updateCartCount();
       renderCart();
       close();
-      openWhatsApp(message);
+      closeCart();
+      const whatsappUrl = "https://wa.me/" + WHATSAPP_NUMBER + "?text=" + encodeURIComponent(message);
+      if (whatsappWindow && !whatsappWindow.closed) whatsappWindow.location.href = whatsappUrl;
+      else window.location.href = whatsappUrl;
     } catch (error) {
+      if (whatsappWindow && !whatsappWindow.closed) whatsappWindow.close();
       console.error("VELTARO order submission:", error);
       submitButton.disabled = false;
       submitButton.textContent = "TRY AGAIN";
