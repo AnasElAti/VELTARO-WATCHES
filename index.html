@@ -1541,8 +1541,9 @@ function translateStorefront(language) {
     if (translated) {
       const leading = original.match(/^\s*/)?.[0] || "";
       const trailing = original.match(/\s*$/)?.[0] || "";
-      node.nodeValue = leading + translated + trailing;
-    } else node.nodeValue = original;
+      const nextValue = leading + translated + trailing;
+      if (node.nodeValue !== nextValue) node.nodeValue = nextValue;
+    } else if (node.nodeValue !== original) node.nodeValue = original;
   }
   root.querySelectorAll("*").forEach(element => {
     languageAttributes.forEach(attribute => {
