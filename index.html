@@ -731,6 +731,7 @@ function checkoutWhatsApp() {
     }
 
     const total = Math.round(cartItems.reduce((sum, item) => sum + Number(item.price) * item.quantity, 0) * 100) / 100;
+    const orderNumber = "VT-" + Date.now().toString(36).toUpperCase() + "-" + Math.random().toString(36).slice(2, 8).toUpperCase();
     const orderItems = cartItems.map(item => ({
       product_id: item.id || null,
       sku: String(item.sku || "").slice(0, 60) || null,
@@ -752,6 +753,7 @@ function checkoutWhatsApp() {
     try {
       const client = getSupabaseClient();
       const { error } = await client.from("orders").insert({
+        order_number: orderNumber,
         customer_name: name,
         phone,
         city,
@@ -765,7 +767,7 @@ function checkoutWhatsApp() {
       if (error) throw error;
 
       const details = orderItems.map(item => `• ${item.name} — ${item.quantity} × ${formatMoney(item.unit_price)}`).join("\\n");
-      const message = `Hello VELTARO WATCHES!\\n\\nMy order has been submitted through your website:\\n${details}\\n\\nTotal: ${formatMoney(total)}\\nPayment: Cash on Delivery\\n\\nDELIVERY DETAILS\\nFull name: ${name}\\nPhone: ${phone}\\nCity: ${city}\\nAddress: ${address}\\n\\nPlease confirm my order and delivery details.`;
+      const message = `Hello VELTARO WATCHES!\\nOrder reference: ${orderNumber}\\n\\nMy order has been submitted through your website:\\n${details}\\n\\nTotal: ${formatMoney(total)}\\nPayment: Cash on Delivery\\n\\nDELIVERY DETAILS\\nFull name: ${name}\\nPhone: ${phone}\\nCity: ${city}\\nAddress: ${address}\\n\\nPlease confirm my order and delivery details.`;
       cartItems = [];
       updateCartCount();
       renderCart();
