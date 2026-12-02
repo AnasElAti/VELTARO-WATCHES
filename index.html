@@ -172,6 +172,9 @@ function safeImageUrl(value) {
   const url = String(value ?? "").trim();
   return /^https?:\/\//i.test(url) ? url : "";
 }
+function productImage(product) {
+  return safeImageUrl(product?.image_url || product?.image || product?.imageUR);
+}
 function syncPageScroll() {
   const cartOpen = document.getElementById("cart-overlay")?.classList.contains("open");
   const detailsOpen = Boolean(document.querySelector(".detail-overlay"));
@@ -225,7 +228,7 @@ function addToCart(product) {
     cartItems.push({
       id: product.id, sku: product.sku, name: product.name,
       price: getFinalPrice(product),
-      image: safeImageUrl(product.image_url || product.image),
+      image: productImage(product),
       stock: product.stock, quantity: 1
     });
   }
@@ -297,7 +300,7 @@ function showProductDetails(product) {
   overlay.className = "detail-overlay";
   const unavailable = isOutOfStock(product);
   overlay.innerHTML = `<button class="detail-close" aria-label="Close details">✕ &nbsp; BACK TO SHOP</button>
-    <div class="detail-layout"><div class="detail-photo"><img src="${escapeHTML(safeImageUrl(product.image_url))}" alt="${escapeHTML(product.name)}"></div>
+    <div class="detail-layout"><div class="detail-photo"><img src="${escapeHTML(productImage(product))}" alt="${escapeHTML(product.name)}" onerror="this.style.display='none'"></div>
     <div class="detail-info"><div class="detail-category">${escapeHTML(product.category || "VELTARO COLLECTION")}</div>
     <h1>${escapeHTML(product.name)}</h1><div class="detail-price">${formatMoney(getFinalPrice(product))}</div>
     <p class="detail-description">${escapeHTML(product.description || "A timeless piece selected for distinctive style and everyday elegance.")}</p>
@@ -339,7 +342,7 @@ function renderProducts(products) {
     const key = productKey(product);
     const favorite = favoriteIds.includes(key);
     return `<article class="product"><button class="favorite-btn ${favorite ? "active" : ""}" type="button" data-favorite-index="${index}" aria-label="${favorite ? "Remove from favorites" : "Add to favorites"}">${favorite ? "♥" : "♡"}</button>${getDiscount(product) > 0 ? '<span class="product-badge">SPECIAL OFFER</span>' : ""}
-      <div class="product-image" data-product-index="${index}"><img src="${escapeHTML(safeImageUrl(product.image_url))}" alt="${escapeHTML(product.name)}" loading="lazy" decoding="async" onerror="this.style.display='none'"></div>
+      <div class="product-image" data-product-index="${index}"><img src="${escapeHTML(productImage(product))}" alt="${escapeHTML(product.name)}" loading="lazy" decoding="async" onerror="this.style.display='none'"></div>
       <div class="product-info"><div class="category">${escapeHTML(product.category || "WATCHES")}</div><h3>${escapeHTML(product.name)}</h3>
       <div class="price">${formatMoney(getFinalPrice(product))} ${discount > 0 ? `<span class="old-price">${formatMoney(product.price)}</span><span class="discount">-${discount}%</span>` : ""}</div>
       <div class="product-actions"><button class="add-card" data-index="${index}" ${unavailable ? "disabled" : ""}>${unavailable ? "OUT OF STOCK" : "ADD TO CART"}</button><button class="wa-card" data-index="${index}" ${unavailable ? "disabled" : ""}>WHATSAPP ORDER</button></div></div></article>`;
@@ -437,7 +440,7 @@ async function loadProducts() {
     buildCollectionFilters();
     if (allProducts.length) {
       const hero = document.getElementById("hero-watch");
-      const heroImage = safeImageUrl(allProducts[0].image_url);
+      const heroImage = productImage(allProducts[0]);
       if (heroImage) {
         hero.classList.add("placeholder");
         hero.onload = () => hero.classList.remove("placeholder");
