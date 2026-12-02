@@ -239,7 +239,7 @@ function renderAnalytics(){
  const now=new Date();
  const months=Array.from({length:6},(_,i)=>new Date(now.getFullYear(),now.getMonth()-5+i,1));
  const data=months.map(date=>{
-  const total=orders.filter(o=>o.status==="delivered"&&(()=>{const d=new Date(o.created_at);return d.getFullYear()===date.getFullYear()&&d.getMonth()===date.getMonth()})()).reduce((sum,o)=>sum+Number(o.total||0),0);
+  const total=orders.filter(o=>o.status==="delivered"&&o.delivered_at&&(()=>{const d=new Date(o.delivered_at);return d.getFullYear()===date.getFullYear()&&d.getMonth()===date.getMonth()})()).reduce((sum,o)=>sum+Number(o.total||0),0);
   return {label:new Intl.DateTimeFormat("fr-MA",{month:"short"}).format(date),total};
  });
  const max=Math.max(1,...data.map(x=>x.total));
