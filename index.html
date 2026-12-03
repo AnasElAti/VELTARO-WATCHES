@@ -1200,6 +1200,32 @@ html[dir="rtl"] .gender-photo{left:0;right:auto}
  .detail-quantity-control input{height:42px}
 }
 @media(prefers-reduced-motion:reduce){.detail-thumbnail{transition:none}}
+
+/* Premium mobile purchase dock */
+.detail-mobile-bar{display:none}
+.detail-thumbnail{overflow:hidden;border-radius:2px}
+.detail-thumbnail img{transition:transform .35s ease}
+.detail-thumbnail:hover img{transform:scale(1.08)}
+.detail-photo img{transition:opacity .28s ease,transform .45s ease,filter .28s ease}
+.detail-photo img.variant-changing{opacity:.18;transform:scale(.97);filter:blur(5px)}
+.detail-photo img.variant-ready{opacity:1;transform:scale(1);filter:drop-shadow(0 25px 28px #000b)}
+.detail-quantity-control button:not(:disabled):hover{background:#800020}
+.detail-quantity-control button:not(:disabled):active{transform:scale(.94)}
+.detail-mobile-add{display:flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 15px;border:1px solid #d5ad68;background:linear-gradient(110deg,#970027,#650019);color:#fff;font:10px Arial,sans-serif;letter-spacing:1.1px;box-shadow:0 5px 18px #80002040}
+.detail-mobile-add.is-added{background:#24583b;border-color:#79b58d}
+.detail-mobile-price{display:grid;gap:4px;min-width:92px}
+.detail-mobile-price small{color:#b99b78;font:8px Arial,sans-serif;letter-spacing:1.8px}
+.detail-mobile-price strong{color:#f0d18e;font:17px Georgia,serif;white-space:nowrap}
+@media(max-width:720px){
+ .detail-overlay{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
+ .detail-mobile-bar{position:fixed;z-index:12;left:0;right:0;bottom:0;display:flex;align-items:center;gap:12px;padding:11px 14px calc(11px + env(safe-area-inset-bottom));background:linear-gradient(180deg,#160b10f2,#080608);border-top:1px solid #795338;box-shadow:0 -12px 35px #0009;backdrop-filter:blur(16px)}
+ .detail-mobile-price{flex:0 0 auto}
+ .detail-mobile-add{flex:1;min-width:0}
+ .detail-purchase .detail-cta{display:none}
+ .detail-gallery-note{margin-top:13px}
+}
+@media(min-width:721px){.detail-mobile-bar{display:none!important}}
+@media(prefers-reduced-motion:reduce){.detail-thumbnail img,.detail-photo img{transition:none}}
 </style>
 </head>
 <body>
@@ -1906,6 +1932,10 @@ function showProductDetails(product, preferredVariantId = null) {
           </details>
         </section>
       </section>
+    </div>
+    <div class="detail-mobile-bar" aria-label="Quick add to cart">
+      <div class="detail-mobile-price"><small>PRICE</small><strong>${formatMoney(getFinalPrice(product))}</strong></div>
+      <button type="button" class="detail-mobile-add" ${unavailable ? "disabled" : ""}>${unavailable ? "OUT OF STOCK" : "ADD TO CART"} <span>→</span></button>
     </div>`;
 
   document.body.appendChild(overlay);
@@ -1952,8 +1982,21 @@ function showProductDetails(product, preferredVariantId = null) {
       let img = photo.querySelector("img");
       if (image) {
         if (!img) { img=document.createElement("img"); photo.insertBefore(img,photo.firstChild); }
-        img.src=image; img.alt=product.name; img.style.display="";
-        img.onload=()=>img.classList.add("is-loaded");
+        img.classList.remove("variant-ready");
+        img.classList.add("variant-changing");
+        const nextImage=image;
+        const preload=new Image();
+        preload.onload=()=>{
+          if(!photo.isConnected)return;
+          img.src=nextImage;img.alt=product.name;img.style.display="";
+          requestAnimationFrame(()=>{img.classList.remove("variant-changing");img.classList.add("variant-ready","is-loaded");});
+        };
+        preload.onerror=()=>{
+          if(!photo.isConnected)return;
+          img.src=nextImage;img.alt=product.name;img.style.display="";
+          img.classList.remove("variant-changing");img.classList.add("is-loaded");
+        };
+        preload.src=nextImage;
         photo.classList.remove("no-image"); photo.querySelector(".detail-image-placeholder")?.classList.remove("visible");
       } else {
         if (img) img.style.display="none";
@@ -1966,6 +2009,10 @@ function showProductDetails(product, preferredVariantId = null) {
       stockEl.querySelector(".detail-stock-text").textContent=unavailable?"This color is out of stock":stock!==null&&stock!==undefined&&stock!==""?Number(stock)+" available in stock":"Availability confirmed when ordering";
       const addButton=overlay.querySelector(".add-detail"); addButton.disabled=unavailable;
       addButton.innerHTML=(unavailable?"OUT OF STOCK":"ADD TO CART")+" <span>→</span>";
+      const mobileAdd=overlay.querySelector(".detail-mobile-add");
+      if(mobileAdd){mobileAdd.disabled=unavailable;mobileAdd.innerHTML=(unavailable?"OUT OF STOCK":"ADD TO CART")+" <span>→</span>";mobileAdd.classList.remove("is-added");}
+      const mobilePrice=overlay.querySelector(".detail-mobile-price strong");
+      if(mobilePrice)mobilePrice.textContent=formatMoney(getFinalPrice(product));
       const quantityInput=overlay.querySelector("#detail-quantity");
       const nextMax=selectedVariant.stock;
       if(quantityInput){
@@ -2002,8 +2049,13 @@ function showProductDetails(product, preferredVariantId = null) {
       if(!addToCart(product, selectedVariant, quantity))return;
       event.currentTarget.innerHTML = 'ADDED TO CART <span>✓</span>';
       event.currentTarget.classList.add("is-added");
+      const mobileAdd=overlay.querySelector(".detail-mobile-add");
+      if(mobileAdd){mobileAdd.innerHTML='ADDED TO CART <span>✓</span>';mobileAdd.classList.add("is-added");}
     });
   }
+  overlay.querySelector(".detail-mobile-add")?.addEventListener("click",()=>{
+    overlay.querySelector(".add-detail")?.click();
+  });
   loadProductReviews(product.id, overlay);
   overlay.querySelector("#verified-review-form").addEventListener("submit", async event => {
     event.preventDefault();
