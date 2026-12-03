@@ -958,7 +958,12 @@ function productKey(product) {
 }
 function updateCartCount() {
   const count = cartItems.reduce((sum, item) => sum + item.quantity, 0);
-  document.getElementById("cart-count").textContent = count;
+  const badge = document.getElementById("cart-count");
+  badge.textContent = count;
+  badge.classList.remove("bump");
+  void badge.offsetWidth;
+  badge.classList.add("bump");
+  setTimeout(() => badge.classList.remove("bump"), 260);
   try { localStorage.setItem("veltaro-cart", JSON.stringify(cartItems)); } catch (_) {}
 }
 function addToCart(product) {
