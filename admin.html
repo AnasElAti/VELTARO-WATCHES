@@ -297,8 +297,18 @@ function readVariantRows(){
  if(new Set(variants.map(v=>v.color_name.toLowerCase())).size!==variants.length)throw new Error("Chaque couleur doit avoir un nom différent.");
  return variants;
 }
-$("addVariantBtn").addEventListener("click",()=>{variantDraft.push({id:crypto.randomUUID(),color_name:"",color_code:"#171717",image_url:"",stock:0});renderVariantRows();});
-$("variantRows").addEventListener("click",e=>{const btn=e.target.closest("[data-vremove]");if(!btn)return;variantDraft.splice(Number(btn.dataset.vremove),1);renderVariantRows();});
+function syncVariantDraftFromRows(){
+ variantDraft=[...$("variantRows").querySelectorAll(".variant-row")].map(row=>({
+  id:row.dataset.variantId||crypto.randomUUID(),
+  color_name:row.querySelector("[data-vname]").value,
+  color_code:row.querySelector("[data-vcode]").value,
+  image_url:row.querySelector("[data-vimage]").value,
+  stock:row.querySelector("[data-vstock]").value,
+  is_active:true
+ }));
+}
+$("addVariantBtn").addEventListener("click",()=>{syncVariantDraftFromRows();variantDraft.push({id:crypto.randomUUID(),color_name:"",color_code:"#171717",image_url:"",stock:0});renderVariantRows();});
+$("variantRows").addEventListener("click",e=>{const btn=e.target.closest("[data-vremove]");if(!btn)return;syncVariantDraftFromRows();variantDraft.splice(Number(btn.dataset.vremove),1);renderVariantRows();});
 $("variantRows").addEventListener("input",e=>{const row=e.target.closest(".variant-row");if(!row)return;const color=row.querySelector("[data-vcode]");if(color){const preview=row.querySelector(".variant-color-preview");preview.style.background=/^#[0-9a-fA-F]{6}$/.test(color.value)?color.value:"#171717";}});
 function renderProducts(){
  const term=$("searchProducts").value.trim().toLowerCase();
@@ -366,7 +376,7 @@ async function loadOrders(){
 function openOrderDetails(order){
  if(!order)return;
  const items=Array.isArray(order.items)?order.items:[];
- const lines=items.map(item=>'<tr><td>'+escapeHTML(item.name||"Article")+'<br><span class="muted">'+Number(item.quantity||0)+' × '+money(item.unit_price)+'</span></td><td>'+money(item.line_total??(Number(item.unit_price||0)*Number(item.quantity||0)))+'</td></tr>').join("");
+ const lines=items.map(item=>'<tr><td>'+escapeHTML(item.name||"Article")+(item.color_name?'<br><span class="muted">Couleur : '+escapeHTML(item.color_name)+'</span>':'')+'<br><span class="muted">'+Number(item.quantity||0)+' × '+money(item.unit_price)+'</span></td><td>'+money(item.line_total??(Number(item.unit_price||0)*Number(item.quantity||0)))+'</td></tr>').join("");
  $("orderModalTitle").textContent="Commande "+(order.order_number||"");
  $("orderDetails").innerHTML='<div class="order-detail-grid">'+
   '<div class="order-detail-box"><div class="order-detail-label">Client</div><div class="order-detail-value">'+escapeHTML(order.customer_name)+'</div></div>'+
@@ -529,8 +539,12 @@ $("productForm").addEventListener("submit",async e=>{
  if(rawImage&&["share.google","drive.google.com","photos.google.com"].includes(new URL(rawImage).hostname.toLowerCase())){message("formNotice","Ce lien est une page de partage, pas un fichier image direct. Ajoutez l'URL directe de l'image.");return}
  let variants;
  try{variants=readVariantRows();}catch(validationError){message("formNotice",validationError.message);return}
- const payload={name:productName,sku:$("pSku").value.trim()||null,category:$("pCategory").value.trim()||null,gender:$("pGender").value,price,discount,stock:variants.length?null:stock,image_url:rawImage||null,description:$("pDescription").value.trim()||null,is_active:$("pActive").checked,variants};
- const id=$("productId").value;$("saveProductBtn").disabled=true;$("saveProductBtn").textContent="Enregistrement…";message("formNotice","");
+ const id=$("productId").value;
+ const previousProduct=products.find(p=>p.id===id);
+ const removedVariantIds=(previousProduct?.variants||[]).filter(old=>!variants.some(v=>v.id===old.id)).map(v=>String(v.id));
+ const blockedRemoval=removedVariantIds.some(variantId=>orders.some(order=>order.status==="confirmed"&&(Array.isArray(order.items)?order.items:[]).some(item=>String(item.variant_id||"")===variantId)));
+ if(blockedRemoval){message("formNotice","Impossible de supprimer une couleur utilisée par une commande confirmée. Annulez ou terminez cette commande avant de retirer la couleur.");return}
+ const payload={name:productName,sku:$("pSku").value.trim()||null,category:$("pCategory").value.trim()||null,gender:$("pGender").value,price,discount,stock:variants.length?null:stock,image_url:rawImage||null,description:$("pDescription").value.trim()||null,is_active:$("pActive").checked,variants};$("saveProductBtn").disabled=true;$("saveProductBtn").textContent="Enregistrement…";message("formNotice","");
  try {
   const result=id?await supabase.from("products").update(payload).eq("id",id):await supabase.from("products").insert(payload);
   if(result.error){message("formNotice",result.error.code==="23505"?"Cette référence SKU existe déjà.":"Enregistrement impossible. Vérifiez les champs et les autorisations.");return}
