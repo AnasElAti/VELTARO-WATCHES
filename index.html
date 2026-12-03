@@ -878,17 +878,19 @@ html[dir="rtl"] .gender-photo{left:0;right:auto}
 .variant-options{display:flex;flex-wrap:wrap;gap:12px;margin-top:13px}.variant-option{display:flex;align-items:center;gap:8px;padding:8px 11px;border:1px solid var(--line);border-radius:30px;background:#120c0e;color:var(--cream);font-size:12px}.variant-option>span{width:19px;height:19px;border-radius:50%;background:var(--variant-color);border:1px solid #ffffff55;box-shadow:0 0 0 1px #000}.variant-option.active{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}.variant-option small{font-size:12px}
 
 
-/* VELTARO category navigation refinement */
+/* VELTARO category navigation — balanced alignment */
 .collection-tools .collection-subnav{
+  display:none;
+  width:100%;
+  max-width:1000px;
+  margin:0 auto 20px;
+  padding:3px 2px 9px;
+  box-sizing:border-box;
   display:none;
   flex-wrap:nowrap;
   align-items:center;
   justify-content:center;
   gap:10px;
-  width:100%;
-  max-width:1000px;
-  margin:0 auto 20px;
-  padding:3px 2px 9px;
   overflow-x:auto;
   overflow-y:hidden;
   scrollbar-width:thin;
@@ -897,9 +899,14 @@ html[dir="rtl"] .gender-photo{left:0;right:auto}
 }
 .collection-tools .collection-subnav.visible{display:flex}
 .collection-tools .collection-subnav button{
+  box-sizing:border-box;
+  display:inline-flex;
   flex:0 0 auto;
+  align-items:center;
+  justify-content:center;
+  min-width:104px;
   min-height:42px;
-  padding:0 19px;
+  padding:0 16px;
   border:1px solid #68404a;
   border-radius:999px;
   background:linear-gradient(145deg,#21131a,#120c10);
@@ -908,7 +915,8 @@ html[dir="rtl"] .gender-photo{left:0;right:auto}
   font-size:12px;
   font-weight:500;
   line-height:1.2;
-  letter-spacing:.35px;
+  letter-spacing:.2px;
+  text-align:center;
   white-space:nowrap;
   cursor:pointer;
   transition:background .22s ease,border-color .22s ease,color .22s ease,transform .22s ease,box-shadow .22s ease;
@@ -936,7 +944,8 @@ html[dir="rtl"] .gender-photo{left:0;right:auto}
     padding:2px 1px 9px;
   }
   .collection-tools .collection-subnav button{
-    min-height:39px;
+    min-width:0;
+    min-height:40px;
     padding:0 15px;
     font-size:11px;
   }
