@@ -1226,6 +1226,26 @@ html[dir="rtl"] .gender-photo{left:0;right:auto}
 }
 @media(min-width:721px){.detail-mobile-bar{display:none!important}}
 @media(prefers-reduced-motion:reduce){.detail-thumbnail img,.detail-photo img{transition:none}}
+
+/* Refined product identity, sharing and review credibility */
+.detail-top-actions{display:flex;align-items:center;gap:9px}
+.detail-share,.detail-copy-reference{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:31px;padding:0 10px;border:1px solid #694a3a;background:#170d12;color:#e4c58d;font:9px Arial,sans-serif;letter-spacing:1.2px;transition:background .2s,border-color .2s,transform .2s}
+.detail-share:hover,.detail-copy-reference:hover{background:#800020;border-color:#d5ad68;transform:translateY(-1px)}
+.detail-share.copied,.detail-copy-reference.copied{border-color:#79b58d;color:#a9dfb8}
+.detail-sku-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:17px;padding:10px 0;border-bottom:1px solid #55313b}
+.detail-sku-row .detail-sku{margin:0}
+.detail-sku-row .detail-copy-reference{min-height:28px;font-size:8px}
+.reviews-average{white-space:nowrap}
+.reviews-heading{padding-bottom:12px;border-bottom:1px solid #55313b}
+.review-card{border-radius:2px;transition:border-color .2s,transform .2s}
+.review-card:hover{border-color:#92704b;transform:translateY(-2px)}
+@media(max-width:720px){
+ .detail-top-actions{gap:6px}
+ .detail-share{min-height:29px;padding:0 8px}
+ .detail-exclusive{font-size:8px;padding:6px 7px}
+ .detail-sku-row{margin-top:14px}
+}
+@media(prefers-reduced-motion:reduce){.detail-share,.detail-copy-reference,.review-card{transition:none}}
 </style>
 </head>
 <body>
@@ -1700,13 +1720,13 @@ async function loadShippingZones(){
 async function loadProductReviews(productId,overlay){
  const list=overlay.querySelector("#product-reviews-list"),average=overlay.querySelector("#reviews-average");
  try{
-  const {data,error}=await getSupabaseClient().from("product_reviews")
-   .select("customer_name,rating,review_text,created_at").eq("product_id",productId)
+  const {data,error,count}=await getSupabaseClient().from("product_reviews")
+   .select("customer_name,rating,review_text,created_at",{count:"exact"}).eq("product_id",productId)
    .eq("is_approved",true).order("created_at",{ascending:false}).limit(12);
   if(error)throw error;
   if(!data?.length){list.textContent="No approved reviews yet. Be the first verified customer to share an experience.";average.textContent="No ratings";return;}
   const avg=data.reduce((sum,r)=>sum+Number(r.rating),0)/data.length;
-  average.textContent="★ "+avg.toFixed(1)+" / 5 · "+data.length;
+  average.textContent="★ "+avg.toFixed(1)+" / 5 · "+(count??data.length)+" verified";
   list.innerHTML=data.map(r=>'<article class="review-card"><div><strong>'+escapeHTML(r.customer_name)+'</strong> <span class="review-stars">'+("★".repeat(Number(r.rating)))+'</span></div><p>'+escapeHTML(r.review_text)+'</p></article>').join("");
  }catch(error){list.textContent="Reviews are temporarily unavailable.";console.error("VELTARO reviews:",error);}
 }
@@ -1851,7 +1871,7 @@ function showProductDetails(product, preferredVariantId = null) {
     ? `<span class="detail-old-price">${formatMoney(product.price)}</span><span class="detail-discount">SAVE ${discount}%</span>`
     : "";
   const skuMarkup = product.sku
-    ? `<p class="detail-sku">REFERENCE <strong>${escapeHTML(product.sku)}</strong></p>`
+    ? `<div class="detail-sku-row"><p class="detail-sku">REFERENCE <strong>${escapeHTML(product.sku)}</strong></p><button type="button" class="detail-copy-reference" aria-label="Copy product reference" data-copy-reference="${escapeHTML(product.sku)}">COPY</button></div>`
     : "";
   const brand = String(product.brand || "").trim();
   const brandMarkup = brand ? `<p class="detail-brand">${escapeHTML(brand)}</p>` : "";
@@ -1881,7 +1901,7 @@ function showProductDetails(product, preferredVariantId = null) {
         <div class="detail-gallery-note"><span>✦</span> A TIMELESS EXPRESSION OF STYLE</div>
       </section>
       <section class="detail-info">
-        <div class="detail-topline"><span class="detail-category">${category}</span>${discount > 0 ? '<span class="detail-exclusive">SPECIAL OFFER</span>' : '<span class="detail-exclusive">CURATED SELECTION</span>'}</div>
+        <div class="detail-topline"><span class="detail-category">${category}</span><div class="detail-top-actions"><span class="detail-exclusive">${discount > 0 ? "SPECIAL OFFER" : "CURATED SELECTION"}</span><button type="button" class="detail-share" aria-label="Share this watch" title="Share this watch">↗ <span>SHARE</span></button></div></div>
         ${brandMarkup}
         <h1 id="detail-product-title">${escapeHTML(product.name || "VELTARO WATCH")}</h1>
         <div class="detail-price-wrap">
@@ -1948,6 +1968,29 @@ function showProductDetails(product, preferredVariantId = null) {
   };
   const closeButton = overlay.querySelector(".detail-close");
   closeButton.addEventListener("click", closeDetails);
+  const copyText=async(value,button,successLabel="COPIED")=>{
+    try{
+      if(navigator.clipboard?.writeText)await navigator.clipboard.writeText(value);
+      else{
+        const field=document.createElement("textarea");field.value=value;field.style.position="fixed";field.style.opacity="0";
+        document.body.appendChild(field);field.select();
+        const copied=document.execCommand("copy");field.remove();
+        if(!copied)throw new Error("Copy unavailable");
+      }
+      if(button){const original=button.innerHTML;button.textContent=successLabel;button.classList.add("copied");setTimeout(()=>{if(button.isConnected){button.innerHTML=original;button.classList.remove("copied");}},1500);}
+    }catch(error){console.warn("VELTARO copy:",error);if(button)button.textContent="COPY UNAVAILABLE";}
+  };
+  overlay.querySelector(".detail-copy-reference")?.addEventListener("click",event=>{
+    copyText(product.sku,event.currentTarget);
+  });
+  overlay.querySelector(".detail-share")?.addEventListener("click",async event=>{
+    const button=event.currentTarget;
+    const shareData={title:product.name||"VELTARO WATCHES",text:(product.name||"VELTARO WATCH")+" · "+formatMoney(getFinalPrice(product))+" | VELTARO WATCHES",url:window.location.href};
+    try{
+      if(navigator.share)await navigator.share(shareData);
+      else await copyText(shareData.text+"\n"+shareData.url,button,"LINK COPIED");
+    }catch(error){if(error?.name!=="AbortError")await copyText(shareData.text+"\n"+shareData.url,button,"LINK COPIED");}
+  });
   overlay.addEventListener("click", event => {
     if (event.target === overlay) closeDetails();
   });
