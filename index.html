@@ -1174,6 +1174,32 @@ html[dir="rtl"] .gender-photo{left:0;right:auto}
 .product-actions .add-card:disabled{opacity:.48;cursor:not-allowed;box-shadow:none}
 @media(max-width:720px){.product-actions{margin-top:13px}.product-actions .add-card{min-height:47px;font-size:12px}}
 @media(prefers-reduced-motion:reduce){.product-actions .add-card{transition:none}}
+
+/* VELTARO DETAIL PAGE — GALLERY + STOCK-AWARE QUANTITY */
+.detail-thumbnails{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 4px}
+.detail-thumbnail{width:66px;height:66px;padding:4px;border:1px solid #624333;background:#160c11;cursor:pointer;transition:border-color .2s,transform .2s,box-shadow .2s}
+.detail-thumbnail img{width:100%;height:100%;object-fit:contain}
+.detail-thumbnail:hover,.detail-thumbnail.active{border-color:#e0bd7c;box-shadow:0 0 0 1px #d5ad6855;transform:translateY(-2px)}
+.detail-purchase{margin-top:18px;padding:16px;border:1px solid #624333;background:linear-gradient(110deg,#1b0d13,#100a0d)}
+.detail-quantity-row{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:14px}
+.detail-quantity-row>label{color:#d5ad68;font:10px Arial,sans-serif;letter-spacing:2px}
+.detail-quantity-control{display:flex;align-items:center;height:42px;border:1px solid #75533c;background:#0b080a}
+.detail-quantity-control button{width:42px;height:40px;border:0;background:#251019;color:#f0d18e;font-size:21px}
+.detail-quantity-control input{width:54px;height:40px;border:0;border-left:1px solid #49302a;border-right:1px solid #49302a;background:transparent;color:#fff;text-align:center;font:14px Arial,sans-serif;appearance:textfield;-moz-appearance:textfield}
+.detail-quantity-control input::-webkit-inner-spin-button,.detail-quantity-control input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.detail-quantity-control button:disabled,.detail-quantity-control input:disabled{opacity:.4;cursor:not-allowed}
+.detail-purchase .detail-cta{grid-template-columns:1fr}
+.detail-purchase .add-detail{width:100%;min-height:58px;font-size:12px}
+@media(max-width:720px){
+ .detail-thumbnails{gap:8px;margin:12px 0 0}
+ .detail-thumbnail{width:58px;height:58px}
+ .detail-purchase{padding:13px;margin-top:15px}
+ .detail-quantity-row{margin-bottom:12px}
+ .detail-quantity-control{height:44px}
+ .detail-quantity-control button{width:46px;height:42px}
+ .detail-quantity-control input{height:42px}
+}
+@media(prefers-reduced-motion:reduce){.detail-thumbnail{transition:none}}
 </style>
 </head>
 <body>
@@ -1373,29 +1399,31 @@ function updateCartCount() {
   setTimeout(() => badge.classList.remove("bump"), 260);
   try { localStorage.setItem("veltaro-cart", JSON.stringify(cartItems)); } catch (_) {}
 }
-function addToCart(product, variant = null) {
-  if (!product) return;
+function addToCart(product, variant = null, requestedQuantity = 1) {
+  if (!product) return false;
   const variants = activeVariants(product);
-  if (variants.length && !variant) { showProductDetails(product); return; }
+  if (variants.length && !variant) { showProductDetails(product); return false; }
   const chosen = variant || null;
   const stock = chosen ? chosen.stock : product.stock;
+  const quantity = Math.max(1, Math.floor(Number(requestedQuantity) || 1));
   if (stock !== null && stock !== undefined && stock !== "" && Number(stock) <= 0) {
-    alert("This color is currently out of stock."); return;
+    alert("This color is currently out of stock."); return false;
   }
   const item = {
     id: product.id, variant_id: chosen?.id || null, color_name: chosen?.color_name || null,
     color_code: chosen?.color_code || null, sku: product.sku, name: product.name,
     price: getFinalPrice(product), image: safeImageUrl(chosen?.image_url || productImage(product)),
-    stock, quantity: 1
+    stock, quantity
   };
   const existing = cartItems.find(entry => cartItemKey(entry) === cartItemKey(item));
-  if (existing) {
-    if (hasStockLimit(existing) && existing.quantity >= Number(existing.stock)) {
-      alert("You have reached the available stock for this color."); return;
-    }
-    existing.quantity += 1;
-  } else cartItems.push(item);
+  const alreadyInCart = existing ? Number(existing.quantity) : 0;
+  if (hasStockLimit(item) && alreadyInCart + quantity > Number(item.stock)) {
+    alert("The requested quantity is higher than the available stock for this color."); return false;
+  }
+  if (existing) existing.quantity += quantity;
+  else cartItems.push(item);
   updateCartCount();
+  return true;
 }
 function openCart() {
   renderCart();
@@ -1805,7 +1833,14 @@ function showProductDetails(product, preferredVariantId = null) {
   const imageMarkup = image
     ? `<img src="${escapeHTML(image)}" alt="${escapeHTML(product.name)}" decoding="async" fetchpriority="high" onload="this.classList.add('is-loaded')" onerror="this.style.display='none';this.parentElement.classList.add('no-image');this.parentElement.querySelector('.detail-image-placeholder')?.classList.add('visible')">`
     : "";
+  const galleryVariants = variants.filter(v => v.image_url && safeImageUrl(v.image_url));
+  const galleryMarkup = galleryVariants.length > 1 ? `
+    <div class="detail-thumbnails" role="group" aria-label="Product photos">
+      ${galleryVariants.map(v => `<button type="button" class="detail-thumbnail ${v.id===selectedVariant?.id?"active":""}" data-gallery-variant-id="${escapeHTML(v.id)}" aria-label="View ${escapeHTML(v.color_name || "color")} photo" aria-pressed="${v.id===selectedVariant?.id}"><img src="${escapeHTML(safeImageUrl(v.image_url))}" alt="" loading="lazy" decoding="async"></button>`).join("")}
+    </div>` : "";
   const description = escapeHTML(product.description || "A timeless piece selected for distinctive style and everyday elegance.");
+  const quantityMax = selectedVariant ? selectedVariant.stock : product.stock;
+  const quantityMaxAttr = quantityMax !== null && quantityMax !== undefined && quantityMax !== "" ? `max="${Math.max(1,Number(quantityMax)||1)}"` : "";
 
   overlay.innerHTML = `<button class="detail-close" type="button" aria-label="Close product details">✕ <span>BACK TO SHOP</span></button>
     <div class="detail-layout">
@@ -1816,6 +1851,7 @@ function showProductDetails(product, preferredVariantId = null) {
           <span class="detail-photo-caption">VELTARO WATCHES <i>·</i> SELECTED TIMEPIECE</span>
           ${image ? '<button class="detail-zoom" type="button" aria-label="Enlarge product image">↗ <span>VIEW FULL IMAGE</span></button>' : ""}
         </div>
+        ${galleryMarkup}
         <div class="detail-gallery-note"><span>✦</span> A TIMELESS EXPRESSION OF STYLE</div>
       </section>
       <section class="detail-info">
@@ -1840,8 +1876,18 @@ function showProductDetails(product, preferredVariantId = null) {
           <div><span>↗</span><small>WhatsApp assistance</small></div>
           <div><span>✓</span><small>Order confirmation</small></div>
         </div>
-        <div class="detail-cta">
-          <button class="detail-action add-detail" type="button" ${unavailable ? "disabled" : ""}>${unavailable ? "OUT OF STOCK" : "ADD TO CART"} <span>→</span></button>
+        <div class="detail-purchase">
+          <div class="detail-quantity-row">
+            <label for="detail-quantity">QUANTITY</label>
+            <div class="detail-quantity-control">
+              <button type="button" data-quantity-step="-1" aria-label="Decrease quantity" ${unavailable ? "disabled" : ""}>−</button>
+              <input id="detail-quantity" type="number" min="1" value="1" ${quantityMaxAttr} inputmode="numeric" aria-label="Product quantity" ${unavailable ? "disabled" : ""}>
+              <button type="button" data-quantity-step="1" aria-label="Increase quantity" ${unavailable ? "disabled" : ""}>+</button>
+            </div>
+          </div>
+          <div class="detail-cta">
+            <button class="detail-action add-detail" type="button" ${unavailable ? "disabled" : ""}>${unavailable ? "OUT OF STOCK" : "ADD TO CART"} <span>→</span></button>
+          </div>
         </div>
         <p class="detail-help">Need assistance? Our team is one message away.</p>
         <section class="product-reviews" aria-label="Customer reviews">
@@ -1920,12 +1966,39 @@ function showProductDetails(product, preferredVariantId = null) {
       stockEl.querySelector(".detail-stock-text").textContent=unavailable?"This color is out of stock":stock!==null&&stock!==undefined&&stock!==""?Number(stock)+" available in stock":"Availability confirmed when ordering";
       const addButton=overlay.querySelector(".add-detail"); addButton.disabled=unavailable;
       addButton.innerHTML=(unavailable?"OUT OF STOCK":"ADD TO CART")+" <span>→</span>";
+      const quantityInput=overlay.querySelector("#detail-quantity");
+      const nextMax=selectedVariant.stock;
+      if(quantityInput){
+        quantityInput.max=nextMax!==null&&nextMax!==undefined&&nextMax!==""?String(Math.max(1,Number(nextMax)||1)):"";
+        quantityInput.disabled=unavailable;
+        quantityInput.value=String(Math.min(Math.max(1,Number(quantityInput.value)||1),nextMax!==null&&nextMax!==undefined&&nextMax!==""?Math.max(1,Number(nextMax)||1):999));
+      }
       overlay.querySelectorAll(".variant-option").forEach(option=>{const active=option===button;option.classList.toggle("active",active);option.setAttribute("aria-pressed",String(active));});
+      overlay.querySelectorAll(".detail-thumbnail").forEach(thumb=>{const active=thumb.dataset.galleryVariantId===String(selectedVariant.id);thumb.classList.toggle("active",active);thumb.setAttribute("aria-pressed",String(active));});
     }));
   }
+  overlay.querySelectorAll(".detail-thumbnail").forEach(button=>button.addEventListener("click",()=>{
+    const colorButton=overlay.querySelector('.variant-option[data-variant-id="'+CSS.escape(button.dataset.galleryVariantId)+'"]');
+    colorButton?.click();
+  }));
+  const quantityInput=overlay.querySelector("#detail-quantity");
+  const clampDetailQuantity=()=>{
+    if(!quantityInput)return 1;
+    const max=quantityInput.max?Math.max(1,Number(quantityInput.max)||1):999;
+    quantityInput.value=String(Math.min(max,Math.max(1,Math.floor(Number(quantityInput.value)||1))));
+    return Number(quantityInput.value);
+  };
+  overlay.querySelectorAll("[data-quantity-step]").forEach(button=>button.addEventListener("click",()=>{
+    if(!quantityInput||quantityInput.disabled)return;
+    quantityInput.value=String((Number(quantityInput.value)||1)+Number(button.dataset.quantityStep));
+    clampDetailQuantity();
+  }));
+  quantityInput?.addEventListener("change",clampDetailQuantity);
+  quantityInput?.addEventListener("blur",clampDetailQuantity);
   {
     overlay.querySelector(".add-detail").addEventListener("click", event => {
-      addToCart(product, selectedVariant);
+      const quantity=clampDetailQuantity();
+      if(!addToCart(product, selectedVariant, quantity))return;
       event.currentTarget.innerHTML = 'ADDED TO CART <span>✓</span>';
       event.currentTarget.classList.add("is-added");
     });
