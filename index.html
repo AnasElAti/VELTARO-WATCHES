@@ -1069,6 +1069,27 @@ html[dir="rtl"] .gender-photo{left:0;right:auto}
 .card-variant-swatches button:focus-visible{outline:2px solid #d5ad68;outline-offset:3px}
 .card-variant-swatches .swatch-more{font-size:10px;color:#d5ad68}
 @media(prefers-reduced-motion:reduce){.card-variant-swatches button{transition:none}}
+
+/* Smooth color-variant image transition on product cards */
+.product-image img.variant-image-leave{
+  animation:variantImageOut .17s ease-in forwards;
+  pointer-events:none;
+}
+.product-image img.variant-image-enter{
+  animation:variantImageIn .42s cubic-bezier(.2,.7,.2,1) both;
+}
+@keyframes variantImageOut{
+  from{opacity:1;transform:scale(1);filter:blur(0)}
+  to{opacity:0;transform:scale(.965);filter:blur(3px)}
+}
+@keyframes variantImageIn{
+  from{opacity:0;transform:scale(1.035);filter:blur(3px)}
+  to{opacity:1;transform:scale(1);filter:blur(0)}
+}
+@media(prefers-reduced-motion:reduce){
+  .product-image img.variant-image-leave,.product-image img.variant-image-enter{animation:none!important}
+}
+
 </style>
 </head>
 <body>
@@ -1929,9 +1950,34 @@ function renderProducts(products) {
      const card = btn.closest(".product");
      const image = card?.querySelector(".product-image img");
      const nextImage = safeImageUrl(variant.image_url || productImage(product));
-     if (image && nextImage) {
-       image.style.opacity = "0";
-       window.setTimeout(() => { if (image.isConnected) { image.src = nextImage; image.alt = product.name + " - " + (variant.color_name || ""); image.style.opacity = "1"; } }, 130);
+     if (image && nextImage && image.src !== nextImage) {
+       const changeId = String((Number(image.dataset.variantChangeId) || 0) + 1);
+       image.dataset.variantChangeId = changeId;
+       const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+       const applyImage = () => {
+         if (!image.isConnected || image.dataset.variantChangeId !== changeId) return;
+         image.alt = product.name + " - " + (variant.color_name || "");
+         if (reducedMotion) {
+           image.src = nextImage;
+           return;
+         }
+         image.classList.remove("variant-image-enter");
+         image.classList.add("variant-image-leave");
+         window.setTimeout(() => {
+           if (!image.isConnected || image.dataset.variantChangeId !== changeId) return;
+           image.src = nextImage;
+           image.classList.remove("variant-image-leave");
+           image.classList.add("variant-image-enter");
+           image.addEventListener("animationend", () => image.classList.remove("variant-image-enter"), { once: true });
+         }, 170);
+       };
+       const preload = new Image();
+       preload.onload = applyImage;
+       preload.onerror = () => {
+         if (image.dataset.variantChangeId === changeId) image.classList.remove("variant-image-leave");
+       };
+       preload.src = nextImage;
+       if (preload.complete && preload.naturalWidth > 0) applyImage();
      }
      card?.querySelectorAll(".card-variant-swatches button").forEach(option => {
        const active = option === btn;
