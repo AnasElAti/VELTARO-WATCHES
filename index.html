@@ -1700,6 +1700,163 @@ body.light-theme .cart-panel{background:linear-gradient(155deg,#fffaf4,#eee2d8);
  .product-actions button,.favorite-btn,.site-footer a{transition:none!important}
  .product:hover,.gender-card:hover,.collection-benefit:hover{transform:none}
 }
+
+/* VELTARO PRODUCT DETAIL — EDITORIAL LUXURY REFINEMENT */
+.detail-overlay{
+  isolation:isolate;
+  background:
+    radial-gradient(ellipse at 14% 22%,rgba(128,0,32,.24),transparent 34%),
+    radial-gradient(ellipse at 88% 78%,rgba(213,173,104,.07),transparent 30%),
+    linear-gradient(135deg,#090709 0%,#120b10 48%,#080708 100%);
+}
+.detail-overlay:before{
+  content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.16;
+  background-image:linear-gradient(rgba(213,173,104,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(213,173,104,.06) 1px,transparent 1px);
+  background-size:76px 76px;
+  mask-image:radial-gradient(ellipse at 50% 42%,#000,transparent 78%);
+}
+.detail-layout{
+  max-width:1380px;grid-template-columns:minmax(0,1.12fr) minmax(390px,.88fr);
+  gap:clamp(28px,4.8vw,72px);align-items:start;margin:12px auto 58px;
+}
+.detail-gallery{position:sticky;top:76px;align-self:start}
+.detail-photo{
+  min-height:clamp(480px,58vw,720px);height:min(69vw,760px);
+  padding:clamp(28px,4vw,58px) clamp(22px,3vw,46px) 58px;
+  border:1px solid rgba(213,173,104,.38);border-radius:7px;
+  background:
+    radial-gradient(ellipse at 50% 42%,rgba(128,0,32,.32),transparent 42%),
+    radial-gradient(ellipse at 50% 55%,#30232a 0%,#191116 48%,#0d0a0d 100%);
+  box-shadow:0 34px 95px #000a,0 0 0 7px rgba(213,173,104,.035),inset 0 1px #ffffff12;
+}
+.detail-photo:before{inset:13px;border-color:rgba(213,173,104,.2)}
+.detail-photo img{
+  width:100%;height:100%;min-height:0;max-height:610px;object-fit:contain;
+  filter:drop-shadow(0 32px 28px #000c);
+}
+.detail-photo-caption{
+  left:28px;right:28px;bottom:19px;text-align:center;
+  color:#c7ad87;font-size:8px;letter-spacing:3.6px;
+}
+.detail-zoom{right:22px;top:22px;bottom:auto;border-radius:999px;padding:10px 13px;background:rgba(12,8,11,.78);backdrop-filter:blur(12px)}
+.detail-gallery-note{
+  justify-content:space-between;padding:0 5px;margin-top:15px;
+  color:#a99583;font-size:8px;letter-spacing:2.5px;
+}
+.detail-thumbnails{gap:12px;margin:18px 0 0}
+.detail-thumbnail{width:72px;height:72px;border-radius:5px;background:linear-gradient(145deg,#2a1720,#100b0e);border-color:rgba(213,173,104,.28)}
+.detail-thumbnail.active{border-color:#f0d18e;box-shadow:0 0 0 2px rgba(213,173,104,.18),0 8px 22px #0008}
+.detail-info{
+  max-width:650px;padding:clamp(25px,3.2vw,44px);
+  border:1px solid rgba(213,173,104,.28);border-radius:7px;
+  background:
+    radial-gradient(ellipse at 100% 0%,rgba(128,0,32,.16),transparent 38%),
+    linear-gradient(150deg,rgba(31,20,26,.97),rgba(12,9,12,.98) 72%);
+  box-shadow:0 30px 85px #0007,inset 0 1px #ffffff10;
+}
+.detail-topline{padding-bottom:18px;border-color:rgba(213,173,104,.25)}
+.detail-category{font-size:9px;letter-spacing:3.5px}
+.detail-exclusive{border-radius:2px;background:rgba(128,0,32,.2);letter-spacing:1.5px}
+.detail-brand{margin-top:30px;color:#d0ad78;font-size:10px;letter-spacing:4px}
+.detail-info h1{
+  font:clamp(39px,4.1vw,60px)/1.04 Georgia,serif;
+  letter-spacing:-1.3px;margin:14px 0 22px;color:#fbf2e8;
+}
+.detail-price-wrap{align-items:baseline;gap:14px;margin-bottom:22px}
+.detail-price{font:32px Georgia,serif;color:#f1d49b}
+.detail-old-price{font-size:13px}
+.detail-discount{font-size:9px;letter-spacing:1.4px}
+.detail-stock{margin-bottom:22px}
+.detail-description-block{padding:20px 0;border-color:rgba(213,173,104,.2)}
+.detail-section-label{font-size:8px;letter-spacing:3px}
+.detail-description{font-size:13px;line-height:1.95;color:#cfc1b6}
+.variant-options{display:flex;flex-wrap:wrap;gap:11px;margin-top:13px}
+.variant-option{
+  min-width:76px;min-height:74px;padding:10px 9px;border-radius:5px;
+  border:1px solid rgba(213,173,104,.25);
+  background:linear-gradient(145deg,#21151b,#100c0f);
+}
+.variant-option>span{width:22px;height:22px;border:2px solid rgba(255,255,255,.6);box-shadow:0 2px 7px #0008}
+.variant-option small{font-size:9px;letter-spacing:.4px}
+.variant-option.active{border-color:#f0d18e;background:linear-gradient(145deg,#3a1724,#1a1015);box-shadow:0 0 0 2px rgba(213,173,104,.14)}
+.detail-sku-row{margin-top:14px;border-color:rgba(213,173,104,.18)}
+.detail-purchase{
+  margin-top:24px;padding:20px;border-radius:6px;
+  border:1px solid rgba(213,173,104,.38);
+  background:linear-gradient(135deg,rgba(128,0,32,.22),rgba(20,12,16,.96) 72%);
+  box-shadow:0 18px 42px #0005,inset 0 1px #ffffff0b;
+}
+.detail-quantity-row{margin-bottom:16px}
+.detail-quantity-row>label{font-size:8px;letter-spacing:2.8px}
+.detail-quantity-control{height:46px;border-radius:4px;border-color:#8b6a4a}
+.detail-quantity-control button{width:46px;height:44px;background:#28131c}
+.detail-quantity-control input{height:44px;font-size:15px}
+.detail-purchase .add-detail{
+  min-height:64px;border-radius:4px;font-size:11px;letter-spacing:2.5px;
+  background:linear-gradient(105deg,#97002a 0%,#800020 52%,#4b0016 100%);
+  box-shadow:0 12px 28px rgba(128,0,32,.3),inset 0 1px rgba(255,255,255,.16);
+}
+.detail-assurance{margin-top:20px;border-radius:5px;background:rgba(255,255,255,.025)}
+.detail-promises{padding-top:6px}
+.detail-help{margin-top:18px;color:#b8a493}
+.product-reviews{margin-top:32px;padding-top:8px}
+.reviews-heading{margin-top:0}
+.review-submit{border:1px solid rgba(213,173,104,.2);border-radius:5px;background:rgba(255,255,255,.02)}
+.detail-close{
+  border-radius:999px;padding:11px 17px;background:rgba(25,12,18,.9);
+  border-color:rgba(213,173,104,.55);backdrop-filter:blur(14px);
+}
+.detail-mobile-bar{border-top-color:rgba(213,173,104,.42)}
+.detail-mobile-add{border-radius:4px;min-height:52px;font-size:10px;letter-spacing:1.5px}
+body.light-theme .detail-overlay{
+  background:radial-gradient(ellipse at 14% 22%,rgba(128,0,32,.09),transparent 34%),linear-gradient(135deg,#f5eee6,#e9ddd2);
+}
+body.light-theme .detail-overlay:before{opacity:.08}
+body.light-theme .detail-info{background:linear-gradient(150deg,#fffaf4,#f0e5db);border-color:#d7c1aa}
+body.light-theme .detail-photo{background:radial-gradient(ellipse at 50% 42%,#f6e8e1,#dfd0c4 58%,#cdb9aa);border-color:#c9ad92}
+body.light-theme .detail-info h1{color:#302326}
+body.light-theme .detail-brand,body.light-theme .detail-section-label{color:#80552d}
+body.light-theme .detail-description{color:#65564f}
+body.light-theme .detail-purchase{background:linear-gradient(135deg,#fff8ef,#eadbd0);border-color:#c9ad92}
+body.light-theme .variant-option{background:linear-gradient(145deg,#fffaf4,#eadfd5);color:#38252a}
+@media(max-width:900px){
+  .detail-layout{grid-template-columns:minmax(0,1fr) minmax(0,.95fr);gap:22px}
+  .detail-gallery{top:90px}
+  .detail-photo{min-height:430px;height:52vw}
+  .detail-info{padding:22px}
+  .detail-info h1{font-size:clamp(34px,4.2vw,46px)}
+}
+@media(max-width:720px){
+  .detail-overlay{padding:9px 12px calc(105px + env(safe-area-inset-bottom))}
+  .detail-layout{grid-template-columns:minmax(0,1fr);gap:18px;margin:3px auto 20px}
+  .detail-gallery{position:relative;top:auto}
+  .detail-photo{height:clamp(310px,94vw,440px);min-height:310px;padding:15px 14px 48px;border-radius:5px}
+  .detail-photo img{height:100%;min-height:0;max-height:360px;padding:8px}
+  .detail-photo-caption{left:14px;right:14px;bottom:17px;font-size:7px;letter-spacing:2.4px}
+  .detail-zoom{top:18px;right:18px;padding:8px 10px}
+  .detail-gallery-note{margin-top:11px;font-size:7px;letter-spacing:1.6px}
+  .detail-thumbnails{gap:9px;margin-top:13px}
+  .detail-thumbnail{width:61px;height:61px}
+  .detail-info{padding:22px 18px 24px;border-radius:5px}
+  .detail-brand{margin-top:23px;font-size:9px}
+  .detail-info h1{font-size:clamp(34px,9vw,44px);line-height:1.08;margin:14px 0 17px}
+  .detail-price{font-size:27px}
+  .detail-description-block{padding:17px 0}
+  .detail-description{font-size:13px;line-height:1.85}
+  .variant-option{min-width:68px;min-height:67px}
+  .detail-purchase{margin-top:18px;padding:15px}
+  .detail-purchase .add-detail{min-height:56px}
+  .detail-assurance{padding:14px;margin:17px 0 12px}
+  .detail-promises{margin-bottom:8px}
+  .product-reviews{margin-top:25px}
+  .detail-close{top:6px;min-height:38px;padding:8px 13px}
+  .detail-mobile-bar{padding:10px 13px calc(10px + env(safe-area-inset-bottom))}
+}
+@media(prefers-reduced-motion:reduce){
+  .detail-overlay:before{display:none}
+  .detail-photo img,.detail-thumbnail,.variant-option,.detail-purchase .add-detail{transition:none!important}
+}
+
 </style>
 </head>
 <body>
