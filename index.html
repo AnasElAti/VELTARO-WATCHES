@@ -1852,8 +1852,11 @@ function initHeroWatchCarousel(products) {
     dots.appendChild(dot);
   });
   showWatch(0, false);
-  if (featured.length > 1) {
+  // Respect reduced-motion preferences and pause autoplay while the visitor
+  // is interacting with the carousel or the page is in the background.
+  if (featured.length > 1 && !prefersReducedMotion) {
     heroWatchTimer = window.setInterval(() => {
+      if (document.hidden || hero.matches(":hover") || dots.matches(":focus-within")) return;
       let next = (activeIndex + 1) % featured.length;
       let attempts = 0;
       while (dots.children[next]?.disabled && attempts < featured.length) {
