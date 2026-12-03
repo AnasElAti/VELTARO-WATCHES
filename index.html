@@ -1879,9 +1879,11 @@ function setupMotionReveals(root = document) {
 
 function renderCardVariantSwatches(variants, productIndex) {
   if (!variants.length) return "";
-  const buttons = variants.slice(0, 6).map((variant, index) => {
+  const defaultVariant = variants.find(v => v.stock === null || v.stock === undefined || v.stock === "" || Number(v.stock) > 0) || variants[0];
+  const buttons = variants.slice(0, 6).map(variant => {
     const color = /^#[0-9a-fA-F]{6}$/.test(variant.color_code || "") ? variant.color_code : "#c6a15b";
-    return '<button type="button" class="' + (index === 0 ? "active" : "") + '" data-card-variant-id="' + escapeHTML(variant.id) + '" data-card-product-index="' + productIndex + '" style="--card-swatch:' + color + '" title="' + escapeHTML(variant.color_name || "Color") + '" aria-label="' + escapeHTML(variant.color_name || "Color") + '" aria-pressed="' + (index === 0) + '"></button>';
+    const selected = String(variant.id) === String(defaultVariant.id);
+    return '<button type="button" class="' + (selected ? "active" : "") + '" data-card-variant-id="' + escapeHTML(variant.id) + '" data-card-product-index="' + productIndex + '" style="--card-swatch:' + color + '" title="' + escapeHTML(variant.color_name || "Color") + '" aria-label="' + escapeHTML(variant.color_name || "Color") + '" aria-pressed="' + selected + '"></button>';
   }).join("");
   return '<div class="card-variant-swatches" role="group" aria-label="Choose watch color">' + buttons + (variants.length > 6 ? '<span class="swatch-more">+' + (variants.length - 6) + '</span>' : "") + '</div>';
 }
