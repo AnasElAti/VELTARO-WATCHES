@@ -275,7 +275,7 @@ function renderProducts(){
   const stockState=!stockTracked?"untracked":stockNumber<=0?"out":stockNumber<=5?"low":"ok";
   const stockText=!stockTracked?"Non suivi":stockState==="out"?"Rupture":stockState==="low"?"Faible · "+stockNumber:"En stock · "+stockNumber;
   const stockLabel='<span class="stock-chip" data-stock="'+stockState+'">'+escapeHTML(stockText)+'</span>';
-  return '<tr><td><div class="prod">'+(src?'<img class="thumb" src="'+escapeHTML(src)+'" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'">':'<div class="thumb"></div>')+'<div><div class="prod-name">'+escapeHTML(p.name)+'</div><div class="muted">'+escapeHTML(p.sku||"Sans SKU")+'</div></div></div></td><td>'+escapeHTML(p.category||"—")+'</td><td><span class="pill">'+escapeHTML(({homme:"Homme",femme:"Femme",unisex:"Unisexe"})[p.gender]||"Unisexe")+'</span></td><td>'+money(p.price)+'</td><td>'+stockLabel+'</td><td><span class="pill '+(p.is_active?"":"off")+'">'+(p.is_active?"Actif":"Désactivé")+'</span></td><td><div class="row-actions"><button class="small-btn" data-edit="'+p.id+'">Modifier</button><button class="small-btn" data-toggle="'+p.id+'">'+(p.is_active?"Désactiver":"Activer")+'</button></div></td></tr>';
+  return '<tr><td><div class="prod">'+(src?'<img class="thumb" src="'+escapeHTML(src)+'" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'">':'<div class="thumb"></div>')+'<div><div class="prod-name">'+escapeHTML(p.name)+'</div><div class="muted">'+escapeHTML(p.sku||"Sans SKU")+'</div></div></div></td><td>'+escapeHTML(p.category||"—")+'</td><td><span class="pill">'+escapeHTML(({homme:"Homme",femme:"Femme",unisex:"Unisexe"})[p.gender]||"Unisexe")+'</span></td><td>'+money(p.price)+'</td><td>'+stockLabel+'</td><td><span class="pill '+(p.is_active?"":"off")+'">'+(p.is_active?"Actif":"Désactivé")+'</span></td><td><div class="row-actions"><button class="small-btn" data-edit="'+p.id+'">Modifier</button><button class="small-btn" data-toggle="'+p.id+'">'+(p.is_active?"Désactiver":"Activer")+'</button><button class="small-btn danger" type="button" data-delete="'+p.id+'" aria-label="Supprimer '+escapeHTML(p.name)+'">Supprimer</button></div></td></tr>';
  }).join("");
 }
 async function loadProducts(){
@@ -447,8 +447,23 @@ $("productModal").addEventListener("click",e=>{if(e.target===$("productModal"))c
 $("refreshBtn").addEventListener("click",loadProducts);
 $("searchProducts").addEventListener("input",renderProducts);
 $("productsBody").addEventListener("click",async e=>{
- const edit=e.target.closest("[data-edit]");const toggle=e.target.closest("[data-toggle]");
+ const edit=e.target.closest("[data-edit]");const toggle=e.target.closest("[data-toggle]");const del=e.target.closest("[data-delete]");
  if(edit){const p=products.find(x=>x.id===edit.dataset.edit);if(p)openModal(p)}
+ if(del){
+  const p=products.find(x=>x.id===del.dataset.delete);if(!p)return;
+  const confirmed=window.confirm('Supprimer définitivement le produit « '+p.name+' » ? Cette action est irréversible. Les anciennes commandes restent conservées.');
+  if(!confirmed)return;
+  del.disabled=true;del.textContent="Suppression…";
+  try{
+   const {error}=await supabase.from("products").delete().eq("id",p.id);
+   if(error)throw error;
+   await loadProducts();
+  }catch(error){
+   console.error("VELTARO admin product deletion:",error);
+   alert("Impossible de supprimer ce produit. Il peut être lié à des avis clients ou vous n'avez pas l'autorisation. Désactivez-le si vous souhaitez simplement le retirer de la boutique.");
+   del.disabled=false;del.textContent="Supprimer";
+  }
+ }
  if(toggle){const p=products.find(x=>x.id===toggle.dataset.toggle);if(!p)return;toggle.disabled=true;
   try {
    const {error}=await supabase.from("products").update({is_active:!p.is_active}).eq("id",p.id);
