@@ -2069,6 +2069,39 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
   button:focus-visible,a:focus-visible{scroll-behavior:auto}
 }
 
+
+
+/* TRACK ORDER — visible primary navigation action */
+.main-nav .tracking-nav-link{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  padding:11px 15px;
+  border:1px solid rgba(213,173,104,.68);
+  border-radius:999px;
+  color:#f0d18e;
+  background:linear-gradient(120deg,rgba(128,0,32,.38),rgba(24,12,16,.92));
+  font-size:13px;
+  font-weight:700;
+  letter-spacing:.25px;
+  white-space:nowrap;
+  box-shadow:0 4px 16px #80002022,inset 0 0 12px #d5ad6810;
+}
+.main-nav .tracking-nav-link svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.65;flex:0 0 auto}
+.main-nav .tracking-nav-link:hover,.main-nav .tracking-nav-link:focus-visible{
+  color:#fff;
+  border-color:#f0d18e;
+  background:linear-gradient(120deg,#800020,#3a101d);
+  box-shadow:0 6px 20px #80002055;
+}
+@media(max-width:1050px) and (min-width:761px){
+  .main-nav .tracking-nav-link{padding:10px 11px;font-size:12px}
+  .main-nav .tracking-nav-link svg{width:17px;height:17px}
+}
+@media(max-width:760px){
+  .main-nav .tracking-nav-link{width:100%;justify-content:flex-start;margin-top:5px;padding:13px 16px;border-radius:10px}
+}
+
 </style>
 </head>
 <body>
@@ -2080,6 +2113,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
   <nav class="main-nav" id="main-navigation" aria-label="Main navigation">
     <a class="nav-link active" href="#home"><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z"/></svg>Home</a>
     <a class="nav-link" href="#collection"><svg viewBox="0 0 24 24"><rect x="5" y="7" width="14" height="15" rx="2"/><path d="M9 7V5a3 3 0 0 1 6 0v2"/></svg>Shop</a>
+    <a class="nav-link tracking-nav-link" href="#" id="track-order-nav-link"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h11v11H3zM14 10h4l3 3v5h-7z"/><circle cx="7.5" cy="19" r="1.5"/><circle cx="17.5" cy="19" r="1.5"/><path d="M6 10h5M6 13h4"/></svg><span>Track your order</span></a>
     <a class="nav-link" href="#about"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9h.01"/></svg>About</a>
     <a class="nav-link" href="#contact"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m3 6 9 7 9-7"/></svg>Contact</a>
   </nav>
@@ -3428,7 +3462,7 @@ initVeltaroMotion();
 initializeVisualFeatures();
 loadShippingZones();
 loadProducts();
-document.getElementById("track-order-link")?.addEventListener("click",event=>{event.preventDefault();openOrderTracking();});
+document.querySelectorAll("#track-order-link, #track-order-nav-link").forEach(link=>link.addEventListener("click",event=>{event.preventDefault();openOrderTracking();}));
 </script>
 </body>
 </html>
