@@ -274,6 +274,8 @@ function renderStats(){
  renderAnalytics();
 }
 function renderVariantRows(){
+ $("pStock").disabled=variantDraft.length>0;
+ $("baseStockField").querySelector("label").textContent=variantDraft.length?"Stock général (désactivé avec les couleurs)":"Stock (unités) — produit sans variantes";
  const wrap=$("variantRows");
  $("pStock").disabled=variantDraft.length>0;
  $("baseStockField").querySelector("label").textContent=variantDraft.length?"Stock général (désactivé avec les couleurs)":"Stock (unités) — produit sans variantes";
