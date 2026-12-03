@@ -1599,6 +1599,9 @@ function showProductDetails(product) {
         img.src=image; img.alt=product.name; img.style.display="";
         img.onload=()=>img.classList.add("is-loaded");
         photo.classList.remove("no-image"); photo.querySelector(".detail-image-placeholder")?.classList.remove("visible");
+      } else {
+        if (img) img.style.display="none";
+        photo.classList.add("no-image"); photo.querySelector(".detail-image-placeholder")?.classList.add("visible");
       }
       const stock=selectedVariant.stock;
       unavailable=stock!==null&&stock!==undefined&&stock!==""&&Number(stock)<=0;
@@ -1610,7 +1613,7 @@ function showProductDetails(product) {
       overlay.querySelectorAll(".variant-option").forEach(option=>{const active=option===button;option.classList.toggle("active",active);option.setAttribute("aria-pressed",String(active));});
     }));
   }
-  if (!unavailable) {
+  {
     overlay.querySelector(".add-detail").addEventListener("click", event => {
       addToCart(product, selectedVariant);
       event.currentTarget.innerHTML = 'ADDED TO CART <span>✓</span>';
