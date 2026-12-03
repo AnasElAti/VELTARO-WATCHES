@@ -1164,6 +1164,16 @@ html[dir="rtl"] .gender-photo{left:0;right:auto}
  .site-header,.hero-copy .eyebrow,.hero-copy h1,.hero-copy p,.hero-copy .shop-now{opacity:1;filter:none;transform:none;clip-path:none}
 }
 
+
+/* PRODUCT CARD — one clear, full-width purchase action */
+.product-actions{display:grid;grid-template-columns:1fr;gap:0;margin-top:15px}
+.product-actions .add-card{width:100%;min-height:49px;padding:14px 18px;border:1px solid var(--gold);border-radius:3px;background:linear-gradient(105deg,#800020 0%,#560016 100%);color:#fff;font-size:13px;font-weight:700;letter-spacing:1.2px;box-shadow:0 5px 16px #80002035;transition:transform .22s ease,box-shadow .22s ease,background .22s ease}
+.product-actions .add-card:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 9px 22px #80002065;background:linear-gradient(105deg,#970027,#650019)}
+.product-actions .add-card:active:not(:disabled){transform:translateY(0) scale(.985)}
+.product-actions .add-card.is-added{background:linear-gradient(105deg,#245a3b,#173c2a);border-color:#8bc69f}
+.product-actions .add-card:disabled{opacity:.48;cursor:not-allowed;box-shadow:none}
+@media(max-width:720px){.product-actions{margin-top:13px}.product-actions .add-card{min-height:47px;font-size:12px}}
+@media(prefers-reduced-motion:reduce){.product-actions .add-card{transition:none}}
 </style>
 </head>
 <body>
@@ -2014,7 +2024,7 @@ function renderProducts(products) {
        ${renderCardVariantSwatches(variants, index)}
       <div class="price-row"><div class="price">${formatMoney(getFinalPrice(product))}</div>${discount > 0 ? `<span class="old-price">${formatMoney(product.price)}</span><span class="discount">-${discount}%</span>` : ""}</div>
       ${stockMarkup}
-      <div class="product-actions"><button class="add-card" data-index="${index}" ${unavailable ? "disabled" : ""}>${unavailable ? "OUT OF STOCK" : variants.length ? "CHOOSE COLOR" : "ADD TO CART"}</button></div></div></article>`;
+      <div class="product-actions"><button class="add-card" data-index="${index}" ${unavailable ? "disabled" : ""}>${unavailable ? "OUT OF STOCK" : "ADD TO CART"}</button></div></div></article>`;
   }).join("");
   
    productsContainer.querySelectorAll(".card-variant-swatches button").forEach(btn => btn.addEventListener("click", event => {
@@ -2063,7 +2073,7 @@ function renderProducts(products) {
      if (detailTrigger) detailTrigger.dataset.selectedVariantId = String(variant.id);
      const addButton = card?.querySelector(".add-card");
      const out = variant.stock !== null && variant.stock !== undefined && variant.stock !== "" && Number(variant.stock) <= 0;
-     if (addButton) { addButton.textContent = out ? "OUT OF STOCK" : "CHOOSE COLOR"; addButton.disabled = out; }
+     if (addButton) { addButton.textContent = out ? "OUT OF STOCK" : "ADD TO CART"; addButton.disabled = out; }
    }));
    productsContainer.querySelectorAll(".product-image").forEach(el => {
     const openDetails = () => showProductDetails(products[Number(el.dataset.productIndex)], el.dataset.selectedVariantId || null);
@@ -2085,12 +2095,26 @@ function renderProducts(products) {
   }));
   productsContainer.querySelectorAll(".add-card").forEach(btn => btn.addEventListener("click", () => {
     const product = products[Number(btn.dataset.index)];
-    if (productHasVariants(product)) { const card = btn.closest(".product"); const selectedId = card?.querySelector(".product-image")?.dataset.selectedVariantId || card?.querySelector(".card-variant-swatches button.active")?.dataset.cardVariantId || null; showProductDetails(product, selectedId); return; }
-    addToCart(product);
-    if (!isOutOfStock(product)) {
-      btn.textContent = "ADDED ✓";
-      setTimeout(() => { if (btn.isConnected) btn.textContent = "ADD TO CART"; }, 1200);
-    }
+    if (!product) return;
+    const card = btn.closest(".product");
+    let selectedVariant = null;
+    if (productHasVariants(product)) {
+      const selectedId = card?.querySelector(".product-image")?.dataset.selectedVariantId || card?.querySelector(".card-variant-swatches button.active")?.dataset.cardVariantId;
+      const variants = activeVariants(product);
+      selectedVariant = variants.find(variant => String(variant.id) === String(selectedId))
+        || variants.find(variant => variant.stock === null || variant.stock === undefined || variant.stock === "" || Number(variant.stock) > 0)
+        || variants[0];
+      if (!selectedVariant || (selectedVariant.stock !== null && selectedVariant.stock !== undefined && selectedVariant.stock !== "" && Number(selectedVariant.stock) <= 0)) return;
+    } else if (isOutOfStock(product)) return;
+    addToCart(product, selectedVariant);
+    btn.textContent = "ADDED ✓";
+    btn.classList.add("is-added");
+    window.setTimeout(() => {
+      if (btn.isConnected) {
+        btn.textContent = "ADD TO CART";
+        btn.classList.remove("is-added");
+      }
+    }, 1200);
   }));
   setupMotionReveals(productsContainer);
 }
