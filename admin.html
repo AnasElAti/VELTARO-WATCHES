@@ -54,6 +54,9 @@
 .review-preview{max-width:340px;white-space:normal;line-height:1.5;color:#d8c9bc}
 @media(max-width:800px){.zone-form{grid-template-columns:1fr 1fr}.zone-form .btn{width:100%}}
 @media(max-width:600px){.zone-form{grid-template-columns:1fr}.monthly-revenue-chart{gap:6px}.revenue-month strong{font-size:9px}}
+
+.variant-editor{margin-top:12px;padding:14px;border:1px solid var(--line);border-radius:10px;background:#100b0e}.variant-editor-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.variant-row{display:grid;grid-template-columns:1fr 110px 1.5fr 90px auto;gap:8px;align-items:end;padding:12px 0;border-top:1px solid var(--line);margin-top:10px}.variant-row label{margin:0 0 5px}.variant-row .field{width:100%;min-width:0}.variant-remove{border:1px solid #71313e;background:#2a1017;color:#f0a0a0;border-radius:8px;padding:10px}.variant-color-preview{width:100%;height:6px;border-radius:4px;margin-top:5px}
+@media(max-width:700px){.variant-row{grid-template-columns:1fr 1fr}.variant-row .variant-image-field{grid-column:1/-1}.variant-row .variant-remove{grid-column:1/-1}}
 </style>
 </head>
 <body>
@@ -160,7 +163,11 @@
     <div><label for="pGender">Genre *</label><select class="field" id="pGender" required><option value="unisex">Unisexe</option><option value="homme">Homme</option><option value="femme">Femme</option></select></div>
     <div><label for="pPrice">Prix (MAD) *</label><input class="field" id="pPrice" type="number" min="0" step="0.01" required></div>
     <div><label for="pDiscount">Réduction (%)</label><input class="field" id="pDiscount" type="number" min="0" max="100" step="0.01" value="0"></div>
-    <div><label for="pStock">Stock (unités)</label><input class="field" id="pStock" type="number" min="0" step="1" value="0"></div>
+    <div id="baseStockField"><label for="pStock">Stock (unités) — produit sans variantes</label><input class="field" id="pStock" type="number" min="0" step="1" value="0"></div>
+    <div class="full variant-editor">
+      <div class="variant-editor-head"><div><label>Couleurs et stock par couleur</label><div class="muted">Ajoutez une ligne par couleur, avec son image et sa quantité.</div></div><button class="btn secondary" id="addVariantBtn" type="button">＋ Ajouter une couleur</button></div>
+      <div id="variantRows"></div>
+    </div>
     <div class="full"><label for="pImage">Lien direct de l'image (URL)</label><input class="field" id="pImage" type="url" placeholder="https://…"><div class="muted">Utilisez l'adresse directe du fichier image (JPG, PNG ou WebP), pas un lien de partage Google Drive ou Photos.</div></div>
     <div class="full"><label for="pDescription">Description</label><textarea class="field" id="pDescription" rows="3" style="width:100%;resize:vertical"></textarea></div>
    </div>
@@ -180,7 +187,7 @@ const $=id=>document.getElementById(id);
 const money=n=>new Intl.NumberFormat("fr-MA",{style:"currency",currency:"MAD",maximumFractionDigits:2}).format(Number(n)||0);
 const escapeHTML=value=>String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
 const imageURL=value=>{try{const u=new URL(value);return ["http:","https:"].includes(u.protocol)?u.href:""}catch{return ""}};
-let supabase=null,products=[],orders=[];
+let supabase=null,products=[],orders=[],variantDraft=[];
 function message(target,text,ok=false){$(target).innerHTML=text?'<div class="notice '+(ok?'success':'')+'">'+escapeHTML(text)+'</div>':""}
 function showLogin(){ $("loginView").classList.remove("hidden");$("dashboard").classList.add("hidden");$("logoutBtn").classList.add("hidden");$("userEmail").textContent=""; }
 function showDashboard(user){$("loginView").classList.add("hidden");$("dashboard").classList.remove("hidden");$("logoutBtn").classList.remove("hidden");$("userEmail").textContent=user.email||"Administrateur";loadProducts();loadOrders();loadShippingZonesAdmin();loadReviewsAdmin();}
@@ -262,6 +269,37 @@ function renderStats(){
  $("deliveredRevenue").textContent=money(orders.filter(o=>o.status==="delivered").reduce((sum,o)=>sum+Number(o.total||0),0));
  renderAnalytics();
 }
+function renderVariantRows(){
+ const wrap=$("variantRows");
+ if(!variantDraft.length){wrap.innerHTML='<p class="muted" style="padding:12px 0">Aucun choix de couleur. Le produit utilisera son stock général.</p>';return;}
+ wrap.innerHTML=variantDraft.map((v,i)=>'<div class="variant-row" data-variant-row="'+i+'" data-variant-id="'+escapeHTML(v.id||"")+'">'+
+  '<div><label>Nom de couleur *</label><input class="field" data-vname value="'+escapeHTML(v.color_name||"")+'" maxlength="40" placeholder="Noir"></div>'+
+  '<div><label>Code couleur</label><input class="field" data-vcode value="'+escapeHTML(v.color_code||"#171717")+'" maxlength="7" placeholder="#171717"><div class="variant-color-preview" style="background:'+(/^#[0-9a-fA-F]{6}$/.test(v.color_code||"")?v.color_code:"#171717")+'"></div></div>'+
+  '<div class="variant-image-field"><label>Image URL *</label><input class="field" data-vimage value="'+escapeHTML(v.image_url||"")+'" type="url" placeholder="https://…"></div>'+
+  '<div><label>Stock *</label><input class="field" data-vstock type="number" min="0" step="1" value="'+escapeHTML(v.stock??0)+'"></div>'+
+  '<button type="button" class="variant-remove" data-vremove="'+i+'" aria-label="Supprimer cette couleur">×</button></div>').join("");
+}
+function readVariantRows(){
+ const rows=[...$("variantRows").querySelectorAll(".variant-row")];
+ const variants=[];
+ for(const row of rows){
+  const color_name=row.querySelector("[data-vname]").value.trim();
+  const color_code=row.querySelector("[data-vcode]").value.trim()||"#171717";
+  const image_url=row.querySelector("[data-vimage]").value.trim();
+  const stock=Number(row.querySelector("[data-vstock]").value);
+  if(!color_name)throw new Error("Donnez un nom à chaque couleur.");
+  if(!/^#[0-9a-fA-F]{6}$/.test(color_code))throw new Error("Le code couleur doit être au format #RRGGBB.");
+  if(!imageURL(image_url))throw new Error("Ajoutez une URL d'image valide pour chaque couleur.");
+  if(!Number.isInteger(stock)||stock<0)throw new Error("Le stock de chaque couleur doit être un entier positif ou zéro.");
+  variants.push({id:row.dataset.variantId||crypto.randomUUID(),color_name,color_code,image_url,stock,is_active:true});
+ }
+ if(variants.length>12)throw new Error("Vous pouvez ajouter jusqu'à 12 couleurs par produit.");
+ if(new Set(variants.map(v=>v.color_name.toLowerCase())).size!==variants.length)throw new Error("Chaque couleur doit avoir un nom différent.");
+ return variants;
+}
+$("addVariantBtn").addEventListener("click",()=>{variantDraft.push({id:crypto.randomUUID(),color_name:"",color_code:"#171717",image_url:"",stock:0});renderVariantRows();});
+$("variantRows").addEventListener("click",e=>{const btn=e.target.closest("[data-vremove]");if(!btn)return;variantDraft.splice(Number(btn.dataset.vremove),1);renderVariantRows();});
+$("variantRows").addEventListener("input",e=>{const row=e.target.closest(".variant-row");if(!row)return;const color=row.querySelector("[data-vcode]");if(color){const preview=row.querySelector(".variant-color-preview");preview.style.background=/^#[0-9a-fA-F]{6}$/.test(color.value)?color.value:"#171717";}});
 function renderProducts(){
  const term=$("searchProducts").value.trim().toLowerCase();
  const list=products.filter(p=>[p.name,p.sku,p.category,p.gender].some(v=>String(v||"").toLowerCase().includes(term)));
@@ -270,10 +308,12 @@ function renderProducts(){
  $("productsTable").classList.toggle("hidden",list.length===0);
  $("productsBody").innerHTML=list.map(p=>{
   const src=imageURL(p.image_url||p.imageUR);
-  const stockTracked=p.stock!==null&&p.stock!==undefined&&p.stock!=="";
-  const stockNumber=stockTracked?Number(p.stock):null;
+  const variants=Array.isArray(p.variants)?p.variants.filter(v=>v&&v.is_active!==false):[];
+  const variantStock=variants.length?variants.reduce((sum,v)=>sum+Number(v.stock||0),0):p.stock;
+  const stockTracked=variantStock!==null&&variantStock!==undefined&&variantStock!=="";
+  const stockNumber=stockTracked?Number(variantStock):null;
   const stockState=!stockTracked?"untracked":stockNumber<=0?"out":stockNumber<=5?"low":"ok";
-  const stockText=!stockTracked?"Non suivi":stockState==="out"?"Rupture":stockState==="low"?"Faible · "+stockNumber:"En stock · "+stockNumber;
+  const stockText=variants.length?variants.length+" couleur(s) · "+stockNumber+" unité(s)":!stockTracked?"Non suivi":stockState==="out"?"Rupture":stockState==="low"?"Faible · "+stockNumber:"En stock · "+stockNumber;
   const stockLabel='<span class="stock-chip" data-stock="'+stockState+'">'+escapeHTML(stockText)+'</span>';
   return '<tr><td><div class="prod">'+(src?'<img class="thumb" src="'+escapeHTML(src)+'" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'">':'<div class="thumb"></div>')+'<div><div class="prod-name">'+escapeHTML(p.name)+'</div><div class="muted">'+escapeHTML(p.sku||"Sans SKU")+'</div></div></div></td><td>'+escapeHTML(p.category||"—")+'</td><td><span class="pill">'+escapeHTML(({homme:"Homme",femme:"Femme",unisex:"Unisexe"})[p.gender]||"Unisexe")+'</span></td><td>'+money(p.price)+'</td><td>'+stockLabel+'</td><td><span class="pill '+(p.is_active?"":"off")+'">'+(p.is_active?"Actif":"Désactivé")+'</span></td><td><div class="row-actions"><button class="small-btn" data-edit="'+p.id+'">Modifier</button><button class="small-btn" data-toggle="'+p.id+'">'+(p.is_active?"Désactiver":"Activer")+'</button><button class="small-btn danger" type="button" data-delete="'+p.id+'" aria-label="Supprimer '+escapeHTML(p.name)+'">Supprimer</button></div></td></tr>';
  }).join("");
@@ -350,6 +390,11 @@ function openModal(product){
  $("pDiscount").value=product?.discount??0;$("pStock").value=product?.stock??0;
  $("pImage").value=product?.image_url||product?.imageUR||"";
  $("pDescription").value=product?.description||"";$("pActive").checked=product?product.is_active!==false:true;
+ variantDraft=Array.isArray(product?.variants)?product.variants.map(v=>({...v,id:v.id||crypto.randomUUID()})):[];
+ $("pStock").disabled=variantDraft.length>0;
+ $("pStock").value=variantDraft.length?0:(product?.stock??0);
+ $("baseStockField").querySelector("label").textContent=variantDraft.length?"Stock général (désactivé avec les couleurs)":"Stock (unités) — produit sans variantes";
+ renderVariantRows();
  $("productModal").classList.remove("hidden");$("pName").focus();
 }
 function closeModal(){$("productModal").classList.add("hidden")}
@@ -482,7 +527,9 @@ $("productForm").addEventListener("submit",async e=>{
  const rawImage=$("pImage").value.trim();
  if(rawImage&&!imageURL(rawImage)){message("formNotice","Le lien de l'image doit commencer par https:// ou http://");return}
  if(rawImage&&["share.google","drive.google.com","photos.google.com"].includes(new URL(rawImage).hostname.toLowerCase())){message("formNotice","Ce lien est une page de partage, pas un fichier image direct. Ajoutez l'URL directe de l'image.");return}
- const payload={name:productName,sku:$("pSku").value.trim()||null,category:$("pCategory").value.trim()||null,gender:$("pGender").value,price,discount,stock,image_url:rawImage||null,description:$("pDescription").value.trim()||null,is_active:$("pActive").checked};
+ let variants;
+ try{variants=readVariantRows();}catch(validationError){message("formNotice",validationError.message);return}
+ const payload={name:productName,sku:$("pSku").value.trim()||null,category:$("pCategory").value.trim()||null,gender:$("pGender").value,price,discount,stock:variants.length?null:stock,image_url:rawImage||null,description:$("pDescription").value.trim()||null,is_active:$("pActive").checked,variants};
  const id=$("productId").value;$("saveProductBtn").disabled=true;$("saveProductBtn").textContent="Enregistrement…";message("formNotice","");
  try {
   const result=id?await supabase.from("products").update(payload).eq("id",id):await supabase.from("products").insert(payload);
