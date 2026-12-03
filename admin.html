@@ -357,6 +357,22 @@ const escapeHTML=value=>String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","
 const imageURL=value=>{try{const u=new URL(value);return ["http:","https:"].includes(u.protocol)?u.href:""}catch{return ""}};
 let supabase=null,products=[],orders=[],variantDraft=[],saveAndAddAnother=false;
 function message(target,text,ok=false){$(target).innerHTML=text?'<div class="notice '+(ok?'success':'')+'">'+escapeHTML(text)+'</div>':""}
+
+$("loginForm").addEventListener("submit",async e=>{
+ e.preventDefault();message("loginNotice","");$("loginBtn").disabled=true;$("loginBtn").textContent="Connexion…";
+ try {
+  const {data,error}=await supabase.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});
+  if(error){message("loginNotice","Connexion impossible. Vérifiez votre e-mail et votre mot de passe.");return}
+  if(!data.user||data.user.id!==ADMIN_UID){await supabase.auth.signOut();message("loginNotice","Ce compte n'a pas les droits administrateur.");return}
+  showDashboard(data.user);
+ } catch(error) {
+  console.error("VELTARO admin login:",error);
+  message("loginNotice","Service momentanément indisponible. Vérifiez votre connexion puis réessayez.");
+ } finally {
+  $("loginBtn").disabled=false;$("loginBtn").textContent="Se connecter";
+ }
+});
+
 function showLogin(){ $("loginView").classList.remove("hidden");$("dashboard").classList.add("hidden");$("logoutBtn").classList.add("hidden");$("userEmail").textContent=""; }
 function showDashboard(user){$("loginView").classList.add("hidden");$("dashboard").classList.remove("hidden");$("logoutBtn").classList.remove("hidden");$("userEmail").textContent=user.email||"Administrateur";loadProducts();loadOrders();loadShippingZonesAdmin();loadReviewsAdmin();}
 async function verifySession(){
@@ -587,20 +603,6 @@ function openModal(product){
  $("productModal").classList.remove("hidden");$("pName").focus();
 }
 function closeModal(){$("productModal").classList.add("hidden")}
-$("loginForm").addEventListener("submit",async e=>{
- e.preventDefault();message("loginNotice","");$("loginBtn").disabled=true;$("loginBtn").textContent="Connexion…";
- try {
-  const {data,error}=await supabase.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});
-  if(error){message("loginNotice","Connexion impossible. Vérifiez votre e-mail et votre mot de passe.");return}
-  if(!data.user||data.user.id!==ADMIN_UID){await supabase.auth.signOut();message("loginNotice","Ce compte n'a pas les droits administrateur.");return}
-  showDashboard(data.user);
- } catch(error) {
-  console.error("VELTARO admin login:",error);
-  message("loginNotice","Service momentanément indisponible. Vérifiez votre connexion puis réessayez.");
- } finally {
-  $("loginBtn").disabled=false;$("loginBtn").textContent="Se connecter";
- }
-});
 $("searchOrders").addEventListener("input",renderOrders);
 $("orderStatusFilter").addEventListener("change",renderOrders);
 $("refreshOrdersBtn").addEventListener("click",loadOrders);
