@@ -1798,8 +1798,8 @@ function filterProducts() {
   const matchesSearch=[product.name,product.category,product.description,product.sku,product.brand].some(v=>String(v??"").toLowerCase().includes(query));
   const matchesCategory=activeCategory==="all"||String(product.category||"Watches").trim()===activeCategory;
   const matchesBrand=brand==="all"||String(product.brand||"")===brand;
-  const variants=Array.isArray(product.variants)?product.variants.filter(v=>v&&v.is_active!==false):[];
-  const hasVariants=variants.length>0;
+  const hasVariants=Array.isArray(product.variants)&&product.variants.length>0;
+  const variants=hasVariants?product.variants.filter(v=>v&&v.is_active!==false):[];
   const availableVariants=variants.filter(v=>v.stock===null||v.stock===undefined||v.stock===""||Number(v.stock)>0);
   const hasStock=hasVariants?availableVariants.length>0:(product.stock===null||product.stock===undefined||product.stock===""||Number(product.stock)>0);
   const matchesColor=color==="all"||variants.some(v=>String(v.color_name||"").trim()===color&&(v.stock===null||v.stock===undefined||v.stock===""||Number(v.stock)>0));
