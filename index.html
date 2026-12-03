@@ -876,6 +876,33 @@ html[dir="rtl"] .gender-photo{left:0;right:auto}
 }
 
 .variant-options{display:flex;flex-wrap:wrap;gap:12px;margin-top:13px}.variant-option{display:flex;align-items:center;gap:8px;padding:8px 11px;border:1px solid var(--line);border-radius:30px;background:#120c0e;color:var(--cream);font-size:12px}.variant-option>span{width:19px;height:19px;border-radius:50%;background:var(--variant-color);border:1px solid #ffffff55;box-shadow:0 0 0 1px #000}.variant-option.active{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}.variant-option small{font-size:12px}
+
+
+/* VELTARO collection filters — aligned desktop and mobile layout */
+.collection-tools{width:min(100% - 32px,1180px);margin:0 auto 34px}
+.collection-tools .search-wrap{width:min(100%,680px);max-width:none;margin:0 auto 22px}
+.collection-tools .search-wrap input{height:48px;box-sizing:border-box}
+.collection-tools .category-chips{display:flex;justify-content:center;align-items:center;gap:9px;margin:0 0 18px}
+.collection-tools .filter-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:stretch;gap:11px;width:100%;max-width:1000px;margin:0 auto}
+.collection-tools .filter-control,.collection-tools .favorites-toggle{box-sizing:border-box;width:100%;min-width:0;height:46px;margin:0;padding:0 14px;border-radius:10px;text-align:center;font:inherit;font-size:13px;line-height:1.2}
+.collection-tools .filter-control{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.collection-tools .favorites-toggle{display:flex;align-items:center;justify-content:center;cursor:pointer}
+.collection-tools .favorites-toggle.active{border-color:var(--gold);background:#800020;color:#fff}
+.collection-tools .filter-control:focus-visible,.collection-tools .favorites-toggle:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+@media(max-width:720px){
+ .collection-tools{width:calc(100% - 28px);margin-bottom:26px}
+ .collection-tools .search-wrap{width:100%;margin-bottom:16px}
+ .collection-tools .search-wrap input{height:46px;padding:0 16px}
+ .collection-tools .category-chips{justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;padding:2px 1px 8px;margin-bottom:12px;scrollbar-width:thin}
+ .collection-tools .category-chip{flex:0 0 auto;white-space:nowrap}
+ .collection-tools .filter-row{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .collection-tools .filter-control,.collection-tools .favorites-toggle{height:44px;padding:0 9px;font-size:12px;border-radius:9px}
+}
+@media(max-width:360px){
+ .collection-tools{width:calc(100% - 22px)}
+ .collection-tools .filter-row{gap:7px}
+ .collection-tools .filter-control,.collection-tools .favorites-toggle{font-size:11px;padding:0 6px}
+}
 </style>
 </head>
 <body>
