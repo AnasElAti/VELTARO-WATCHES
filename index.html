@@ -2103,6 +2103,63 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 }
 
 
+/* MOBILE MENU — unified luxury style matching Track your order */
+@media(max-width:720px){
+  .main-nav{
+    padding:14px 4% 18px!important;
+    gap:9px!important;
+    background:linear-gradient(145deg,#10090d 0%,#241018 58%,#160b10 100%)!important;
+    border-bottom:1px solid rgba(213,173,104,.55)!important;
+    box-shadow:0 16px 30px #0009,inset 0 1px 0 rgba(240,209,142,.08)!important;
+  }
+  .main-nav .nav-link{
+    display:flex!important;
+    width:100%;
+    min-height:49px;
+    justify-content:flex-start!important;
+    gap:12px!important;
+    margin:0!important;
+    padding:13px 16px!important;
+    border:1px solid rgba(213,173,104,.34)!important;
+    border-radius:8px!important;
+    background:linear-gradient(105deg,rgba(128,0,32,.25),rgba(32,13,20,.94))!important;
+    color:#f0d18e!important;
+    font-size:13px!important;
+    font-weight:650!important;
+    letter-spacing:.25px;
+    box-shadow:inset 3px 0 0 rgba(198,161,91,.72),0 4px 13px #0003!important;
+    transform:none!important;
+    transition:background .22s ease,border-color .22s ease,box-shadow .22s ease!important;
+  }
+  .main-nav .nav-link svg{
+    width:20px!important;
+    height:20px!important;
+    flex:0 0 20px;
+    stroke:currentColor;
+  }
+  .main-nav .nav-link:after{display:none!important}
+  .main-nav .nav-link.active{
+    border-color:rgba(240,209,142,.78)!important;
+    background:linear-gradient(105deg,rgba(128,0,32,.72),rgba(54,15,28,.98))!important;
+    color:#fff!important;
+    box-shadow:inset 3px 0 0 #f0d18e,0 5px 16px #80002035!important;
+  }
+  .main-nav .nav-link:hover,.main-nav .nav-link:focus-visible{
+    border-color:#f0d18e!important;
+    background:linear-gradient(105deg,#800020,#3a101d)!important;
+    color:#fff!important;
+    box-shadow:inset 3px 0 0 #f0d18e,0 6px 18px #80002045!important;
+  }
+  .main-nav .tracking-nav-link{
+    margin-top:3px!important;
+    border-color:rgba(213,173,104,.72)!important;
+    background:linear-gradient(105deg,rgba(128,0,32,.48),rgba(32,13,20,.98))!important;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  .main-nav .nav-link{transition:none!important}
+}
+
 /* MOBILE TRACK ORDER — elegant highlighted item inside the menu */
 .mobile-track-order{display:none}
 @media(max-width:720px){
