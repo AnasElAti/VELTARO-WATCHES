@@ -1459,7 +1459,7 @@ function selectGender(gender) {
  if (!["homme","femme"].includes(gender)) return;
  selectedGender=gender;activeProductType="all";activeCategory="all";
  document.querySelectorAll(".gender-card").forEach(card=>{const active=card.dataset.gender===gender;card.classList.toggle("active",active);card.setAttribute("aria-pressed",String(active));});
- document.getElementById("gender-hint").textContent=gender==="homme"?"HOMME — EXPLORE THE COLLECTION":"FEMME — EXPLORE THE COLLECTION";
+ // The gender-hint element was removed from the design; no hint update is needed.
  document.getElementById("collection-subnav").classList.add("visible");
  document.querySelector(".collection-tools").classList.remove("locked");
  buildCollectionFilters();filterProducts();
