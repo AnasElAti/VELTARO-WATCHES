@@ -2103,6 +2103,48 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 }
 
 
+/* DESKTOP MENU — same refined burgundy-and-gold treatment */
+@media(min-width:721px){
+  .main-nav{gap:clamp(6px,1vw,14px)!important}
+  .main-nav .nav-link{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:9px;
+    min-height:44px;
+    padding:10px 14px!important;
+    border:1px solid rgba(213,173,104,.38)!important;
+    border-radius:8px!important;
+    background:linear-gradient(110deg,rgba(128,0,32,.25),rgba(32,13,20,.94))!important;
+    color:#f0d18e!important;
+    font-size:clamp(12px,1vw,14px)!important;
+    font-weight:650;
+    letter-spacing:.2px;
+    white-space:nowrap;
+    box-shadow:inset 3px 0 0 rgba(198,161,91,.62),0 4px 13px #0002!important;
+    transition:background .22s ease,border-color .22s ease,box-shadow .22s ease,transform .22s ease!important;
+  }
+  .main-nav .nav-link svg{width:18px!important;height:18px!important;flex:0 0 18px}
+  .main-nav .nav-link:after{display:none!important}
+  .main-nav .nav-link.active{
+    border-color:rgba(240,209,142,.78)!important;
+    background:linear-gradient(110deg,rgba(128,0,32,.7),rgba(54,15,28,.98))!important;
+    color:#fff!important;
+    box-shadow:inset 3px 0 0 #f0d18e,0 5px 16px #80002035!important;
+  }
+  .main-nav .nav-link:hover,.main-nav .nav-link:focus-visible{
+    border-color:#f0d18e!important;
+    background:linear-gradient(110deg,#800020,#3a101d)!important;
+    color:#fff!important;
+    box-shadow:inset 3px 0 0 #f0d18e,0 6px 18px #80002045!important;
+    transform:translateY(-1px);
+  }
+  .main-nav .tracking-nav-link{
+    border-color:rgba(213,173,104,.72)!important;
+    background:linear-gradient(110deg,rgba(128,0,32,.48),rgba(32,13,20,.98))!important;
+  }
+}
+
 /* MOBILE MENU — unified luxury style matching Track your order */
 @media(max-width:720px){
   .main-nav{
