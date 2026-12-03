@@ -217,6 +217,24 @@ html[dir="rtl"] .cart-panel,html[dir="rtl"] .checkout-card,html[dir="rtl"] .deta
 .collection-benefit{border:1px solid #49303a;background:linear-gradient(135deg,#1b1015,#0c090b);border-radius:12px;padding:16px 12px;text-align:center;color:#e9d9c6;font-size:13px}
 .collection-benefit b{display:block;color:var(--gold2);font:17px Georgia,serif;margin-bottom:5px}
 @media(max-width:650px){.gender-selector{gap:10px;margin-bottom:28px}.gender-card{min-height:145px;padding:20px 16px;border-radius:13px}.gender-card strong{font-size:26px}.gender-card .gender-symbol{font-size:48px;right:13px;top:26px;transform:none}.gender-card small{font-size:10px;max-width:130px;line-height:1.5}.collection-subnav{gap:7px}.collection-subnav button{padding:9px 12px;font-size:11px}.collection-benefits{gap:7px}.collection-benefit{padding:12px 6px;font-size:10px}.collection-benefit b{font-size:13px}}
+.collection-heading{margin-bottom:30px}.collection-heading .gold-rule{margin:12px auto 0}
+.gender-selector{margin-bottom:26px}
+.gender-card{isolation:isolate;min-height:210px;padding:32px 38px;gap:11px;background:linear-gradient(105deg,#260d16 0%,#100b0e 55%,#100b0e 100%)}
+.gender-card:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#1b0d12 0%,#160b10 43%,rgba(16,9,12,.35) 100%)}
+.gender-card:after{z-index:0;pointer-events:none;width:170px;height:170px;right:-48px;top:20px;border-color:#d5ad6828;box-shadow:0 0 0 16px #d5ad6807,0 0 0 34px #d5ad6805}
+.gender-card .gender-kicker,.gender-card strong,.gender-card small{position:relative;z-index:2;max-width:62%}
+.gender-card strong{font-size:39px}
+.gender-card small{font-size:13px;line-height:1.6;letter-spacing:.2px}
+.gender-photo{position:absolute;z-index:1;right:0;top:0;width:47%;height:100%;object-fit:cover;object-position:center 28%;opacity:.78;filter:saturate(.72) contrast(1.06);-webkit-mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.35) 22%,#000 58%);mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.35) 22%,#000 58%);transition:transform .45s ease,opacity .3s ease}
+.gender-card:hover .gender-photo,.gender-card.active .gender-photo{transform:scale(1.045);opacity:.94}
+.collection-benefits{direction:ltr;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;max-width:1050px;margin:0 auto 36px}
+.collection-benefit{position:relative;min-height:94px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:15px 12px;border:1px solid rgba(198,161,91,.32);border-radius:12px;background:linear-gradient(135deg,rgba(128,0,32,.18),#100b0d 70%);box-shadow:inset 0 1px rgba(255,255,255,.025);font-size:12px;color:#cbb9a8}
+.collection-benefit b{font:15px Georgia,serif;letter-spacing:1px;color:var(--gold2);margin:0}
+.benefit-mark{color:var(--gold);font-size:17px;line-height:1;margin-bottom:2px}
+html[dir="rtl"] .gender-card{text-align:right}
+html[dir="rtl"] .gender-photo{right:auto;left:0;-webkit-mask-image:linear-gradient(270deg,transparent 0%,rgba(0,0,0,.35) 22%,#000 58%);mask-image:linear-gradient(270deg,transparent 0%,rgba(0,0,0,.35) 22%,#000 58%)}
+@media(max-width:650px){.collection-heading{margin-bottom:22px}.gender-selector{gap:12px;margin-bottom:20px}.gender-card{min-height:170px;padding:19px 15px;gap:8px;border-radius:13px}.gender-card .gender-kicker{font-size:9px;letter-spacing:1.7px;max-width:68%}.gender-card strong{font-size:25px;max-width:70%}.gender-card small{font-size:10px;max-width:68%;line-height:1.45}.gender-photo{width:49%;opacity:.72;object-position:center}.gender-card:after{width:105px;height:105px;right:-35px;top:32px}.collection-benefits{gap:7px;margin-bottom:28px}.collection-benefit{min-height:88px;padding:10px 5px;gap:5px;font-size:9px}.collection-benefit b{font-size:10px;letter-spacing:.2px}.benefit-mark{font-size:14px}}
+@media(max-width:380px){.gender-card{min-height:155px;padding:16px 11px}.gender-card .gender-kicker{font-size:8px}.gender-card strong{font-size:22px}.gender-card small{font-size:9px}.collection-benefit b{font-size:9px}}
 /* VELTARO FEATURE FOUNDATION — preserves the original dark luxury identity */
 .menu-toggle{display:none}
 .veltaro-loader{position:fixed;inset:0;z-index:10000;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 42%,#2a101a 0%,#10090d 52%,#070708 100%);transition:opacity .45s ease,visibility .45s ease}
@@ -692,12 +710,11 @@ body.light-theme .detail-close{background:#fff8ef;color:#800020}
   <div class="hero-benefits"><div class="benefit"><svg viewBox="0 0 32 32"><path d="M16 3 27 7v8c0 7-5 11-11 14C10 26 5 22 5 15V7Z"/><path d="m10 16 4 4 8-9"/></svg><span>Cash on<br>Delivery</span></div><div class="benefit"><svg viewBox="0 0 32 32"><path d="M2 9h18v15H2zM20 14h6l5 6v4H20z"/><circle cx="9" cy="25" r="3"/><circle cx="25" cy="25" r="3"/></svg><span>Fast Delivery</span></div><div class="benefit"><svg viewBox="0 0 32 32"><path d="M5 18v-4a11 11 0 0 1 22 0v4M5 17H3v7h5v-7ZM27 17h2v7h-5v-7ZM24 25c-1 3-4 4-8 4"/></svg><span>24/7 Support</span></div></div>
   <div class="hero-dots"><i></i><i></i><i></i></div>
 </section>
-<section class="section" id="collection"><div class="section-heading"><p>THE VELTARO SELECTION</p><h2>DISCOVER YOUR STYLE</h2><div class="gold-rule"></div></div>
-<div class="collection-benefits"><div class="collection-benefit"><b>SECURE ORDERING</b>Simple WhatsApp checkout</div><div class="collection-benefit"><b>CASH ON DELIVERY</b>Pay when your order arrives</div><div class="collection-benefit"><b>PERSONAL SELECTION</b>Watches &amp; accessories</div></div>
+<section class="section" id="collection"><div class="section-heading collection-heading"><p>THE VELTARO SELECTION</p><div class="gold-rule"></div></div>
 <div class="gender-selector" aria-label="Choose a collection">
-<button class="gender-card" type="button" data-gender="homme" onclick="selectGender('homme')"><span class="gender-kicker">THE GENTLEMEN'S EDIT</span><strong>HOMME</strong><small>Discover watches and accessories for him</small><span class="gender-symbol" aria-hidden="true">♜</span></button>
-<button class="gender-card" type="button" data-gender="femme" onclick="selectGender('femme')"><span class="gender-kicker">THE WOMEN'S EDIT</span><strong>FEMME</strong><small>Discover watches and accessories for her</small><span class="gender-symbol" aria-hidden="true">✧</span></button></div>
-<p class="gender-hint" id="gender-hint">CHOOSE HOMME OR FEMME TO EXPLORE THE COLLECTION</p>
+<button class="gender-card" type="button" data-gender="homme" onclick="selectGender('homme')"><span class="gender-kicker">THE GENTLEMEN'S EDIT</span><strong>HOMME</strong><small>Discover watches and accessories for him</small><img class="gender-photo" src="https://images.pexels.com/photos/7519019/pexels-photo-7519019.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=900" alt="Elegant gentleman wearing a suit and wristwatch" loading="lazy"></button>
+<button class="gender-card" type="button" data-gender="femme" onclick="selectGender('femme')"><span class="gender-kicker">THE WOMEN'S EDIT</span><strong>FEMME</strong><small>Discover watches and accessories for her</small><img class="gender-photo" src="https://images.pexels.com/photos/36167548/pexels-photo-36167548.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=900" alt="Elegant woman wearing a watch" loading="lazy"></button></div>
+<div class="collection-benefits" aria-label="Store benefits"><div class="collection-benefit"><span class="benefit-mark" aria-hidden="true">✦</span><b>SECURE ORDERING</b><span>Simple WhatsApp checkout</span></div><div class="collection-benefit"><span class="benefit-mark" aria-hidden="true">◈</span><b>CASH ON DELIVERY</b><span>Pay when your order arrives</span></div><div class="collection-benefit"><span class="benefit-mark" aria-hidden="true">✧</span><b>PERSONAL SELECTION</b><span>Watches &amp; accessories</span></div></div>
 <div class="collection-subnav" id="collection-subnav" aria-label="Collection categories"></div>
 <div class="collection-tools locked">
 <div class="search-wrap"><input id="product-search" type="search" placeholder="Search watches..." aria-label="Search watches" oninput="filterProducts()"></div>
