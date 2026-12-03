@@ -1010,7 +1010,11 @@ function safeImageUrl(value) {
 function activeVariants(product) { return Array.isArray(product?.variants) ? product.variants.filter(v => v && v.is_active !== false) : []; }
 function productHasVariants(product) { return activeVariants(product).length > 0; }
 function productImage(product) {
-  const firstVariant = activeVariants(product)[0];
+  const variants = activeVariants(product);
+  const firstAvailableVariant = variants.find(v =>
+    v.stock === null || v.stock === undefined || v.stock === "" || Number(v.stock) > 0
+  );
+  const firstVariant = firstAvailableVariant || variants[0];
   return safeImageUrl(firstVariant?.image_url || product?.image_url || product?.image || product?.imageUR);
 }
 function productStockSummary(product) {
@@ -1464,7 +1468,9 @@ function showProductDetails(product) {
 
   const variants = activeVariants(product);
   let selectedVariant = variants.find(v => v.stock === null || v.stock === undefined || v.stock === "" || Number(v.stock) > 0) || variants[0] || null;
-  let image = productImage(product);
+  let image = selectedVariant
+    ? safeImageUrl(selectedVariant.image_url || productImage(product))
+    : productImage(product);
   let unavailable = selectedVariant
     ? (selectedVariant.stock !== null && selectedVariant.stock !== undefined && selectedVariant.stock !== "" && Number(selectedVariant.stock) <= 0)
     : isOutOfStock(product);
