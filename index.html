@@ -1647,7 +1647,7 @@ function orderCartViaWhatsApp() {
     alert("Your cart is empty.");
     return;
   }
-  const lines = cartItems.map((item, index) => `${index + 1}. ${item.name}\n   Quantity: ${item.quantity}\n   Unit price: ${formatMoney(item.price)}\n   Line total: ${formatMoney(Number(item.price) * item.quantity)}`);
+  const lines = cartItems.map((item, index) => `${index + 1}. ${item.name}${item.color_name ? " — Color: " + item.color_name : ""}\n   Quantity: ${item.quantity}\n   Unit price: ${formatMoney(item.price)}\n   Line total: ${formatMoney(Number(item.price) * item.quantity)}`);
   const subtotal = cartItems.reduce((sum, item) => sum + Number(item.price) * item.quantity, 0);
   const message = `Hello VELTARO WATCHES!\nI would like to order the following items from my cart:\n\n${lines.join("\n\n")}\n\nSubtotal: ${formatMoney(subtotal)}\nPayment: Cash on Delivery\n\nPlease contact me to confirm delivery details and the final delivery fee.`;
   openWhatsApp(message);
