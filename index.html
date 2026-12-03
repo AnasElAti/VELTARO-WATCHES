@@ -2103,16 +2103,15 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 }
 
 
-/* MOBILE TRACK ORDER — always visible without opening the menu */
+/* MOBILE TRACK ORDER — elegant highlighted item inside the menu */
 .mobile-track-order{display:none}
 @media(max-width:720px){
-  .mobile-track-order{display:flex;align-items:center;justify-content:center;gap:10px;width:calc(100% - 28px);min-height:46px;margin:10px auto 2px;padding:10px 16px;border:1px solid rgba(213,173,104,.72);border-radius:8px;background:linear-gradient(110deg,#800020,#310d18);color:#f0d18e;font-size:13px;font-weight:700;letter-spacing:.35px;box-shadow:0 5px 16px #8000202b,inset 0 0 12px #d5ad6810;transition:transform .2s,box-shadow .2s}
-  .mobile-track-order svg{width:19px;height:19px;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:1.65}
-  .mobile-track-order:active{transform:scale(.985)}
-  .mobile-track-arrow{font-size:17px;margin-inline-start:2px}
-  .main-nav .tracking-nav-link{display:none}
+  .main-nav .tracking-nav-link{display:flex!important;width:100%;justify-content:flex-start!important;gap:12px;margin:8px 0 2px;padding:14px 16px!important;border:1px solid rgba(213,173,104,.62);border-radius:8px;background:linear-gradient(105deg,rgba(128,0,32,.42),rgba(32,13,20,.96));color:#f0d18e;font-size:13px;font-weight:700;letter-spacing:.3px;box-shadow:inset 3px 0 0 #c6a15b,0 5px 16px #0003}
+  .main-nav .tracking-nav-link svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.65;flex:0 0 auto}
+  .main-nav .tracking-nav-link:after{display:none}
+  .main-nav .tracking-nav-link:active{background:linear-gradient(105deg,#800020,#3a101d)}
 }
-@media(prefers-reduced-motion:reduce){.mobile-track-order{transition:none}}
+@media(prefers-reduced-motion:reduce){.main-nav .tracking-nav-link{transition:none}}
 
 </style>
 </head>
@@ -2136,7 +2135,6 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
     <button class="icon-button" aria-label="Open cart" onclick="openCart()"><svg viewBox="0 0 32 32"><path d="M3 5h4l3 17h16l4-12H9M12 27h.01M25 27h.01"/><path d="M12 13h13M17 9l-3 4 3 4"/></svg><span class="cart-count" id="cart-count">0</span></button>
   </div>
 </header>
-<a class="mobile-track-order" href="#" id="track-order-mobile-link"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h11v11H3zM14 10h4l3 3v5h-7z"/><circle cx="7.5" cy="19" r="1.5"/><circle cx="17.5" cy="19" r="1.5"/><path d="M6 10h5M6 13h4"/></svg><span>Track your order</span><span class="mobile-track-arrow" aria-hidden="true">→</span></a>
 <main>
 <section class="hero" id="home">
   <div class="hero-copy"><div class="eyebrow">TIMELESS ELEGANCE</div><h1>VELTARO<span>WATCHES</span></h1><p>More than a watch...<br>a lifestyle.</p><a class="shop-now" href="#collection">Shop Now <span>→</span></a></div>
@@ -3475,7 +3473,7 @@ initVeltaroMotion();
 initializeVisualFeatures();
 loadShippingZones();
 loadProducts();
-document.querySelectorAll("#track-order-link, #track-order-nav-link, #track-order-mobile-link").forEach(link=>link.addEventListener("click",event=>{event.preventDefault();openOrderTracking();}));
+document.querySelectorAll("#track-order-link, #track-order-nav-link").forEach(link=>link.addEventListener("click",event=>{event.preventDefault();openOrderTracking();}));
 </script>
 </body>
 </html>
