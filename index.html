@@ -911,7 +911,15 @@ function getSupabaseClient() {
   if (!window.supabase || typeof window.supabase.createClient !== "function") {
     throw new Error("Order service is temporarily unavailable.");
   }
-  supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+    auth: {
+      // The storefront is public and must never inherit the admin dashboard's authenticated session.
+      persistSession: false,
+      autoRefreshToken: false,
+      detectSessionInUrl: false,
+      storageKey: "veltaro-storefront-public-auth"
+    }
+  });
   return supabaseClient;
 }
 const productsContainer = document.getElementById("products");
