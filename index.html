@@ -1060,6 +1060,15 @@ html[dir="rtl"] .gender-photo{left:0;right:auto}
  .site-header,.hero-benefits .benefit,.hero-glow,.filter-panel,.checkout-overlay,.tracking-overlay,.order-confirm-overlay,.checkout-card,.tracking-card,.order-confirm-card,.order-confirm-mark{animation:none!important}
  .main-nav .nav-link,.header-actions .icon-button,.hero-benefits .benefit svg,.gender-card,.gender-card .gender-photo,.collection-subnav button,.collection-benefit,.social-links a,.back-to-top,.product-image:after{transition:none!important}
 }
+
+/* Product-card color swatches */
+.card-variant-swatches{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:10px 0 12px;min-height:26px}
+.card-variant-swatches button{width:23px;height:23px;padding:0;border-radius:50%;border:2px solid #ffffff35;background:var(--card-swatch);box-shadow:0 0 0 1px #000;cursor:pointer;transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease}
+.card-variant-swatches button:hover{transform:scale(1.12)}
+.card-variant-swatches button.active{border-color:#d5ad68;box-shadow:0 0 0 2px #800020,0 0 0 3px #d5ad68}
+.card-variant-swatches button:focus-visible{outline:2px solid #d5ad68;outline-offset:3px}
+.card-variant-swatches .swatch-more{font-size:10px;color:#d5ad68}
+@media(prefers-reduced-motion:reduce){.card-variant-swatches button{transition:none}}
 </style>
 </head>
 <body>
@@ -1642,7 +1651,7 @@ function trackRecentlyViewed(product) {
   try { localStorage.setItem("veltaro-recently-viewed", JSON.stringify(recentlyViewedIds)); } catch (_) {}
   renderRecentlyViewed();
 }
-function showProductDetails(product) {
+function showProductDetails(product, preferredVariantId = null) {
   if (!product) return;
   trackRecentlyViewed(product);
   document.querySelectorAll(".detail-overlay").forEach(el => el.remove());
@@ -1656,7 +1665,7 @@ function showProductDetails(product) {
   overlay.setAttribute("aria-describedby", "detail-product-description");
 
   const variants = activeVariants(product);
-  let selectedVariant = variants.find(v => v.stock === null || v.stock === undefined || v.stock === "" || Number(v.stock) > 0) || variants[0] || null;
+  let selectedVariant = variants.find(v => v.id === preferredVariantId) || variants.find(v => v.stock === null || v.stock === undefined || v.stock === "" || Number(v.stock) > 0) || variants[0] || null;
   let image = selectedVariant
     ? safeImageUrl(selectedVariant.image_url || productImage(product))
     : productImage(product);
@@ -1867,6 +1876,16 @@ function setupMotionReveals(root = document) {
     observer.observe(el);
   });
 }
+
+function renderCardVariantSwatches(variants, productIndex) {
+  if (!variants.length) return "";
+  const buttons = variants.slice(0, 6).map((variant, index) => {
+    const color = /^#[0-9a-fA-F]{6}$/.test(variant.color_code || "") ? variant.color_code : "#c6a15b";
+    return '<button type="button" class="' + (index === 0 ? "active" : "") + '" data-card-variant-id="' + escapeHTML(variant.id) + '" data-card-product-index="' + productIndex + '" style="--card-swatch:' + color + '" title="' + escapeHTML(variant.color_name || "Color") + '" aria-label="' + escapeHTML(variant.color_name || "Color") + '" aria-pressed="' + (index === 0) + '"></button>';
+  }).join("");
+  return '<div class="card-variant-swatches" role="group" aria-label="Choose watch color">' + buttons + (variants.length > 6 ? '<span class="swatch-more">+' + (variants.length - 6) + '</span>' : "") + '</div>';
+}
+
 function renderProducts(products) {
   if (!products.length) {
     productsContainer.innerHTML = "";
@@ -1894,12 +1913,37 @@ function renderProducts(products) {
     return `<article class="product"><button class="favorite-btn ${favorite ? "active" : ""}" type="button" data-favorite-index="${index}" aria-label="${favorite ? "Remove from favorites" : "Add to favorites"}">${favorite ? "♥" : "♡"}</button>${discount > 0 ? '<span class="product-badge">SPECIAL OFFER</span>' : ""}
       <div class="product-image ${image ? "" : "no-image"}" data-product-index="${index}" role="button" tabindex="0" aria-label="View ${escapeHTML(product.name)}">${image ? `<img src="${escapeHTML(image)}" alt="${escapeHTML(product.name)}" loading="lazy" decoding="async" onload="this.classList.add('is-loaded')" onerror="this.style.display='none';this.parentElement.classList.add('no-image')">` : '<div class="product-image-placeholder" aria-label="Image coming soon">⌚<span>IMAGE COMING SOON</span></div>'}</div>
       <div class="product-info"><div class="product-heading-meta"><div class="category">${escapeHTML(product.category || "WATCHES")}</div>${brandMarkup}</div><h3>${escapeHTML(product.name)}</h3>
+       ${renderCardVariantSwatches(variants, index)}
       <div class="price-row"><div class="price">${formatMoney(getFinalPrice(product))}</div>${discount > 0 ? `<span class="old-price">${formatMoney(product.price)}</span><span class="discount">-${discount}%</span>` : ""}</div>
       ${stockMarkup}
       <div class="product-actions"><button class="add-card" data-index="${index}" ${unavailable ? "disabled" : ""}>${unavailable ? "OUT OF STOCK" : variants.length ? "CHOOSE COLOR" : "ADD TO CART"}</button></div></div></article>`;
   }).join("");
-  productsContainer.querySelectorAll(".product-image").forEach(el => {
-    const openDetails = () => showProductDetails(products[Number(el.dataset.productIndex)]);
+  
+   productsContainer.querySelectorAll(".card-variant-swatches button").forEach(btn => btn.addEventListener("click", event => {
+     event.stopPropagation();
+     const product = products[Number(btn.dataset.cardProductIndex)];
+     const variant = activeVariants(product).find(v => String(v.id) === String(btn.dataset.cardVariantId));
+     if (!product || !variant) return;
+     const card = btn.closest(".product");
+     const image = card?.querySelector(".product-image img");
+     const nextImage = safeImageUrl(variant.image_url || productImage(product));
+     if (image && nextImage) {
+       image.style.opacity = "0";
+       window.setTimeout(() => { if (image.isConnected) { image.src = nextImage; image.alt = product.name + " - " + (variant.color_name || ""); image.style.opacity = "1"; } }, 130);
+     }
+     card?.querySelectorAll(".card-variant-swatches button").forEach(option => {
+       const active = option === btn;
+       option.classList.toggle("active", active);
+       option.setAttribute("aria-pressed", String(active));
+     });
+     const detailTrigger = card?.querySelector(".product-image");
+     if (detailTrigger) detailTrigger.dataset.selectedVariantId = String(variant.id);
+     const addButton = card?.querySelector(".add-card");
+     const out = variant.stock !== null && variant.stock !== undefined && variant.stock !== "" && Number(variant.stock) <= 0;
+     if (addButton) { addButton.textContent = out ? "OUT OF STOCK" : "CHOOSE COLOR"; addButton.disabled = out; }
+   }));
+   productsContainer.querySelectorAll(".product-image").forEach(el => {
+    const openDetails = () => showProductDetails(products[Number(el.dataset.productIndex)], el.dataset.selectedVariantId || null);
     el.addEventListener("click", openDetails);
     el.addEventListener("keydown", event => {
       if (event.key === "Enter" || event.key === " ") {
@@ -1918,7 +1962,7 @@ function renderProducts(products) {
   }));
   productsContainer.querySelectorAll(".add-card").forEach(btn => btn.addEventListener("click", () => {
     const product = products[Number(btn.dataset.index)];
-    if (productHasVariants(product)) { showProductDetails(product); return; }
+    if (productHasVariants(product)) { const card = btn.closest(".product"); const selectedId = card?.querySelector(".product-image")?.dataset.selectedVariantId || card?.querySelector(".card-variant-swatches button.active")?.dataset.cardVariantId || null; showProductDetails(product, selectedId); return; }
     addToCart(product);
     if (!isOutOfStock(product)) {
       btn.textContent = "ADDED ✓";
