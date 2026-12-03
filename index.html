@@ -1985,7 +1985,9 @@ function showProductDetails(product, preferredVariantId = null) {
   });
   overlay.querySelector(".detail-share")?.addEventListener("click",async event=>{
     const button=event.currentTarget;
-    const shareData={title:product.name||"VELTARO WATCHES",text:(product.name||"VELTARO WATCH")+" · "+formatMoney(getFinalPrice(product))+" | VELTARO WATCHES",url:window.location.href};
+    const productUrl=new URL(window.location.href);
+    productUrl.searchParams.set("product",String(product.id));
+    const shareData={title:product.name||"VELTARO WATCHES",text:(product.name||"VELTARO WATCH")+" · "+formatMoney(getFinalPrice(product))+" | VELTARO WATCHES",url:productUrl.toString()};
     try{
       if(navigator.share)await navigator.share(shareData);
       else await copyText(shareData.text+"\n"+shareData.url,button,"LINK COPIED");
@@ -2483,6 +2485,11 @@ async function loadProducts() {
     renderRecentlyViewed();
     if (selectedGender) buildCollectionFilters();
     filterProducts();
+    const sharedProductId=new URLSearchParams(window.location.search).get("product");
+    if(sharedProductId){
+      const sharedProduct=allProducts.find(item=>String(item.id)===sharedProductId);
+      if(sharedProduct)showProductDetails(sharedProduct);
+    }
   } catch (error) {
     statusText.textContent = "Unable to load products. Please try again later.";
     console.error("VELTARO products:", error);
