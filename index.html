@@ -1463,7 +1463,7 @@ function showProductDetails(product) {
   overlay.setAttribute("aria-describedby", "detail-product-description");
 
   const variants = activeVariants(product);
-  let selectedVariant = variants[0] || null;
+  let selectedVariant = variants.find(v => v.stock === null || v.stock === undefined || v.stock === "" || Number(v.stock) > 0) || variants[0] || null;
   let image = productImage(product);
   let unavailable = selectedVariant
     ? (selectedVariant.stock !== null && selectedVariant.stock !== undefined && selectedVariant.stock !== "" && Number(selectedVariant.stock) <= 0)
