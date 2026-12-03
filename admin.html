@@ -194,6 +194,16 @@ details.product-form-section{padding:0}
 .product-modal-actions #saveAndAddBtn{margin-right:auto}
 .product-modal-actions #saveAndAddBtn{border-color:rgba(213,173,104,.55);color:var(--gold2)}
 @media(max-width:600px){.product-modal-actions #saveAndAddBtn{flex-basis:100%;order:3}.product-modal-actions #cancelModal{order:1}.product-modal-actions #saveProductBtn{order:2}}
+
+/* PRODUCT IMAGE ZOOM */
+#pImagePreview{cursor:zoom-in;transition:transform .2s ease}
+#pImagePreview:hover{transform:scale(1.04)}
+#imageZoomOverlay{position:fixed;inset:0;z-index:10050;background:rgba(8,7,7,.92);display:none;align-items:center;justify-content:center;padding:22px;cursor:zoom-out}
+#imageZoomOverlay.is-open{display:flex}
+#imageZoomOverlay img{max-width:min(94vw,1100px);max-height:88vh;width:auto;height:auto;object-fit:contain;border-radius:12px;box-shadow:0 20px 70px rgba(0,0,0,.5)}
+#imageZoomOverlay button{position:absolute;top:18px;right:18px;width:42px;height:42px;border:1px solid rgba(255,255,255,.45);border-radius:50%;background:rgba(255,255,255,.12);color:#fff;font-size:26px;cursor:pointer}
+#imageUploadPreview{display:inline-flex;align-items:center;gap:10px}
+#pImagePreview{width:116px!important;height:116px!important}
 </style>
 </head>
 <body>
@@ -473,6 +483,7 @@ function syncVariantDraftFromRows(){
   is_active:true
  }));
 }
+const openImageZoom=()=>{const src=$("pImagePreview").src;if(!src||src===location.href)return;$("imageZoomFull").src=src;$("imageZoomOverlay").classList.add("is-open");document.body.style.overflow="hidden"};const closeImageZoom=()=>{$("imageZoomOverlay").classList.remove("is-open");document.body.style.overflow=""};$("pImagePreview").addEventListener("click",openImageZoom);$("closeImageZoom").addEventListener("click",closeImageZoom);$("imageZoomOverlay").addEventListener("click",e=>{if(e.target===$("imageZoomOverlay"))closeImageZoom()});document.addEventListener("keydown",e=>{if(e.key==="Escape")closeImageZoom()});
 $("pImageFile").addEventListener("change",()=>{const file=$("pImageFile").files?.[0];if(!file){$("imageUploadPreview").classList.add("hidden");return}if(!["image/jpeg","image/png","image/webp","image/avif"].includes(file.type)||file.size>5*1024*1024){$("pImageFile").value="";message("formNotice","Choisissez une image JPG, PNG, WebP ou AVIF de 5 Mo maximum.");$("imageUploadPreview").classList.add("hidden");return}$("pImagePreview").src=URL.createObjectURL(file);$("imageUploadPreview").classList.remove("hidden");message("formNotice","");});
 $("addVariantBtn").addEventListener("click",()=>{syncVariantDraftFromRows();variantDraft.push({id:crypto.randomUUID(),color_name:"",color_code:"#171717",image_url:"",stock:0});renderVariantRows();});
 $("variantRows").addEventListener("click",e=>{const btn=e.target.closest("[data-vremove]");if(!btn)return;syncVariantDraftFromRows();variantDraft.splice(Number(btn.dataset.vremove),1);renderVariantRows();});
@@ -745,5 +756,6 @@ try{
 }catch(e){showLogin();message("loginNotice","Le service de connexion est momentanément indisponible.")}
 })();
 </script>
+<div id="imageZoomOverlay" role="dialog" aria-modal="true" aria-label="Aperçu agrandi de la photo"><button type="button" id="closeImageZoom" aria-label="Fermer">×</button><img id="imageZoomFull" alt="Photo du produit agrandie"></div>
 </body>
 </html>
