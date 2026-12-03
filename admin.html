@@ -275,6 +275,8 @@ function renderStats(){
 }
 function renderVariantRows(){
  const wrap=$("variantRows");
+ $("pStock").disabled=variantDraft.length>0;
+ $("baseStockField").querySelector("label").textContent=variantDraft.length?"Stock général (désactivé avec les couleurs)":"Stock (unités) — produit sans variantes";
  if(!variantDraft.length){wrap.innerHTML='<p class="muted" style="padding:12px 0">Aucun choix de couleur. Le produit utilisera son stock général.</p>';return;}
  wrap.innerHTML=variantDraft.map((v,i)=>'<div class="variant-row" data-variant-row="'+i+'" data-variant-id="'+escapeHTML(v.id||"")+'">'+
   '<div><label>Nom de couleur *</label><input class="field" data-vname value="'+escapeHTML(v.color_name||"")+'" maxlength="40" placeholder="Noir"></div>'+
