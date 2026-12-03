@@ -765,6 +765,36 @@ html[dir="rtl"] .gender-photo{left:0;right:auto}
  .reveal-on-scroll{opacity:1!important;transform:none!important}
 }
 
+
+/* VELTARO DETAIL & CART MICRO-INTERACTIONS */
+@keyframes veltaroOverlayIn{from{opacity:0}to{opacity:1}}
+@keyframes veltaroDetailRise{from{opacity:0;transform:translate3d(0,24px,0) scale(.985)}to{opacity:1;transform:translate3d(0,0,0) scale(1)}}
+@keyframes veltaroPhotoReveal{from{opacity:0;transform:scale(.965)}to{opacity:1;transform:scale(1)}}
+@keyframes veltaroCartItemIn{from{opacity:0;transform:translate3d(18px,0,0)}to{opacity:1;transform:translate3d(0,0,0)}}
+.detail-overlay{animation:veltaroOverlayIn .28s ease both}
+.detail-layout{animation:veltaroDetailRise .55s cubic-bezier(.2,.7,.2,1) both}
+.detail-photo{animation:veltaroPhotoReveal .7s ease .08s both}
+.detail-info>*{animation:veltaroDetailRise .45s ease both}
+.detail-info>*:nth-child(2){animation-delay:.05s}
+.detail-info>*:nth-child(3){animation-delay:.09s}
+.detail-info>*:nth-child(4){animation-delay:.13s}
+.detail-info>*:nth-child(5){animation-delay:.17s}
+.detail-action,.detail-close,.cart-close,.quantity button,.remove-item{transition:transform .22s ease,background-color .22s ease,box-shadow .22s ease}
+.detail-action:not(:disabled):hover,.checkout-btn:hover,.whatsapp-btn:hover{transform:translateY(-2px);box-shadow:0 8px 22px #80002055}
+.detail-action:not(:disabled):active,.quantity button:active,.remove-item:active{transform:scale(.96)}
+.cart-item{animation:veltaroCartItemIn .38s ease both}
+.cart-item:nth-child(2){animation-delay:.045s}
+.cart-item:nth-child(3){animation-delay:.09s}
+.cart-item:nth-child(4){animation-delay:.135s}
+.cart-item:nth-child(5){animation-delay:.18s}
+.cart-item:nth-child(n+6){animation-delay:.22s}
+.cart-count{transition:transform .25s cubic-bezier(.2,.8,.2,1)}
+.cart-count.bump{transform:scale(1.28)}
+@media(prefers-reduced-motion:reduce){
+ .detail-overlay,.detail-layout,.detail-photo,.detail-info>*,.cart-item{animation:none!important}
+ .detail-action,.detail-close,.cart-close,.quantity button,.remove-item,.cart-count{transition:none!important}
+}
+
 </style>
 </head>
 <body>
