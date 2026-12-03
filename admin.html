@@ -145,6 +145,49 @@ details.product-form-section{padding:0}
  .product-modal-actions .btn{flex:1;padding:11px 9px}
  .product-modal-actions .btn:last-child{min-width:0}
 }
+
+/* PRODUCT EDITOR - ALL IMPORTANT FIELDS VISIBLE */
+.product-modal-card{width:min(760px,100%);max-height:96vh;padding:22px 24px}
+.product-modal-card .modal-head{padding-bottom:15px;border-bottom:1px solid var(--line);margin-bottom:4px}
+.product-modal-card .modal-head h2{font-size:24px}
+.product-modal-card .modal-head .muted{line-height:1.5}
+.product-editor-form{display:block}
+.editor-group{padding:17px 0;border-bottom:1px solid rgba(74,38,51,.75)}
+.editor-group-title{display:flex;align-items:center;gap:11px;margin-bottom:13px}
+.editor-icon{display:grid;place-items:center;flex:0 0 36px;width:36px;height:36px;border:1px solid rgba(213,173,104,.45);border-radius:10px;background:#24121a;color:var(--gold2);font-size:17px}
+.editor-group-title h3{margin:0;color:var(--gold2);font:18px Georgia,serif}
+.editor-group-title p{margin:4px 0 0;color:var(--muted);font-size:12px;line-height:1.45}
+.editor-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px 15px}
+.editor-field{min-width:0}
+.editor-field.wide{grid-column:1/-1}
+.editor-field label{display:block;color:#f0d18e;font-size:12px;font-weight:700;margin:0 0 7px}
+.editor-field .field{width:100%;min-width:0;padding:12px}
+.editor-field small,.editor-visibility small{display:block;color:var(--muted);font-size:11px;line-height:1.45;margin-top:6px}
+.editor-field textarea{min-height:78px}
+.editor-visibility{padding:14px 0}
+.editor-visibility .checkline{margin:0;align-items:center}
+.editor-visibility .checkline strong{display:block;color:var(--gold2);font-size:13px}
+.editor-visibility .checkline small{margin-top:3px}
+.editor-group .variant-editor{margin:0}
+.editor-group .variant-editor-head{align-items:center}
+.editor-group .variant-editor-head strong{color:var(--gold2);font-size:13px}
+.product-modal-actions{position:sticky;bottom:-1px;padding:13px 0 2px;margin-top:0;background:linear-gradient(180deg,rgba(21,13,18,.94),#150d12 35%);border-top:1px solid var(--line);z-index:3}
+.product-modal-actions .btn:last-child{min-width:185px}
+@media(max-width:600px){
+ .product-modal-card{width:100%;max-height:96vh;padding:16px 15px}
+ .product-modal-card .modal-head h2{font-size:21px}
+ .editor-group{padding:14px 0}
+ .editor-group-title{align-items:flex-start;gap:9px}
+ .editor-group-title h3{font-size:16px}
+ .editor-grid{grid-template-columns:1fr;gap:12px}
+ .editor-field.wide{grid-column:auto}
+ .editor-field .field{padding:12px}
+ .editor-group .variant-editor-head{align-items:flex-start;flex-direction:column}
+ .editor-group .variant-editor-head .btn{width:100%}
+ .product-modal-actions{gap:8px}
+ .product-modal-actions .btn{flex:1;padding:11px 8px}
+ .product-modal-actions .btn:last-child{min-width:0}
+}
 </style>
 </head>
 <body>
@@ -243,34 +286,42 @@ details.product-form-section{padding:0}
 <div id="productModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
  <div class="modal-card product-modal-card">
   <div class="modal-head"><div><div class="eyebrow">VELTARO WATCHES</div><h2 id="modalTitle">Ajouter un produit</h2><div class="muted">3 informations pour commencer. Les autres sont facultatives.</div></div><button class="close" id="closeModal" aria-label="Fermer">×</button></div>
-  <form id="productForm">
+  <form id="productForm" class="product-editor-form">
    <input type="hidden" id="productId">
-   <section class="product-quick-fields">
-    <div class="quick-field"><label for="pName">1. Nom de la montre *</label><input class="field" id="pName" required maxlength="120" placeholder="Ex. Veltaro Classic Gold" autocomplete="off"></div>
-    <div class="quick-field"><label for="pPrice">2. Prix (MAD) *</label><input class="field" id="pPrice" type="number" min="0" step="0.01" required placeholder="Ex. 899" inputmode="decimal"></div>
-    <div class="quick-field"><label for="pImage">3. Photo du produit</label><input class="field" id="pImage" type="url" placeholder="Collez le lien direct de la photo"><div class="muted">Lien direct JPG, PNG ou WebP.</div></div>
+   <section class="editor-group">
+    <div class="editor-group-title"><span class="editor-icon">⌚</span><div><h3>Informations du produit</h3><p>Nom, catégorie et collection de la montre.</p></div></div>
+    <div class="editor-grid">
+     <div class="editor-field wide"><label for="pName">Nom du produit *</label><input class="field" id="pName" required maxlength="120" placeholder="Ex. Veltaro Classic Gold" autocomplete="off"></div>
+     <div class="editor-field"><label for="pCategory">Catégorie *</label><input class="field" id="pCategory" maxlength="80" placeholder="Ex. Montres, Bracelets"></div>
+     <div class="editor-field"><label for="pGender">Collection *</label><select class="field" id="pGender"><option value="unisex">Unisexe</option><option value="homme">Homme</option><option value="femme">Femme</option></select></div>
+    </div>
    </section>
-   <details class="product-form-section advanced-details" id="advancedFields">
-    <summary><span class="summary-copy"><strong>Autres détails (facultatif)</strong><small>Catégorie, collection, stock, réduction et description.</small></span><span class="summary-action">Afficher <span aria-hidden="true">＋</span></span></summary>
-    <div class="details-content form-grid">
-     <div><label for="pCategory">Catégorie</label><input class="field" id="pCategory" maxlength="80" placeholder="Ex. Montres ou Bracelets"></div>
-     <div><label for="pGender">Collection</label><select class="field" id="pGender"><option value="unisex">Unisexe</option><option value="homme">Homme</option><option value="femme">Femme</option></select></div>
-     <div><label for="pStock">Stock disponible</label><input class="field" id="pStock" type="number" min="0" step="1" value="0"></div>
-     <div><label for="pDiscount">Réduction (%)</label><input class="field" id="pDiscount" type="number" min="0" max="100" step="0.01" value="0" placeholder="0"></div>
-     <div class="full"><label for="pSku">Référence SKU</label><input class="field" id="pSku" maxlength="60" placeholder="Facultatif"></div>
-     <div class="full"><label for="pDescription">Description</label><textarea class="field" id="pDescription" rows="3" style="width:100%;resize:vertical" placeholder="Description facultative…"></textarea></div>
-     <div class="full"><label class="checkline"><input id="pActive" type="checkbox" checked> Produit actif et visible sur la boutique</label></div>
+   <section class="editor-group">
+    <div class="editor-group-title"><span class="editor-icon">◈</span><div><h3>Prix et stock</h3><p>Définissez le prix de vente et les quantités disponibles.</p></div></div>
+    <div class="editor-grid">
+     <div class="editor-field"><label for="pPrice">Prix (MAD) *</label><input class="field" id="pPrice" type="number" min="0" step="0.01" required placeholder="Ex. 899" inputmode="decimal"></div>
+     <div class="editor-field"><label for="pDiscount">Réduction (%)</label><input class="field" id="pDiscount" type="number" min="0" max="100" step="0.01" value="0" placeholder="0"></div>
+     <div class="editor-field" id="baseStockField"><label for="pStock">Stock disponible (unités)</label><input class="field" id="pStock" type="number" min="0" step="1" value="0"><small>Si le produit a plusieurs couleurs, le stock se définit pour chaque couleur.</small></div>
+     <div class="editor-field"><label for="pSku">Référence SKU</label><input class="field" id="pSku" maxlength="60" placeholder="Référence interne (facultatif)"></div>
     </div>
-   </details>
-   <details class="product-form-section variant-details" id="variantDetails">
-    <summary><span class="summary-copy"><strong>Le produit existe en plusieurs couleurs ?</strong><small>Ajoutez une photo et un stock pour chaque couleur.</small></span><span class="summary-action">Ajouter <span aria-hidden="true">＋</span></span></summary>
-    <div class="details-content">
-     <div class="variant-editor">
-      <div class="variant-editor-head"><div><label>Couleurs du produit</label><div class="muted">Chaque couleur peut avoir sa propre photo et quantité.</div></div><button class="btn secondary" id="addVariantBtn" type="button">＋ Ajouter une couleur</button></div>
-      <div id="variantRows"></div>
-     </div>
+   </section>
+   <section class="editor-group">
+    <div class="editor-group-title"><span class="editor-icon">▧</span><div><h3>Photos et description</h3><p>Présentez clairement le produit à vos clients.</p></div></div>
+    <div class="editor-grid">
+     <div class="editor-field wide"><label for="pImage">Photo principale</label><input class="field" id="pImage" type="url" placeholder="Collez le lien direct de la photo"><small>Utilisez un lien direct JPG, PNG ou WebP.</small></div>
+     <div class="editor-field wide"><label for="pDescription">Description</label><textarea class="field" id="pDescription" rows="3" style="width:100%;resize:vertical" placeholder="Matière, dimensions, mouvement, détails…"></textarea></div>
     </div>
-   </details>
+   </section>
+   <section class="editor-group" id="variantDetails">
+    <div class="editor-group-title"><span class="editor-icon">✦</span><div><h3>Couleurs et variantes</h3><p>Pour un modèle disponible en plusieurs couleurs, ajoutez chaque variante avec sa photo et son stock.</p></div></div>
+    <div class="variant-editor">
+     <div class="variant-editor-head"><div><strong>Variantes du produit</strong><div class="muted">Cette étape est facultative si la montre existe en une seule couleur.</div></div><button class="btn secondary" id="addVariantBtn" type="button">＋ Ajouter une couleur</button></div>
+     <div id="variantRows"></div>
+    </div>
+   </section>
+   <section class="editor-group editor-visibility">
+    <label class="checkline"><input id="pActive" type="checkbox" checked> <span><strong>Produit actif</strong><small>Le produit sera visible sur la boutique.</small></span></label>
+   </section>
    <div id="formNotice" aria-live="polite"></div>
    <div class="modal-actions product-modal-actions"><button type="button" class="btn secondary" id="cancelModal">Annuler</button><button type="submit" class="btn" id="saveProductBtn">Enregistrer le produit</button></div>
   </form>
@@ -515,8 +566,6 @@ function openModal(product){
  $("pStock").value=variantDraft.length?0:(product?.stock??0);
  $("baseStockField").querySelector("label").textContent=variantDraft.length?"Stock général (désactivé avec les couleurs)":"Stock (unités) — produit sans variantes";
  renderVariantRows();
- $("variantDetails").open=variantDraft.length>0;
- $("advancedFields").open=Boolean(product&&(product.category||product.gender&&product.gender!=="unisex"||product.stock||product.sku||Number(product.discount||0)>0||product.description||product.is_active===false));
  $("productModal").classList.remove("hidden");$("pName").focus();
 }
 function closeModal(){$("productModal").classList.add("hidden")}
