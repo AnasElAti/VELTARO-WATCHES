@@ -258,8 +258,12 @@ function renderAnalytics(){
 
 function renderStats(){
  const active=products.filter(p=>p.is_active===true);
- const low=active.filter(p=>p.stock!==null&&p.stock!==undefined&&p.stock!==""&&Number.isFinite(Number(p.stock))&&Number(p.stock)<=5);
- const value=products.reduce((sum,p)=>sum+Number(p.price||0)*Number(p.stock||0),0);
+ const stockUnits=p=>{
+  const variants=Array.isArray(p.variants)?p.variants.filter(v=>v&&v.is_active!==false):[];
+  return variants.length?variants.reduce((sum,v)=>sum+Number(v.stock||0),0):p.stock;
+ };
+ const low=active.filter(p=>stockUnits(p)!==null&&stockUnits(p)!==undefined&&stockUnits(p)!==""&&Number(stockUnits(p))<=5);
+ const value=products.reduce((sum,p)=>sum+Number(p.price||0)*Number(stockUnits(p)||0),0);
  $("totalProducts").textContent=products.length;
  $("activeProducts").textContent=active.length;
  $("lowStock").textContent=low.length;
