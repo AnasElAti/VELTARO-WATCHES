@@ -551,6 +551,9 @@ $("productForm").addEventListener("submit",async e=>{
  if(id&&!(previousProduct?.variants||[]).length&&variants.length&&openOrders.some(order=>(Array.isArray(order.items)?order.items:[]).some(item=>String(item.product_id||"")===String(id)))){
   message("formNotice","Terminez ou annulez les commandes en cours de ce produit avant d'activer les couleurs.");return;
  }
+ if(id&&(previousProduct?.variants||[]).length&&!variants.length&&openOrders.some(order=>(Array.isArray(order.items)?order.items:[]).some(item=>String(item.product_id||"")===String(id)&&item.variant_id))){
+  message("formNotice","Terminez ou annulez les commandes en cours avec une couleur avant de retirer toutes les couleurs.");return;
+ }
  const removedVariantIds=(previousProduct?.variants||[]).filter(old=>!variants.some(v=>v.id===old.id)).map(v=>String(v.id));
  const blockedRemoval=removedVariantIds.some(variantId=>openOrders.some(order=>(Array.isArray(order.items)?order.items:[]).some(item=>String(item.variant_id||"")===variantId)));
  if(blockedRemoval){message("formNotice","Impossible de supprimer une couleur utilisée par une commande en cours. Terminez ou annulez cette commande avant de retirer la couleur.");return}
