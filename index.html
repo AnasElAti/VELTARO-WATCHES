@@ -878,6 +878,70 @@ html[dir="rtl"] .gender-photo{left:0;right:auto}
 .variant-options{display:flex;flex-wrap:wrap;gap:12px;margin-top:13px}.variant-option{display:flex;align-items:center;gap:8px;padding:8px 11px;border:1px solid var(--line);border-radius:30px;background:#120c0e;color:var(--cream);font-size:12px}.variant-option>span{width:19px;height:19px;border-radius:50%;background:var(--variant-color);border:1px solid #ffffff55;box-shadow:0 0 0 1px #000}.variant-option.active{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}.variant-option small{font-size:12px}
 
 
+/* VELTARO category navigation refinement */
+.collection-tools .collection-subnav{
+  display:none;
+  flex-wrap:nowrap;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+  width:100%;
+  max-width:1000px;
+  margin:0 auto 20px;
+  padding:3px 2px 9px;
+  overflow-x:auto;
+  overflow-y:hidden;
+  scrollbar-width:thin;
+  scrollbar-color:#800020 transparent;
+  -webkit-overflow-scrolling:touch;
+}
+.collection-tools .collection-subnav.visible{display:flex}
+.collection-tools .collection-subnav button{
+  flex:0 0 auto;
+  min-height:42px;
+  padding:0 19px;
+  border:1px solid #68404a;
+  border-radius:999px;
+  background:linear-gradient(145deg,#21131a,#120c10);
+  color:#e9d9c6;
+  font:500 12px/1.2 inherit;
+  letter-spacing:.35px;
+  white-space:nowrap;
+  cursor:pointer;
+  transition:background .22s ease,border-color .22s ease,color .22s ease,transform .22s ease,box-shadow .22s ease;
+}
+.collection-tools .collection-subnav button:hover{
+  border-color:var(--gold);
+  color:#fff;
+  transform:translateY(-1px);
+}
+.collection-tools .collection-subnav button.active{
+  background:linear-gradient(115deg,#800020,#570016);
+  border-color:var(--gold);
+  color:#fff;
+  box-shadow:0 5px 16px #80002045,inset 0 0 0 1px #d5ad6840;
+}
+.collection-tools .collection-subnav button:focus-visible{
+  outline:2px solid var(--gold);
+  outline-offset:3px;
+}
+@media(max-width:720px){
+  .collection-tools .collection-subnav{
+    justify-content:flex-start;
+    gap:8px;
+    margin-bottom:15px;
+    padding:2px 1px 9px;
+  }
+  .collection-tools .collection-subnav button{
+    min-height:39px;
+    padding:0 15px;
+    font-size:11px;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  .collection-tools .collection-subnav button{transition:none}
+}
+
 /* VELTARO collection filters — aligned desktop and mobile layout */
 .collection-tools{width:min(100% - 32px,1180px);margin:0 auto 34px}
 .collection-tools .search-wrap{width:min(100%,680px);max-width:none;margin:0 auto 22px}
@@ -935,10 +999,9 @@ html[dir="rtl"] .gender-photo{left:0;right:auto}
 <button class="gender-card" type="button" data-gender="homme" onclick="selectGender('homme')" aria-label="Discover the men's collection"><span class="gender-kicker">Collection</span><strong>Hommes</strong><span class="gender-cta">Découvrir <span aria-hidden="true">→</span></span><img class="gender-photo" src="https://images.pexels.com/photos/7519019/pexels-photo-7519019.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=900" alt="Men’s luxury fashion collection" loading="lazy"></button>
 <button class="gender-card" type="button" data-gender="femme" onclick="selectGender('femme')" aria-label="Discover the women's collection"><span class="gender-kicker">Collection</span><strong>Femmes</strong><span class="gender-cta">Découvrir <span aria-hidden="true">→</span></span><img class="gender-photo" src="assets/femme-editorial.jpg" alt="Women’s luxury fashion collection" loading="lazy"></button></div>
 <div class="collection-benefits" aria-label="Store benefits"><div class="collection-benefit"><span class="benefit-mark" aria-hidden="true">✦</span><b>SECURE ORDERING</b><span>Simple WhatsApp checkout</span></div><div class="collection-benefit"><span class="benefit-mark" aria-hidden="true">◈</span><b>CASH ON DELIVERY</b><span>Pay when your order arrives</span></div><div class="collection-benefit"><span class="benefit-mark" aria-hidden="true">✧</span><b>PERSONAL SELECTION</b><span>Watches &amp; accessories</span></div></div>
-<div class="collection-subnav" id="collection-subnav" aria-label="Collection categories"></div>
 <div class="collection-tools locked">
+<div class="collection-subnav" id="collection-subnav" aria-label="Collection categories"></div>
 <div class="search-wrap"><input id="product-search" type="search" placeholder="Search watches..." aria-label="Search watches" oninput="filterProducts()"></div>
-<div class="category-chips" id="category-chips"><button class="category-chip active" data-category="all">All watches</button></div>
 <div class="filter-row">
 <select class="filter-control" id="brand-filter" aria-label="Filter by brand" onchange="filterProducts()"><option value="all">All brands</option></select>
 <select class="filter-control" id="color-filter" aria-label="Filter by color" onchange="filterProducts()"><option value="all">All colors</option></select>
