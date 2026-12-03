@@ -710,6 +710,34 @@ html[dir="rtl"] .gender-photo{left:0;right:auto}
 }
 @media(max-width:380px){.gender-card{min-height:180px;padding:17px 12px}.gender-card .gender-kicker{font-size:13px}.gender-card strong{font-size:23px}.gender-card .gender-cta{font-size:12px;padding:9px 12px}}
 
+
+/* COMPACT HERO — balanced on desktop and mobile */
+@media (min-width:721px){
+  .hero{min-height:min(760px,calc(100svh - 90px));padding:42px 4.2% 78px}
+  .hero-visual{height:min(560px,64vh)}
+  .hero-benefits{bottom:24px}
+  .hero-dots{bottom:26px}
+}
+@media (max-width:720px){
+  .hero{min-height:0;padding:30px 6% 88px;row-gap:0}
+  .eyebrow{font-size:13px;letter-spacing:2.5px;margin-bottom:16px}
+  .eyebrow:after{width:105px;height:2px;margin-top:10px}
+  .hero h1{font-size:clamp(42px,12vw,62px);line-height:.94;margin-bottom:14px}
+  .hero-copy p{font-size:19px;line-height:1.25;margin-bottom:18px}
+  .shop-now{padding:13px 27px;font-size:16px;gap:13px}
+  .shop-now span{font-size:22px}
+  .hero-visual{height:225px;grid-row:2;margin-top:0}
+  .hero-watch{max-height:225px;width:min(100%,330px)}
+  .hero-benefits{bottom:16px;left:5%;right:5%;gap:5px;font-size:9px}
+  .benefit{gap:4px}
+  .benefit svg{width:22px;height:22px}
+}
+@media (max-width:380px){
+  .hero{padding-top:24px;padding-bottom:82px}
+  .hero-visual{height:195px}
+  .hero-watch{max-height:195px}
+}
+
 </style>
 </head>
 <body>
