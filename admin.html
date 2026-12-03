@@ -699,8 +699,9 @@ $("productsBody").addEventListener("click",async e=>{
   }
  }
 });
+$("saveAndAddBtn").addEventListener("click",()=>{saveAndAddAnother=true;$("productForm").requestSubmit()});
 $("productForm").addEventListener("submit",async e=>{
- e.preventDefault();const productName=$("pName").value.trim();if(!productName){message("formNotice","Le nom du produit est obligatoire.");$("pName").focus();return}const price=Number($("pPrice").value),discount=Number($("pDiscount").value||0),stock=Number($("pStock").value||0);
+ e.preventDefault();const keepAdding=saveAndAddAnother&&!$("productId").value;saveAndAddAnother=false;const productName=$("pName").value.trim();if(!productName){message("formNotice","Le nom du produit est obligatoire.");$("pName").focus();return}const price=Number($("pPrice").value),discount=Number($("pDiscount").value||0),stock=Number($("pStock").value||0);
  if(!Number.isFinite(price)||price<0||discount<0||discount>100||stock<0||!Number.isInteger(stock)){message("formNotice","Vérifiez le prix, la réduction et le stock.");return}
  const rawImage=$("pImage").value.trim();
  if(rawImage&&!imageURL(rawImage)){message("formNotice","Le lien de l'image doit commencer par https:// ou http://");return}
@@ -723,12 +724,13 @@ $("productForm").addEventListener("submit",async e=>{
  try {
   const result=id?await supabase.from("products").update(payload).eq("id",id):await supabase.from("products").insert(payload);
   if(result.error){message("formNotice",result.error.code==="23505"?"Cette référence SKU existe déjà.":"Enregistrement impossible. Vérifiez les champs et les autorisations.");return}
-  closeModal();await loadProducts();
+  await loadProducts();
+  if(keepAdding){openModal(null);message("formNotice","Produit enregistré. Vous pouvez ajouter le suivant.",true)}else closeModal();
  } catch(error) {
   console.error("VELTARO admin save:",error);
   message("formNotice","Connexion interrompue. Vérifiez votre réseau puis réessayez.");
  } finally {
-  $("saveProductBtn").disabled=false;$("saveProductBtn").textContent="Enregistrer";
+  $("saveProductBtn").disabled=false;$("saveAndAddBtn").disabled=false;$("saveProductBtn").textContent="Enregistrer le produit";saveAndAddAnother=false;
  }
 });
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeModal();closeOrderModal()}});
