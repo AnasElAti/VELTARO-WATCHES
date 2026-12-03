@@ -806,6 +806,12 @@ html[dir="rtl"] .gender-photo{left:0;right:auto}
 @media(prefers-reduced-motion:reduce){.hero-watch{transition:none!important}.hero-dots button{transition:none!important}}
 
 
+/* VELTARO CHECKOUT + TRACKING POLISH */
+.tracking-step.completed{border-color:#b68a4c;color:#e6c98e;background:#b68a4c12}
+.checkout-card select{color-scheme:dark;-webkit-appearance:none;appearance:none;background-color:#0b080a!important;color:#fff4e8!important;border:1px solid #604333}
+.checkout-card select option{background:#160d12;color:#fff4e8}
+.checkout-card input,.checkout-card textarea{color-scheme:dark;background-color:#0b080a!important;color:#fff4e8!important}
+
 /* VELTARO DESKTOP CART REFINEMENT */
 @media(min-width:721px){
  .cart-overlay{align-items:center;justify-content:flex-end;padding:22px 24px}
@@ -1287,7 +1293,8 @@ function openOrderTracking(){
    const {data,error}=await getSupabaseClient().rpc("track_customer_order",{p_order_number:values.order_number.trim(),p_phone:values.phone.trim()});if(error)throw error;
    if(!data){result.textContent="We could not find an order matching those details.";return;}
    const steps=[["new","Order received"],["confirmed","Confirmed"],["shipped","Shipped"],["delivered","Delivered"]],status=data.status;
-   result.innerHTML='<strong>'+escapeHTML(data.order_number)+'</strong><br>'+escapeHTML(data.city)+' · '+formatMoney(data.total)+'<div class="tracking-steps">'+steps.map(([key,label])=>'<div class="tracking-step '+(key===status?'current':'')+'">'+(key===status?'● ':'○ ')+label+'</div>').join("")+(status==="cancelled"?'<div class="tracking-step current">Order cancelled</div>':"")+'</div><p style="margin-top:10px">Last update: '+escapeHTML(new Date(data.updated_at).toLocaleString())+'</p>';
+   const currentStep=steps.findIndex(([key])=>key===status);
+   result.innerHTML='<strong>'+escapeHTML(data.order_number)+'</strong><br>'+escapeHTML(data.city)+' · '+formatMoney(data.total)+'<div class="tracking-steps">'+steps.map(([key,label],index)=>{const completed=status==="cancelled"?index===0:index<currentStep;const current=key===status;return '<div class="tracking-step '+(completed?'completed':current?'current':'')+'">'+(completed?'✓ ':current?'● ':'○ ')+label+'</div>'}).join("")+(status==="cancelled"?'<div class="tracking-step current">Order cancelled</div>':"")+'</div><p style="margin-top:10px">Last update: '+escapeHTML(new Date(data.updated_at).toLocaleString())+'</p>'
   }catch(error){console.error("VELTARO tracking:",error);result.textContent="Tracking is temporarily unavailable. Please try again."}
   finally{button.disabled=false;}
  });
