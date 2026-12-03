@@ -1007,6 +1007,59 @@ html[dir="rtl"] .gender-photo{left:0;right:auto}
 @media(prefers-reduced-motion:reduce){
   .product.motion-reveal,.section-heading.motion-reveal,.gender-selector.motion-reveal,.collection-benefits.motion-reveal,.about-contact>div.motion-reveal{opacity:1!important;transform:none!important;transition:none!important}
 }
+
+/* VELTARO FULL-SITE MOTION — cohesive entrance, navigation and modal transitions */
+@keyframes veltaroHeaderIn{from{opacity:0;transform:translateY(-14px)}to{opacity:1;transform:translateY(0)}}
+@keyframes veltaroHeroBenefitIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@keyframes veltaroModalCardIn{from{opacity:0;transform:translate3d(0,18px,0) scale(.975)}to{opacity:1;transform:translate3d(0,0,0) scale(1)}}
+@keyframes veltaroGlowPulse{0%,100%{opacity:.55;transform:scale(.96)}50%{opacity:.9;transform:scale(1.04)}}
+@keyframes veltaroLineSweep{0%{transform:translateX(-120%)}100%{transform:translateX(240%)}}
+.site-header{animation:veltaroHeaderIn .65s cubic-bezier(.2,.7,.2,1) both}
+.main-nav .nav-link{position:relative;transition:color .25s ease,transform .25s ease}
+.main-nav .nav-link:after{content:"";position:absolute;left:50%;right:50%;bottom:3px;height:1px;background:var(--gold2);transition:left .25s ease,right .25s ease}
+.main-nav .nav-link:hover{transform:translateY(-2px);color:var(--gold2)}
+.main-nav .nav-link:hover:after,.main-nav .nav-link.active:after{left:12%;right:12%}
+.header-actions .icon-button{transition:transform .25s ease,color .25s ease}
+.header-actions .icon-button:hover{transform:translateY(-2px) scale(1.04);color:#fff0c8}
+.hero-benefits .benefit{animation:veltaroHeroBenefitIn .6s ease both}
+.hero-benefits .benefit:nth-child(2){animation-delay:.12s}
+.hero-benefits .benefit:nth-child(3){animation-delay:.24s}
+.hero-benefits .benefit svg{transition:transform .3s ease,filter .3s ease}
+.hero-benefits .benefit:hover svg{transform:translateY(-4px) rotate(-4deg);filter:drop-shadow(0 0 7px #d5ad6877)}
+.hero-glow{animation:veltaroGlowPulse 7s ease-in-out infinite}
+.gender-card{transition:transform .35s cubic-bezier(.2,.7,.2,1),border-color .3s ease,box-shadow .35s ease}
+.gender-card .gender-photo{transition:transform .65s cubic-bezier(.2,.7,.2,1),opacity .4s ease}
+.gender-card:hover .gender-photo{transform:scale(1.055)}
+.collection-subnav button{position:relative;overflow:hidden;transition:color .25s ease,background .25s ease,border-color .25s ease,transform .25s ease}
+.collection-subnav button:hover{transform:translateY(-2px)}
+.collection-subnav button:active{transform:scale(.97)}
+.search-wrap input,.filter-control,.language-picker select{transition:border-color .25s ease,box-shadow .25s ease,background-color .25s ease}
+.filter-panel{transform-origin:top center;animation:veltaroModalCardIn .28s ease both}
+.collection-benefit{transition:transform .3s ease,border-color .3s ease,box-shadow .3s ease}
+.collection-benefit:hover{transform:translateY(-4px);border-color:var(--gold);box-shadow:0 12px 26px #0006,0 0 16px #80002030}
+.social-links a{transition:transform .25s ease,color .25s ease,filter .25s ease}
+.social-links a:hover{transform:translateY(-4px) scale(1.06);filter:drop-shadow(0 5px 9px #d5ad6844)}
+.site-footer a{transition:color .2s ease}
+.site-footer a:hover{color:#fff0c8}
+.cart-overlay.open .cart-panel{box-shadow:0 20px 70px #000c,0 0 28px #80002028}
+.checkout-overlay,.tracking-overlay,.order-confirm-overlay{animation:veltaroOverlayIn .25s ease both}
+.checkout-card,.tracking-card,.order-confirm-card{animation:veltaroModalCardIn .42s cubic-bezier(.2,.7,.2,1) both}
+.order-confirm-mark{animation:veltaroPhotoReveal .5s ease .12s both}
+.back-to-top{transition:opacity .25s ease,visibility .25s ease,transform .25s ease,box-shadow .25s ease}
+.back-to-top.visible:hover{transform:translateY(-4px);box-shadow:0 12px 28px #000a,0 0 16px #80002055}
+.product-image{overflow:hidden}
+.product-image:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(110deg,transparent 35%,#ffffff0a 50%,transparent 65%);transform:translateX(-120%);transition:transform .8s ease}
+.product:hover .product-image:after{transform:translateX(120%)}
+@media(max-width:720px){
+ .site-header{animation-duration:.45s}
+ .hero-benefits .benefit{animation-duration:.45s}
+ .gender-card:hover{transform:none}
+ .social-links a:active{transform:scale(.94)}
+}
+@media(prefers-reduced-motion:reduce){
+ .site-header,.hero-benefits .benefit,.hero-glow,.filter-panel,.checkout-overlay,.tracking-overlay,.order-confirm-overlay,.checkout-card,.tracking-card,.order-confirm-card,.order-confirm-mark{animation:none!important}
+ .main-nav .nav-link,.header-actions .icon-button,.hero-benefits .benefit svg,.gender-card,.gender-card .gender-photo,.collection-subnav button,.collection-benefit,.social-links a,.back-to-top,.product-image:after{transition:none!important}
+}
 </style>
 </head>
 <body>
@@ -2155,7 +2208,7 @@ function initStorefrontLanguage() {
 
 /* VELTARO PREMIUM MOTION — reveal content as it enters the viewport */
 function initVeltaroMotion(){
-  const selectors=".section-heading,.gender-card,.collection-benefit,.product,.about-contact > div";
+  const selectors=".section-heading,.gender-card,.collection-benefit,.product,.about-contact > div,.hero-benefits .benefit,.collection-subnav button,.site-footer nav,.recent-card";
   const reduced=window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   if(reduced){document.querySelectorAll(selectors).forEach(el=>el.classList.add("is-visible"));return;}
   if(!("IntersectionObserver" in window)){document.querySelectorAll(selectors).forEach(el=>el.classList.add("is-visible"));return;}
