@@ -188,6 +188,12 @@ details.product-form-section{padding:0}
  .product-modal-actions .btn{flex:1;padding:11px 8px}
  .product-modal-actions .btn:last-child{min-width:0}
 }
+
+/* PRODUCT ENTRY SHORTCUTS */
+.product-modal-actions{flex-wrap:wrap}
+.product-modal-actions #saveAndAddBtn{margin-right:auto}
+.product-modal-actions #saveAndAddBtn{border-color:rgba(213,173,104,.55);color:var(--gold2)}
+@media(max-width:600px){.product-modal-actions #saveAndAddBtn{flex-basis:100%;order:3}.product-modal-actions #cancelModal{order:1}.product-modal-actions #saveProductBtn{order:2}}
 </style>
 </head>
 <body>
@@ -285,7 +291,7 @@ details.product-form-section{padding:0}
 </div>
 <div id="productModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
  <div class="modal-card product-modal-card">
-  <div class="modal-head"><div><div class="eyebrow">VELTARO WATCHES</div><h2 id="modalTitle">Ajouter un produit</h2><div class="muted">3 informations pour commencer. Les autres sont facultatives.</div></div><button class="close" id="closeModal" aria-label="Fermer">×</button></div>
+  <div class="modal-head"><div><div class="eyebrow">VELTARO WATCHES</div><h2 id="modalTitle">Ajouter un produit</h2><div class="muted">Remplissez les informations, puis enregistrez. Vous pouvez aussi dupliquer un modèle existant.</div></div><button class="close" id="closeModal" aria-label="Fermer">×</button></div>
   <form id="productForm" class="product-editor-form">
    <input type="hidden" id="productId">
    <section class="editor-group">
@@ -323,7 +329,7 @@ details.product-form-section{padding:0}
     <label class="checkline"><input id="pActive" type="checkbox" checked> <span><strong>Produit actif</strong><small>Le produit sera visible sur la boutique.</small></span></label>
    </section>
    <div id="formNotice" aria-live="polite"></div>
-   <div class="modal-actions product-modal-actions"><button type="button" class="btn secondary" id="cancelModal">Annuler</button><button type="submit" class="btn" id="saveProductBtn">Enregistrer le produit</button></div>
+   <div class="modal-actions product-modal-actions"><button type="button" class="btn secondary" id="cancelModal">Annuler</button><button type="button" class="btn secondary" id="saveAndAddBtn">＋ Enregistrer et ajouter un autre</button><button type="submit" class="btn" id="saveProductBtn">Enregistrer le produit</button></div>
   </form>
  </div>
 </div>
@@ -339,7 +345,7 @@ const $=id=>document.getElementById(id);
 const money=n=>new Intl.NumberFormat("fr-MA",{style:"currency",currency:"MAD",maximumFractionDigits:2}).format(Number(n)||0);
 const escapeHTML=value=>String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
 const imageURL=value=>{try{const u=new URL(value);return ["http:","https:"].includes(u.protocol)?u.href:""}catch{return ""}};
-let supabase=null,products=[],orders=[],variantDraft=[];
+let supabase=null,products=[],orders=[],variantDraft=[],saveAndAddAnother=false;
 function message(target,text,ok=false){$(target).innerHTML=text?'<div class="notice '+(ok?'success':'')+'">'+escapeHTML(text)+'</div>':""}
 function showLogin(){ $("loginView").classList.remove("hidden");$("dashboard").classList.add("hidden");$("logoutBtn").classList.add("hidden");$("userEmail").textContent=""; }
 function showDashboard(user){$("loginView").classList.add("hidden");$("dashboard").classList.remove("hidden");$("logoutBtn").classList.remove("hidden");$("userEmail").textContent=user.email||"Administrateur";loadProducts();loadOrders();loadShippingZonesAdmin();loadReviewsAdmin();}
@@ -486,7 +492,7 @@ function renderProducts(){
   const stockState=!stockTracked?"untracked":stockNumber<=0?"out":stockNumber<=5?"low":"ok";
   const stockText=variants.length?variants.length+" couleur(s) · "+stockNumber+" unité(s)":!stockTracked?"Non suivi":stockState==="out"?"Rupture":stockState==="low"?"Faible · "+stockNumber:"En stock · "+stockNumber;
   const stockLabel='<span class="stock-chip" data-stock="'+stockState+'">'+escapeHTML(stockText)+'</span>';
-  return '<tr><td><div class="prod">'+(src?'<img class="thumb" src="'+escapeHTML(src)+'" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'">':'<div class="thumb"></div>')+'<div><div class="prod-name">'+escapeHTML(p.name)+'</div><div class="muted">'+escapeHTML(p.sku||"Sans SKU")+'</div></div></div></td><td>'+escapeHTML(p.category||"—")+'</td><td><span class="pill">'+escapeHTML(({homme:"Homme",femme:"Femme",unisex:"Unisexe"})[p.gender]||"Unisexe")+'</span></td><td>'+money(p.price)+'</td><td>'+stockLabel+'</td><td><span class="pill '+(p.is_active?"":"off")+'">'+(p.is_active?"Actif":"Désactivé")+'</span></td><td><div class="row-actions"><button class="small-btn" data-edit="'+p.id+'">Modifier</button><button class="small-btn" data-toggle="'+p.id+'">'+(p.is_active?"Désactiver":"Activer")+'</button><button class="small-btn danger" type="button" data-delete="'+p.id+'" aria-label="Supprimer '+escapeHTML(p.name)+'">Supprimer</button></div></td></tr>';
+  return '<tr><td><div class="prod">'+(src?'<img class="thumb" src="'+escapeHTML(src)+'" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'">':'<div class="thumb"></div>')+'<div><div class="prod-name">'+escapeHTML(p.name)+'</div><div class="muted">'+escapeHTML(p.sku||"Sans SKU")+'</div></div></div></td><td>'+escapeHTML(p.category||"—")+'</td><td><span class="pill">'+escapeHTML(({homme:"Homme",femme:"Femme",unisex:"Unisexe"})[p.gender]||"Unisexe")+'</span></td><td>'+money(p.price)+'</td><td>'+stockLabel+'</td><td><span class="pill '+(p.is_active?"":"off")+'">'+(p.is_active?"Actif":"Désactivé")+'</span></td><td><div class="row-actions"><button class="small-btn" data-edit="'+p.id+'">Modifier</button><button class="small-btn" data-duplicate="'+p.id+'">Dupliquer</button><button class="small-btn" data-toggle="'+p.id+'">'+(p.is_active?"Désactiver":"Activer")+'</button><button class="small-btn danger" type="button" data-delete="'+p.id+'" aria-label="Supprimer '+escapeHTML(p.name)+'">Supprimer</button></div></td></tr>';
  }).join("");
 }
 async function loadProducts(){
@@ -554,7 +560,7 @@ function openOrderDetails(order){
  $("orderStatus").focus();
 }
 function openModal(product){
- $("productForm").reset();message("formNotice","");$("productId").value=product?.id||"";
+ saveAndAddAnother=false;$("productForm").reset();message("formNotice","");$("productId").value=product?.id||"";
  $("modalTitle").textContent=product?"Modifier le produit":"Ajouter un produit";
  $("pName").value=product?.name||"";$("pSku").value=product?.sku||"";
  $("pCategory").value=product?.category||"";$("pGender").value=product?.gender||"unisex";$("pPrice").value=product?.price??"";
@@ -663,8 +669,9 @@ $("productModal").addEventListener("click",e=>{if(e.target===$("productModal"))c
 $("refreshBtn").addEventListener("click",loadProducts);
 $("searchProducts").addEventListener("input",renderProducts);
 $("productsBody").addEventListener("click",async e=>{
- const edit=e.target.closest("[data-edit]");const toggle=e.target.closest("[data-toggle]");const del=e.target.closest("[data-delete]");
+ const edit=e.target.closest("[data-edit]");const duplicate=e.target.closest("[data-duplicate]");const toggle=e.target.closest("[data-toggle]");const del=e.target.closest("[data-delete]");
  if(edit){const p=products.find(x=>x.id===edit.dataset.edit);if(p)openModal(p)}
+ if(duplicate){const p=products.find(x=>x.id===duplicate.dataset.duplicate);if(p){const copy={...p,id:null,sku:"",variants:Array.isArray(p.variants)?p.variants.map(v=>({...v,id:crypto.randomUUID()})):[]};openModal(copy);$("modalTitle").textContent="Dupliquer le produit";$("pName").focus();}}
  if(del){
   const p=products.find(x=>x.id===del.dataset.delete);if(!p)return;
   const confirmed=window.confirm('Supprimer définitivement le produit « '+p.name+' » ? Cette action est irréversible. Les anciennes commandes restent conservées.');
