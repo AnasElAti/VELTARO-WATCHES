@@ -905,7 +905,7 @@ html[dir="rtl"] .gender-photo{left:0;right:auto}
 <section class="about-contact"><div id="about"><h2>About VELTARO</h2><p>Timeless design. Distinctive character. Discover watches selected to complement your style and make every moment count.</p></div><div id="contact"><h2>Contact</h2><p>Questions about a watch or an order? Contact our team directly through WhatsApp and we will be happy to help.</p><a class="shop-now contact-cta" href="https://wa.me/212642435831?text=Hello%20VELTARO%20WATCHES%2C%20I%20have%20a%20question." target="_blank" rel="noopener noreferrer">Chat with us <span>→</span></a></div></section>
 </main>
 <footer class="site-footer"><strong>VELTARO WATCHES</strong><p>Timeless Elegance. Lasting Impression.</p><p><a href="#" id="track-order-link">Track your order</a></p><p>© 2026 VELTARO WATCHES. All rights reserved.</p></footer>
-<div class="cart-overlay" id="cart-overlay" onclick="overlayClose(event)"><aside class="cart-panel" role="dialog" aria-modal="true" aria-label="Your cart"><div class="cart-head"><div class="cart-title"><svg viewBox="0 0 40 40"><path d="M4 7h5l4 22h20l4-16H11M16 34h.01M30 34h.01"/><path d="M17 16h12m-7-5-5 5 5 5"/></svg><h2>YOUR CART</h2></div><button class="cart-close" onclick="closeCart()" aria-label="Close cart">×</button></div><div class="cart-items" id="cart-items"></div><div class="cart-bottom"><div class="subtotal-row"><span>◇ &nbsp; Subtotal</span><strong id="cart-subtotal">0.00 MAD</strong></div><div class="total-row"><div class="total-brand"><svg viewBox="0 0 40 40"><path d="m5 13 7 9 8-15 8 15 8-9-4 20H9Z"/><path d="M10 36h20"/></svg><span>Total</span></div><strong id="cart-total">0.00 MAD</strong></div><button class="checkout-btn" onclick="checkoutWhatsApp()">🛒 &nbsp; Proceed to Checkout &nbsp; →</button><button class="whatsapp-btn" onclick="checkoutWhatsApp()"><svg viewBox="0 0 32 32"><path d="M26 15a11 11 0 0 1-16 10L4 27l2-6A11 11 0 1 1 26 15Z"/><path d="M12 10c-2 3 4 10 7 9l2-2-3-2-2 1c-2-1-3-3-3-4l1-2-2-2Z"/></svg>Order via WhatsApp</button><div class="payment-note"><svg viewBox="0 0 32 32"><path d="M4 9h24v17H4zM4 13h24M10 22h5"/><path d="m11 4 5-2 5 2"/></svg><span>Cash on Delivery</span></div></div></aside></div>
+<div class="cart-overlay" id="cart-overlay" onclick="overlayClose(event)"><aside class="cart-panel" role="dialog" aria-modal="true" aria-label="Your cart"><div class="cart-head"><div class="cart-title"><svg viewBox="0 0 40 40"><path d="M4 7h5l4 22h20l4-16H11M16 34h.01M30 34h.01"/><path d="M17 16h12m-7-5-5 5 5 5"/></svg><h2>YOUR CART</h2></div><button class="cart-close" onclick="closeCart()" aria-label="Close cart">×</button></div><div class="cart-items" id="cart-items"></div><div class="cart-bottom"><div class="subtotal-row"><span>◇ &nbsp; Subtotal</span><strong id="cart-subtotal">0.00 MAD</strong></div><div class="total-row"><div class="total-brand"><svg viewBox="0 0 40 40"><path d="m5 13 7 9 8-15 8 15 8-9-4 20H9Z"/><path d="M10 36h20"/></svg><span>Total</span></div><strong id="cart-total">0.00 MAD</strong></div><button class="checkout-btn" onclick="checkoutWhatsApp()">🛒 &nbsp; Proceed to Checkout &nbsp; →</button><button class="whatsapp-btn" type="button" onclick="orderCartViaWhatsApp()"><svg viewBox="0 0 32 32"><path d="M26 15a11 11 0 0 1-16 10L4 27l2-6A11 11 0 1 1 26 15Z"/><path d="M12 10c-2 3 4 10 7 9l2-2-3-2-2 1c-2-1-3-3-3-4l1-2-2-2Z"/></svg>Order via WhatsApp</button><div class="payment-note"><svg viewBox="0 0 32 32"><path d="M4 9h24v17H4zM4 13h24M10 22h5"/><path d="m11 4 5-2 5 2"/></svg><span>Cash on Delivery</span></div></div></aside></div>
 <button class="back-to-top" id="back-to-top" type="button" aria-label="Back to top" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
 <script>
 const SUPABASE_URL = "https://rulvukfpyxwvsfjfbhve.supabase.co";
@@ -1139,7 +1139,7 @@ async function checkoutWhatsApp() {
       <label for="checkout-address">Full delivery address</label>
       <textarea id="checkout-address" name="address" autocomplete="street-address" minlength="8" maxlength="240" rows="3" required placeholder="Street, neighborhood, building..."></textarea>
       <div class="checkout-price-breakdown"><div><span>Subtotal</span><strong id="checkout-subtotal">—</strong></div><div><span>Delivery</span><strong id="checkout-delivery-fee">Choose a city</strong></div><div class="checkout-grand-total"><span>Total</span><strong id="checkout-total">—</strong></div></div><div class="checkout-cod-note"><span>✦</span> Cash on Delivery — pay when your order arrives.</div>
-      <button class="checkout-submit" type="submit">CONFIRM ORDER VIA WHATSAPP <span>→</span></button>
+      <button class="checkout-submit" type="submit">CONFIRM ORDER <span>→</span></button>
       <p class="checkout-privacy-note">Your details will be included in the WhatsApp message to VELTARO WATCHES.</p>
     </form>`;
 
@@ -1451,7 +1451,6 @@ function showProductDetails(product) {
         </div>
         <div class="detail-cta">
           <button class="detail-action add-detail" type="button" ${unavailable ? "disabled" : ""}>${unavailable ? "OUT OF STOCK" : "ADD TO CART"} <span>→</span></button>
-          <button class="detail-action secondary detail-wa" type="button" ${unavailable ? "disabled" : ""}>ORDER VIA WHATSAPP</button>
         </div>
         <p class="detail-help">Need assistance? Our team is one message away.</p>
         <section class="product-reviews" aria-label="Customer reviews">
@@ -1514,7 +1513,6 @@ function showProductDetails(product) {
       event.currentTarget.innerHTML = 'ADDED TO CART <span>✓</span>';
       event.currentTarget.classList.add("is-added");
     });
-    overlay.querySelector(".detail-wa").addEventListener("click", () => orderProductWhatsApp(product));
   }
   loadProductReviews(product.id, overlay);
   overlay.querySelector("#verified-review-form").addEventListener("submit", async event => {
@@ -1538,12 +1536,15 @@ function showProductDetails(product) {
   });
   closeButton.focus();
 }
-function orderProductWhatsApp(product) {
-  if (isOutOfStock(product)) {
-    alert("This watch is currently out of stock.");
+function orderCartViaWhatsApp() {
+  if (!cartItems.length) {
+    alert("Your cart is empty.");
     return;
   }
-  openWhatsApp(`Hello VELTARO WATCHES!\nI would like to order ${product.name} for ${formatMoney(getFinalPrice(product))}.\nSKU: ${product.sku || "N/A"}\nPayment: Cash on Delivery`);
+  const lines = cartItems.map((item, index) => `${index + 1}. ${item.name}\n   Quantity: ${item.quantity}\n   Unit price: ${formatMoney(item.price)}\n   Line total: ${formatMoney(Number(item.price) * item.quantity)}`);
+  const subtotal = cartItems.reduce((sum, item) => sum + Number(item.price) * item.quantity, 0);
+  const message = `Hello VELTARO WATCHES!\nI would like to order the following items from my cart:\n\n${lines.join("\n\n")}\n\nSubtotal: ${formatMoney(subtotal)}\nPayment: Cash on Delivery\n\nPlease contact me to confirm delivery details and the final delivery fee.`;
+  openWhatsApp(message);
 }
 function renderProducts(products) {
   if (!products.length) {
@@ -1571,7 +1572,7 @@ function renderProducts(products) {
       <div class="product-info"><div class="product-heading-meta"><div class="category">${escapeHTML(product.category || "WATCHES")}</div>${brandMarkup}</div><h3>${escapeHTML(product.name)}</h3>
       <div class="price-row"><div class="price">${formatMoney(getFinalPrice(product))}</div>${discount > 0 ? `<span class="old-price">${formatMoney(product.price)}</span><span class="discount">-${discount}%</span>` : ""}</div>
       ${stockMarkup}
-      <div class="product-actions"><button class="add-card" data-index="${index}" ${unavailable ? "disabled" : ""}>${unavailable ? "OUT OF STOCK" : "ADD TO CART"}</button><button class="wa-card" data-index="${index}" ${unavailable ? "disabled" : ""}>WHATSAPP ORDER</button></div></div></article>`;
+      <div class="product-actions"><button class="add-card" data-index="${index}" ${unavailable ? "disabled" : ""}>${unavailable ? "OUT OF STOCK" : "ADD TO CART"}</button></div></div></article>`;
   }).join("");
   productsContainer.querySelectorAll(".product-image").forEach(el => {
     const openDetails = () => showProductDetails(products[Number(el.dataset.productIndex)]);
@@ -1599,7 +1600,6 @@ function renderProducts(products) {
       setTimeout(() => { if (btn.isConnected) btn.textContent = "ADD TO CART"; }, 1200);
     }
   }));
-  productsContainer.querySelectorAll(".wa-card").forEach(btn => btn.addEventListener("click", () => orderProductWhatsApp(products[Number(btn.dataset.index)])));
 }
 function normalizeText(value) { return String(value ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(); }
 function productGender(product) {
