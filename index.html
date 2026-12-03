@@ -1907,6 +1907,74 @@ body.light-theme .variant-option{background:linear-gradient(145deg,#fffaf4,#eadf
   .detail-info h1{font-size:23px!important}
 }
 
+
+
+/* VELTARO — GLOBAL DIMENSION & RESPONSIVE RHYTHM */
+:root{
+  --veltaro-content: 1360px;
+  --veltaro-gutter: clamp(16px,4.6vw,68px);
+}
+html{scroll-padding-top:88px}
+body{min-width:320px}
+.site-header{
+  padding-inline:var(--veltaro-gutter);
+}
+.hero{
+  padding-inline:var(--veltaro-gutter);
+}
+.section{
+  padding:clamp(54px,6.6vw,88px) var(--veltaro-gutter);
+}
+.section-heading{margin-bottom:clamp(28px,3.8vw,44px)}
+.section-heading p{font-size:clamp(10px,.95vw,14px);letter-spacing:clamp(2px,.25vw,4px)}
+.section-heading h2{font-size:clamp(27px,3.1vw,40px);letter-spacing:clamp(1px,.2vw,3px);line-height:1.18}
+#products{
+  width:100%;
+  max-width:var(--veltaro-content);
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,225px),1fr));
+  gap:clamp(14px,2vw,24px);
+}
+.product-image{height:clamp(230px,24vw,315px)}
+.product-info{padding:clamp(13px,1.5vw,19px)}
+.product-info h3{font-size:clamp(16px,1.45vw,20px);line-height:1.35}
+.product-actions{gap:9px}
+.collection-subnav{padding-inline:var(--veltaro-gutter)}
+.about-contact,.site-footer{
+  padding-inline:var(--veltaro-gutter);
+}
+.detail-layout{
+  width:min(calc(100% - 2*var(--veltaro-gutter)),var(--veltaro-content));
+  max-width:var(--veltaro-content);
+}
+.detail-info{min-width:0}
+.detail-photo{width:100%}
+img{max-width:100%}
+@media(max-width:1050px){
+  #products{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .section{padding-block:58px}
+}
+@media(max-width:760px){
+  :root{--veltaro-gutter:16px}
+  .site-header{padding-inline:12px}
+  .hero{padding-inline:16px}
+  .section{padding:48px 16px}
+  .section-heading{margin-bottom:26px}
+  .section-heading h2{font-size:clamp(24px,6vw,31px);line-height:1.2}
+  #products{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .product-image{height:clamp(165px,51vw,245px)}
+  .product-info{padding:12px 10px}
+  .product-info h3{font-size:clamp(13px,3.5vw,16px);margin:7px 0}
+  .price{font-size:16px}
+  .about-contact,.site-footer{padding-inline:16px}
+  .detail-layout{width:100%}
+}
+@media(max-width:380px){
+  .section{padding:42px 12px}
+  #products{gap:9px}
+  .product-image{height:164px}
+  .product-info{padding:10px 8px}
+}
+
 </style>
 </head>
 <body>
