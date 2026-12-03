@@ -464,40 +464,42 @@ function renderVariantRows(){
  $("pStock").disabled=variantDraft.length>0;
  $("baseStockField").querySelector("label").textContent=variantDraft.length?"Stock général (désactivé avec les couleurs)":"Stock (unités) — produit sans variantes";
  const wrap=$("variantRows");
- $("pStock").disabled=variantDraft.length>0;
- $("baseStockField").querySelector("label").textContent=variantDraft.length?"Stock général (désactivé avec les couleurs)":"Stock (unités) — produit sans variantes";
  if(!variantDraft.length){wrap.innerHTML='<p class="muted" style="padding:12px 0">Aucun choix de couleur. Le produit utilisera son stock général.</p>';return;}
  wrap.innerHTML=variantDraft.map((v,i)=>'<div class="variant-row" data-variant-row="'+i+'" data-variant-id="'+escapeHTML(v.id||"")+'">'+
   '<div><label>Nom de couleur *</label><input class="field" data-vname value="'+escapeHTML(v.color_name||"")+'" maxlength="40" placeholder="Noir"></div>'+
   '<div><label>Code couleur</label><input class="field" data-vcode value="'+escapeHTML(v.color_code||"#171717")+'" maxlength="7" placeholder="#171717"><div class="variant-color-preview" style="background:'+(/^#[0-9a-fA-F]{6}$/.test(v.color_code||"")?v.color_code:"#171717")+'"></div></div>'+
-  '<div class="variant-image-field"><label>Image URL *</label><input class="field" data-vimage value="'+escapeHTML(v.image_url||"")+'" type="url" placeholder="https://…"></div>'+
+  '<div class="variant-image-field"><label>Image de cette couleur *</label><input class="field" data-vimage value="'+escapeHTML(v.image_url||"")+'" type="url" placeholder="Lien image (facultatif si vous choisissez un fichier)"><input class="field" data-vfile type="file" accept="image/jpeg,image/png,image/webp,image/avif" style="margin-top:6px"><small class="muted" data-vfilename>'+(v.image_file?escapeHTML(v.image_file.name):"Choisir une photo depuis le téléphone ou l’ordinateur · max 5 Mo")+'</small></div>'+
   '<div><label>Stock *</label><input class="field" data-vstock type="number" min="0" step="1" value="'+escapeHTML(v.stock??0)+'"></div>'+
   '<button type="button" class="variant-remove" data-vremove="'+i+'" aria-label="Supprimer cette couleur">×</button></div>').join("");
 }
 function readVariantRows(){
  const rows=[...$("variantRows").querySelectorAll(".variant-row")];
  const variants=[];
- for(const row of rows){
+ for(const [i,row] of rows.entries()){
   const color_name=row.querySelector("[data-vname]").value.trim();
   const color_code=row.querySelector("[data-vcode]").value.trim()||"#171717";
   const image_url=row.querySelector("[data-vimage]").value.trim();
+  const image_file=row.querySelector("[data-vfile]").files?.[0]||variantDraft[i]?.image_file||null;
   const stock=Number(row.querySelector("[data-vstock]").value);
   if(!color_name)throw new Error("Donnez un nom à chaque couleur.");
   if(!/^#[0-9a-fA-F]{6}$/.test(color_code))throw new Error("Le code couleur doit être au format #RRGGBB.");
-  if(!imageURL(image_url))throw new Error("Ajoutez une URL d'image valide pour chaque couleur.");
+  if(!image_file&&!imageURL(image_url))throw new Error("Ajoutez une URL ou choisissez une photo pour chaque couleur.");
+  if(image_url&&!imageURL(image_url))throw new Error("Le lien d'image d'une couleur doit commencer par https:// ou http://");
+  if(image_file&&(!["image/jpeg","image/png","image/webp","image/avif"].includes(image_file.type)||image_file.size>5*1024*1024))throw new Error("Chaque photo doit être JPG, PNG, WebP ou AVIF et faire 5 Mo maximum.");
   if(!Number.isInteger(stock)||stock<0)throw new Error("Le stock de chaque couleur doit être un entier positif ou zéro.");
-  variants.push({id:row.dataset.variantId||crypto.randomUUID(),color_name,color_code,image_url,stock,is_active:true});
+  variants.push({id:row.dataset.variantId||crypto.randomUUID(),color_name,color_code,image_url,image_file,stock,is_active:true});
  }
  if(variants.length>12)throw new Error("Vous pouvez ajouter jusqu'à 12 couleurs par produit.");
  if(new Set(variants.map(v=>v.color_name.toLowerCase())).size!==variants.length)throw new Error("Chaque couleur doit avoir un nom différent.");
  return variants;
 }
 function syncVariantDraftFromRows(){
- variantDraft=[...$("variantRows").querySelectorAll(".variant-row")].map(row=>({
+ variantDraft=[...$("variantRows").querySelectorAll(".variant-row")].map((row,i)=>({
   id:row.dataset.variantId||crypto.randomUUID(),
   color_name:row.querySelector("[data-vname]").value,
   color_code:row.querySelector("[data-vcode]").value,
   image_url:row.querySelector("[data-vimage]").value,
+  image_file:row.querySelector("[data-vfile]").files?.[0]||variantDraft[i]?.image_file||null,
   stock:row.querySelector("[data-vstock]").value,
   is_active:true
  }));
@@ -506,6 +508,7 @@ const openImageZoom=()=>{const src=$("pImagePreview").src;if(!src||src===locatio
 $("pImageFile").addEventListener("change",()=>{const file=$("pImageFile").files?.[0];if(!file){$("imageUploadPreview").classList.add("hidden");return}if(!["image/jpeg","image/png","image/webp","image/avif"].includes(file.type)||file.size>5*1024*1024){$("pImageFile").value="";message("formNotice","Choisissez une image JPG, PNG, WebP ou AVIF de 5 Mo maximum.");$("imageUploadPreview").classList.add("hidden");return}$("pImagePreview").src=URL.createObjectURL(file);$("imageUploadPreview").classList.remove("hidden");message("formNotice","");});
 $("addVariantBtn").addEventListener("click",()=>{syncVariantDraftFromRows();variantDraft.push({id:crypto.randomUUID(),color_name:"",color_code:"#171717",image_url:"",stock:0});renderVariantRows();});
 $("variantRows").addEventListener("click",e=>{const btn=e.target.closest("[data-vremove]");if(!btn)return;syncVariantDraftFromRows();variantDraft.splice(Number(btn.dataset.vremove),1);renderVariantRows();});
+$("variantRows").addEventListener("change",e=>{const input=e.target.closest("[data-vfile]");if(!input)return;const row=input.closest(".variant-row");const i=Number(row.dataset.variantRow);variantDraft[i]={...(variantDraft[i]||{}),image_file:input.files?.[0]||null};const label=row.querySelector("[data-vfilename]");if(label)label.textContent=input.files?.[0]?.name||"Choisir une photo depuis le téléphone ou l’ordinateur · max 5 Mo";});
 $("variantRows").addEventListener("input",e=>{const row=e.target.closest(".variant-row");if(!row)return;const color=row.querySelector("[data-vcode]");if(color){const preview=row.querySelector(".variant-color-preview");preview.style.background=/^#[0-9a-fA-F]{6}$/.test(color.value)?color.value:"#171717";}});
 function renderProducts(){
  const term=$("searchProducts").value.trim().toLowerCase();
@@ -750,6 +753,7 @@ $("productForm").addEventListener("submit",async e=>{
  $("saveProductBtn").disabled=true;$("saveAndAddBtn").disabled=true;$("saveProductBtn").textContent="Enregistrement…";message("formNotice","");
  try {
   if(selectedImageFile){const ext=({"image/jpeg":"jpg","image/png":"png","image/webp":"webp","image/avif":"avif"})[selectedImageFile.type];if(!ext||selectedImageFile.size>5*1024*1024)throw new Error("Choisissez une image JPG, PNG, WebP ou AVIF de 5 Mo maximum.");const imagePath="products/"+Date.now()+"-"+crypto.randomUUID()+"."+ext;const upload=await supabase.storage.from("product-images").upload(imagePath,selectedImageFile,{cacheControl:"3600",upsert:false,contentType:selectedImageFile.type});if(upload.error)throw upload.error;rawImage=supabase.storage.from("product-images").getPublicUrl(imagePath).data.publicUrl;}
+  for(const variant of variants){if(variant.image_file){const file=variant.image_file;const ext=({"image/jpeg":"jpg","image/png":"png","image/webp":"webp","image/avif":"avif"})[file.type];const imagePath="products/variants/"+Date.now()+"-"+crypto.randomUUID()+"."+ext;const upload=await supabase.storage.from("product-images").upload(imagePath,file,{cacheControl:"3600",upsert:false,contentType:file.type});if(upload.error)throw upload.error;variant.image_url=supabase.storage.from("product-images").getPublicUrl(imagePath).data.publicUrl;}delete variant.image_file;}
   const payload={name:productName,sku:$("pSku").value.trim()||null,category:$("pCategory").value.trim()||null,gender:$("pGender").value,price,discount,stock:variants.length?null:stock,image_url:rawImage||null,description:$("pDescription").value.trim()||null,is_active:$("pActive").checked,variants};
   const result=id?await supabase.from("products").update(payload).eq("id",id):await supabase.from("products").insert(payload);
   if(result.error){message("formNotice",result.error.code==="23505"?"Cette référence SKU existe déjà.":"Enregistrement impossible. Vérifiez les champs et les autorisations.");return}
