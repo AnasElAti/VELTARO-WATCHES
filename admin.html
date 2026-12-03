@@ -325,7 +325,8 @@ function renderProducts(){
  $("tableStatus").textContent=list.length?"":(products.length?"Aucun résultat pour cette recherche.":"Aucun produit enregistré.");
  $("productsTable").classList.toggle("hidden",list.length===0);
  $("productsBody").innerHTML=list.map(p=>{
-  const src=imageURL(p.image_url||p.imageUR);
+  const firstVariantImage=Array.isArray(p.variants)?p.variants.find(v=>v&&v.is_active!==false&&v.image_url)?.image_url:null;
+  const src=imageURL(p.image_url||p.imageUR||firstVariantImage);
   const variants=Array.isArray(p.variants)?p.variants.filter(v=>v&&v.is_active!==false):[];
   const variantStock=variants.length?variants.reduce((sum,v)=>sum+Number(v.stock||0),0):p.stock;
   const stockTracked=variantStock!==null&&variantStock!==undefined&&variantStock!=="";
