@@ -1857,6 +1857,31 @@ body.light-theme .variant-option{background:linear-gradient(145deg,#fffaf4,#eadf
   .detail-photo img,.detail-thumbnail,.variant-option,.detail-purchase .add-detail{transition:none!important}
 }
 
+
+/* PRODUCT DETAIL — balanced product title scale */
+.detail-info h1{
+  font-size:clamp(30px,3.15vw,42px);
+  line-height:1.12;
+  letter-spacing:-.8px;
+  margin:12px 0 17px;
+  max-width:16ch;
+}
+@media(max-width:900px){
+  .detail-info h1{font-size:clamp(29px,3.5vw,36px)}
+}
+@media(max-width:720px){
+  .detail-info h1{
+    font-size:clamp(27px,7.5vw,33px);
+    line-height:1.14;
+    letter-spacing:-.45px;
+    margin:11px 0 14px;
+    max-width:19ch;
+  }
+}
+@media(max-width:380px){
+  .detail-info h1{font-size:26px}
+}
+
 </style>
 </head>
 <body>
