@@ -874,6 +874,8 @@ html[dir="rtl"] .gender-photo{left:0;right:auto}
   .gender-card .gender-kicker,.gender-card strong,.gender-card small{max-width:68%}
   .gender-card .gender-cta{font-size:10px;letter-spacing:0;gap:3px}
 }
+
+.variant-options{display:flex;flex-wrap:wrap;gap:12px;margin-top:13px}.variant-option{display:flex;align-items:center;gap:8px;padding:8px 11px;border:1px solid var(--line);border-radius:30px;background:#120c0e;color:var(--cream);font-size:12px}.variant-option>span{width:19px;height:19px;border-radius:50%;background:var(--variant-color);border:1px solid #ffffff55;box-shadow:0 0 0 1px #000}.variant-option.active{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}.variant-option small{font-size:12px}
 </style>
 </head>
 <body>
@@ -1005,9 +1007,19 @@ function safeImageUrl(value) {
     return "";
   }
 }
+function activeVariants(product) { return Array.isArray(product?.variants) ? product.variants.filter(v => v && v.is_active !== false) : []; }
+function productHasVariants(product) { return activeVariants(product).length > 0; }
 function productImage(product) {
-  return safeImageUrl(product?.image_url || product?.image || product?.imageUR);
+  const firstVariant = activeVariants(product)[0];
+  return safeImageUrl(firstVariant?.image_url || product?.image_url || product?.image || product?.imageUR);
 }
+function productStockSummary(product) {
+  const variants = activeVariants(product);
+  if (!variants.length) return product.stock;
+  if (variants.some(v => v.stock === null || v.stock === undefined || v.stock === "")) return null;
+  return variants.reduce((sum, v) => sum + Math.max(0, Number(v.stock) || 0), 0);
+}
+function cartItemKey(item) { return String(item.id || "") + "::" + String(item.variant_id || ""); }
 function syncPageScroll() {
   const cartOpen = document.getElementById("cart-overlay")?.classList.contains("open");
   const detailsOpen = Boolean(document.querySelector(".detail-overlay"));
@@ -1053,27 +1065,28 @@ function updateCartCount() {
   setTimeout(() => badge.classList.remove("bump"), 260);
   try { localStorage.setItem("veltaro-cart", JSON.stringify(cartItems)); } catch (_) {}
 }
-function addToCart(product) {
-  if (!product || isOutOfStock(product)) {
-    alert("This watch is currently out of stock.");
-    return;
+function addToCart(product, variant = null) {
+  if (!product) return;
+  const variants = activeVariants(product);
+  if (variants.length && !variant) { showProductDetails(product); return; }
+  const chosen = variant || null;
+  const stock = chosen ? chosen.stock : product.stock;
+  if (stock !== null && stock !== undefined && stock !== "" && Number(stock) <= 0) {
+    alert("This color is currently out of stock."); return;
   }
-  const key = productKey(product);
-  const existing = cartItems.find(item => productKey(item) === key);
+  const item = {
+    id: product.id, variant_id: chosen?.id || null, color_name: chosen?.color_name || null,
+    color_code: chosen?.color_code || null, sku: product.sku, name: product.name,
+    price: getFinalPrice(product), image: safeImageUrl(chosen?.image_url || productImage(product)),
+    stock, quantity: 1
+  };
+  const existing = cartItems.find(entry => cartItemKey(entry) === cartItemKey(item));
   if (existing) {
-    if (hasStockLimit(product) && existing.quantity >= Number(product.stock)) {
-      alert("You have reached the available stock for this watch.");
-      return;
+    if (hasStockLimit(existing) && existing.quantity >= Number(existing.stock)) {
+      alert("You have reached the available stock for this color."); return;
     }
     existing.quantity += 1;
-  } else {
-    cartItems.push({
-      id: product.id, sku: product.sku, name: product.name,
-      price: getFinalPrice(product),
-      image: productImage(product),
-      stock: product.stock, quantity: 1
-    });
-  }
+  } else cartItems.push(item);
   updateCartCount();
 }
 function openCart() {
@@ -1100,7 +1113,7 @@ function renderCart() {
   wrap.innerHTML = cartItems.map((item, index) => `
     <div class="cart-item">
       <img class="cart-item-image" src="${escapeHTML(item.image)}" alt="${escapeHTML(item.name)}">
-      <div><div class="cart-item-name">${escapeHTML(item.name)}</div><div class="cart-item-price">${formatMoney(item.price)}</div></div>
+      <div><div class="cart-item-name">${escapeHTML(item.name)}</div>${item.color_name ? '<div class="cart-item-price">Color: '+escapeHTML(item.color_name)+'</div>' : ''}<div class="cart-item-price">${formatMoney(item.price)}</div></div>
       <div class="quantity"><button aria-label="Decrease quantity" onclick="changeQuantity(${index},-1)">−</button><span>${item.quantity}</span><button aria-label="Increase quantity" onclick="changeQuantity(${index},1)">+</button></div>
       <button class="remove-item" aria-label="Remove item" onclick="removeItem(${index})">×</button>
     </div>`).join("");
@@ -1219,7 +1232,7 @@ async function checkoutWhatsApp() {
       const productIds=[...new Set(cartItems.map(item=>String(item.id||"")).filter(Boolean))];
       if(productIds.length!==cartItems.length) throw new Error("A cart item is missing its product reference.");
       const [{data:freshProducts,error:productsError},{data:freshZone,error:zoneError}]=await Promise.all([
-        client.from("products").select("id,name,sku,price,discount,stock,image_url,imageUR,is_active").in("id",productIds).eq("is_active",true),
+        client.from("products").select("*").in("id",productIds).eq("is_active",true),
         client.from("shipping_zones").select("city,delivery_fee").eq("is_active",true).eq("city",city).maybeSingle()
       ]);
       if(productsError) throw productsError;
@@ -1228,13 +1241,14 @@ async function checkoutWhatsApp() {
       for(const item of cartItems){
         const product=freshById.get(String(item.id));
         if(!product) throw new Error("A watch in your cart is no longer available. Please refresh your cart.");
-        const stockLimited=product.stock!==null&&product.stock!==undefined&&product.stock!=="";
-        if(stockLimited&&Number(product.stock)<item.quantity) throw new Error("The available stock changed for "+product.name+". Please update your cart.");
-        item.name=product.name;
-        item.sku=product.sku||null;
-        item.price=getFinalPrice(product);
-        item.stock=product.stock;
-        item.image=productImage(product);
+        const variant = item.variant_id ? activeVariants(product).find(v => String(v.id) === String(item.variant_id)) : null;
+        if (item.variant_id && !variant) throw new Error("The selected color for "+product.name+" is no longer available.");
+        const currentStock = variant ? variant.stock : product.stock;
+        const stockLimited=currentStock!==null&&currentStock!==undefined&&currentStock!=="";
+        if(stockLimited&&Number(currentStock)<item.quantity) throw new Error("The available stock changed for "+product.name+(item.color_name?" ("+item.color_name+")":"")+". Please update your cart.");
+        item.name=product.name; item.sku=product.sku||null; item.price=getFinalPrice(product);
+        item.stock=currentStock; item.color_name=variant?.color_name||null; item.color_code=variant?.color_code||null;
+        item.image=safeImageUrl(variant?.image_url||productImage(product));
       }
       if(!freshZone) throw new Error("Delivery is no longer available for this city. Please choose another city.");
       deliveryFee=Number(freshZone.delivery_fee);
@@ -1254,6 +1268,8 @@ async function checkoutWhatsApp() {
     const orderNumber = "VT-" + Date.now().toString(36).toUpperCase() + "-" + Math.random().toString(36).slice(2, 8).toUpperCase();
     const orderItems = cartItems.map(item => ({
       product_id: item.id || null,
+      variant_id: item.variant_id || null,
+      color_name: item.color_name || null,
       sku: String(item.sku || "").slice(0, 60) || null,
       name: String(item.name || "").slice(0, 120),
       unit_price: Math.round(Number(item.price) * 100) / 100,
@@ -1289,7 +1305,7 @@ async function checkoutWhatsApp() {
       });
       if (error) throw error;
 
-      const details = orderItems.map(item => `• ${item.name} — ${item.quantity} × ${formatMoney(item.unit_price)}`).join("\n");
+      const details = orderItems.map(item => `• ${item.name}${item.color_name ? " ("+item.color_name+")" : ""} — ${item.quantity} × ${formatMoney(item.unit_price)}`).join("\n");
       const message = `Hello VELTARO WATCHES!\nOrder reference: ${orderNumber}\n\nMy order has been submitted through your website:\n${details}\n\nSubtotal: ${formatMoney(subtotal)}\nDelivery: ${formatMoney(deliveryFee)}\nTotal: ${formatMoney(total)}\nPayment: Cash on Delivery\n\nDELIVERY DETAILS\nFull name: ${name}\nPhone: ${phone}\nCity: ${city}\nAddress: ${address}\n\nPlease confirm my order and delivery details.`;
       cartItems = [];
       updateCartCount();
@@ -1446,15 +1462,27 @@ function showProductDetails(product) {
   overlay.setAttribute("aria-labelledby", "detail-product-title");
   overlay.setAttribute("aria-describedby", "detail-product-description");
 
-  const unavailable = isOutOfStock(product);
-  const image = productImage(product);
+  const variants = activeVariants(product);
+  let selectedVariant = variants[0] || null;
+  let image = productImage(product);
+  let unavailable = selectedVariant
+    ? (selectedVariant.stock !== null && selectedVariant.stock !== undefined && selectedVariant.stock !== "" && Number(selectedVariant.stock) <= 0)
+    : isOutOfStock(product);
   const discount = getDiscount(product);
-  const stockText = unavailable
-    ? "Currently out of stock"
-    : hasStockLimit(product)
-      ? `${Number(product.stock)} available in stock`
+  const selectedStock = selectedVariant ? selectedVariant.stock : product.stock;
+  const stockText = unavailable ? "Currently out of stock"
+    : selectedStock !== null && selectedStock !== undefined && selectedStock !== ""
+      ? `${Number(selectedStock)} available in stock`
       : "Availability confirmed when ordering";
   const stockClass = unavailable ? "is-unavailable" : "is-available";
+  const variantMarkup = variants.length ? `
+    <div class="detail-description-block"><span class="detail-section-label">CHOOSE A COLOR</span>
+      <div class="variant-options" role="group" aria-label="Available colors">
+        ${variants.map(v => {
+          const swatch = /^#[0-9a-fA-F]{6}$/.test(v.color_code || "") ? v.color_code : "#c6a15b";
+          return `<button type="button" class="variant-option ${v.id===selectedVariant?.id?"active":""}" data-variant-id="${escapeHTML(v.id)}" aria-pressed="${v.id===selectedVariant?.id}" title="${escapeHTML(v.color_name)}" style="--variant-color:${swatch}"><span></span><small>${escapeHTML(v.color_name)}</small></button>`;
+        }).join("")}
+      </div></div>` : "";
   const oldPrice = discount > 0
     ? `<span class="detail-old-price">${formatMoney(product.price)}</span><span class="detail-discount">SAVE ${discount}%</span>`
     : "";
@@ -1488,7 +1516,7 @@ function showProductDetails(product) {
           <div class="detail-price">${formatMoney(getFinalPrice(product))}</div>
           ${oldPrice}
         </div>
-        <div class="detail-stock ${stockClass}" role="status"><span class="stock-dot"></span>${stockText}</div>
+        <div class="detail-stock ${stockClass}" role="status"><span class="stock-dot"></span><span class="detail-stock-text">${stockText}</span></div>${variantMarkup}
         <div class="detail-description-block">
           <span class="detail-section-label">ABOUT THIS TIMEPIECE</span>
           <p class="detail-description" id="detail-product-description">${description}</p>
@@ -1560,9 +1588,31 @@ function showProductDetails(product) {
     else if (event.target.tagName === "IMG") openFullImage();
   });
 
+  if (variants.length) {
+    overlay.querySelectorAll(".variant-option").forEach(button => button.addEventListener("click", () => {
+      selectedVariant = variants.find(v => String(v.id) === button.dataset.variantId) || variants[0];
+      image = safeImageUrl(selectedVariant.image_url || productImage(product));
+      const photo = overlay.querySelector(".detail-photo");
+      let img = photo.querySelector("img");
+      if (image) {
+        if (!img) { img=document.createElement("img"); photo.insertBefore(img,photo.firstChild); }
+        img.src=image; img.alt=product.name; img.style.display="";
+        img.onload=()=>img.classList.add("is-loaded");
+        photo.classList.remove("no-image"); photo.querySelector(".detail-image-placeholder")?.classList.remove("visible");
+      }
+      const stock=selectedVariant.stock;
+      unavailable=stock!==null&&stock!==undefined&&stock!==""&&Number(stock)<=0;
+      const stockEl=overlay.querySelector(".detail-stock");
+      stockEl.classList.toggle("is-unavailable",unavailable); stockEl.classList.toggle("is-available",!unavailable);
+      stockEl.querySelector(".detail-stock-text").textContent=unavailable?"This color is out of stock":stock!==null&&stock!==undefined&&stock!==""?Number(stock)+" available in stock":"Availability confirmed when ordering";
+      const addButton=overlay.querySelector(".add-detail"); addButton.disabled=unavailable;
+      addButton.innerHTML=(unavailable?"OUT OF STOCK":"ADD TO CART")+" <span>→</span>";
+      overlay.querySelectorAll(".variant-option").forEach(option=>{const active=option===button;option.classList.toggle("active",active);option.setAttribute("aria-pressed",String(active));});
+    }));
+  }
   if (!unavailable) {
     overlay.querySelector(".add-detail").addEventListener("click", event => {
-      addToCart(product);
+      addToCart(product, selectedVariant);
       event.currentTarget.innerHTML = 'ADDED TO CART <span>✓</span>';
       event.currentTarget.classList.add("is-added");
     });
@@ -1608,16 +1658,19 @@ function renderProducts(products) {
   statusText.textContent = "";
   productsContainer.innerHTML = products.map((product, index) => {
     const discount = getDiscount(product);
-    const unavailable = isOutOfStock(product);
+    const variants = activeVariants(product);
+    const stockSummary = productStockSummary(product);
+    const stockTracked = stockSummary !== null && stockSummary !== undefined && stockSummary !== "";
+    const unavailable = stockTracked && Number(stockSummary) <= 0;
     const key = productKey(product);
     const favorite = favoriteIds.includes(key);
     const image = productImage(product);
-    const stockMarkup = !hasStockLimit(product)
+    const stockMarkup = !stockTracked
       ? '<span class="product-stock untracked">Availability on request</span>'
       : unavailable
         ? '<span class="product-stock out">Out of stock</span>'
-        : Number(product.stock) <= 5
-          ? '<span class="product-stock low">Only ' + Number(product.stock) + ' left</span>'
+        : Number(stockSummary) <= 5
+          ? '<span class="product-stock low">Only ' + Number(stockSummary) + ' left</span>'
           : '<span class="product-stock available">In stock</span>';
     const brandMarkup = product.brand ? '<span class="product-brand">' + escapeHTML(product.brand) + '</span>' : '';
     return `<article class="product"><button class="favorite-btn ${favorite ? "active" : ""}" type="button" data-favorite-index="${index}" aria-label="${favorite ? "Remove from favorites" : "Add to favorites"}">${favorite ? "♥" : "♡"}</button>${discount > 0 ? '<span class="product-badge">SPECIAL OFFER</span>' : ""}
@@ -1625,7 +1678,7 @@ function renderProducts(products) {
       <div class="product-info"><div class="product-heading-meta"><div class="category">${escapeHTML(product.category || "WATCHES")}</div>${brandMarkup}</div><h3>${escapeHTML(product.name)}</h3>
       <div class="price-row"><div class="price">${formatMoney(getFinalPrice(product))}</div>${discount > 0 ? `<span class="old-price">${formatMoney(product.price)}</span><span class="discount">-${discount}%</span>` : ""}</div>
       ${stockMarkup}
-      <div class="product-actions"><button class="add-card" data-index="${index}" ${unavailable ? "disabled" : ""}>${unavailable ? "OUT OF STOCK" : "ADD TO CART"}</button></div></div></article>`;
+      <div class="product-actions"><button class="add-card" data-index="${index}" ${unavailable ? "disabled" : ""}>${unavailable ? "OUT OF STOCK" : variants.length ? "CHOOSE COLOR" : "ADD TO CART"}</button></div></div></article>`;
   }).join("");
   productsContainer.querySelectorAll(".product-image").forEach(el => {
     const openDetails = () => showProductDetails(products[Number(el.dataset.productIndex)]);
@@ -1647,6 +1700,7 @@ function renderProducts(products) {
   }));
   productsContainer.querySelectorAll(".add-card").forEach(btn => btn.addEventListener("click", () => {
     const product = products[Number(btn.dataset.index)];
+    if (productHasVariants(product)) { showProductDetails(product); return; }
     addToCart(product);
     if (!isOutOfStock(product)) {
       btn.textContent = "ADDED ✓";
