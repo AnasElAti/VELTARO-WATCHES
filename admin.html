@@ -57,6 +57,16 @@
 
 .variant-editor{margin-top:12px;padding:14px;border:1px solid var(--line);border-radius:10px;background:#100b0e}.variant-editor-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.variant-row{display:grid;grid-template-columns:1fr 110px 1.5fr 90px auto;gap:8px;align-items:end;padding:12px 0;border-top:1px solid var(--line);margin-top:10px}.variant-row label{margin:0 0 5px}.variant-row .field{width:100%;min-width:0}.variant-remove{border:1px solid #71313e;background:#2a1017;color:#f0a0a0;border-radius:8px;padding:10px}.variant-color-preview{width:100%;height:6px;border-radius:4px;margin-top:5px}
 @media(max-width:700px){.variant-row{grid-template-columns:1fr 1fr}.variant-row .variant-image-field{grid-column:1/-1}.variant-row .variant-remove{grid-column:1/-1}}
+
+/* VELTARO ADMIN QUICK NAV */
+.admin-shortcuts{position:sticky;top:76px;z-index:4;display:flex;gap:9px;overflow-x:auto;padding:11px 12px;margin:0 0 22px;border:1px solid rgba(213,173,104,.3);border-radius:12px;background:rgba(12,8,11,.94);backdrop-filter:blur(14px);scrollbar-width:thin}
+.admin-shortcuts a{display:inline-flex;align-items:center;justify-content:center;gap:8px;flex:0 0 auto;padding:10px 15px;border:1px solid #563040;border-radius:8px;background:linear-gradient(110deg,#1d1117,#100b0e);color:#e8cf9e;text-decoration:none;font-size:13px;font-weight:700;transition:background .2s,border-color .2s,transform .2s}
+.admin-shortcuts a:hover,.admin-shortcuts a:focus-visible{border-color:var(--gold);background:linear-gradient(110deg,#800020,#32101c);transform:translateY(-1px);outline:none}
+.admin-shortcuts a.primary{border-color:var(--gold);background:linear-gradient(110deg,#800020,#4b0015);color:#fff}
+.panel[id]{scroll-margin-top:145px}
+@media(max-width:600px){.admin-shortcuts{top:66px;margin:0 -1% 18px;padding:9px 8px;border-radius:9px;gap:7px}.admin-shortcuts a{padding:10px 12px;font-size:12px}.panel[id]{scroll-margin-top:125px}}
+@media(prefers-reduced-motion:reduce){.admin-shortcuts a{transition:none}}
+
 </style>
 </head>
 <body>
@@ -79,6 +89,7 @@
 </section>
 <main id="dashboard" class="wrap hidden">
   <div class="page-title"><div><div class="eyebrow">Vue d'ensemble</div><h1>Tableau de bord</h1><p class="sub">Bienvenue dans votre espace de gestion VELTARO.</p></div><button class="btn" id="addProductBtn">＋ Ajouter un produit</button></div>
+  <nav class="admin-shortcuts" aria-label="Raccourcis administration"><a class="primary" href="#productsPanel">⌚ Produits</a><a href="#ordersPanel">📦 Commandes</a><a href="#shippingPanel">🚚 Livraison</a><a href="#reviewsPanel">★ Avis clients</a><a href="#analyticsPanel">↗ Statistiques</a></nav>
   <section class="stats">
     <div class="stat"><div class="stat-label">PRODUITS TOTAL</div><div class="stat-value" id="totalProducts">—</div><div class="stat-note">Catalogue enregistré</div></div>
     <div class="stat"><div class="stat-label">PRODUITS ACTIFS</div><div class="stat-value" id="activeProducts">—</div><div class="stat-note">Visibles sur la boutique</div></div>
@@ -88,12 +99,12 @@
     <div class="stat"><div class="stat-label">À TRAITER</div><div class="stat-value" id="pendingOrders">—</div><div class="stat-note">Nouvelles commandes</div></div>
     <div class="stat"><div class="stat-label">CHIFFRE LIVRÉ</div><div class="stat-value" id="deliveredRevenue">—</div><div class="stat-note">Commandes livrées uniquement</div></div>
   </section>
-  <section class="panel analytics-panel">
+  <section class="panel analytics-panel" id="analyticsPanel">
     <div class="panel-head"><div><h2>Performance commerciale</h2><div class="muted">Chiffre des commandes livrées sur les six derniers mois.</div></div></div>
     <div id="monthlyRevenueChart" class="monthly-revenue-chart"></div>
     <div id="orderStatusSummary" class="order-status-summary"></div>
   </section>
-  <section class="panel">
+  <section class="panel" id="productsPanel">
     <div class="panel-head"><h2>Gestion des produits</h2><div class="toolbar"><input id="searchProducts" class="field" placeholder="Rechercher un produit…"><button id="refreshBtn" class="btn secondary">Actualiser</button></div></div>
     <div id="tableStatus" class="loading">Chargement des produits…</div>
     <div class="table-wrap"><table id="productsTable" class="hidden"><thead><tr><th>Produit</th><th>Catégorie</th><th>Genre</th><th>Prix</th><th>Stock</th><th>Statut</th><th>Actions</th></tr></thead><tbody id="productsBody"></tbody></table></div>
