@@ -361,7 +361,7 @@ function renderOrders(){
  $("ordersTable").classList.toggle("hidden",list.length===0);
  $("ordersBody").innerHTML=list.map(o=>{
   const items=Array.isArray(o.items)?o.items:[];
-  const preview=items.slice(0,2).map(i=>escapeHTML(i.name)+" × "+Number(i.quantity||0)).join("<br>")+(items.length>2?"<br>…":"");
+  const preview=items.slice(0,2).map(i=>escapeHTML(i.name)+(i.color_name?" · "+escapeHTML(i.color_name):"")+" × "+Number(i.quantity||0)).join("<br>")+(items.length>2?"<br>…":"");
   return '<tr><td><span class="order-ref">'+escapeHTML(o.order_number)+'</span></td><td><div class="order-customer">'+escapeHTML(o.customer_name)+'</div><div class="muted">'+escapeHTML(o.phone)+'</div></td><td><div class="order-items-preview">'+preview+'</div></td><td><span class="order-total">'+money(o.total)+'</span></td><td>'+escapeHTML(formatOrderDate(o.created_at))+'</td><td><span class="order-status-pill" data-status="'+escapeHTML(o.status)+'">'+escapeHTML(ORDER_STATUSES[o.status]||o.status)+'</span></td><td><button class="small-btn" type="button" data-order-details="'+escapeHTML(o.id)+'">Voir / gérer</button></td></tr>';
  }).join("");
 }
