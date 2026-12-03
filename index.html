@@ -1978,7 +1978,8 @@ function showProductDetails(product, preferredVariantId = null) {
     }));
   }
   overlay.querySelectorAll(".detail-thumbnail").forEach(button=>button.addEventListener("click",()=>{
-    const colorButton=overlay.querySelector('.variant-option[data-variant-id="'+CSS.escape(button.dataset.galleryVariantId)+'"]');
+    const colorButton=Array.from(overlay.querySelectorAll(".variant-option"))
+      .find(option=>option.dataset.variantId===button.dataset.galleryVariantId);
     colorButton?.click();
   }));
   const quantityInput=overlay.querySelector("#detail-quantity");
