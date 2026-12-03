@@ -1975,6 +1975,100 @@ img{max-width:100%}
   .product-info{padding:10px 8px}
 }
 
+
+
+/* VELTARO — FINAL RESPONSIVE BALANCE */
+@media(min-width:761px){
+  .site-header{height:92px;gap:clamp(14px,2vw,28px)}
+  .brand-logo{width:72px;height:72px}
+  .main-nav{gap:clamp(4px,1vw,14px)}
+  .nav-link{padding:12px clamp(10px,1.3vw,19px);font-size:clamp(13px,1.1vw,16px)}
+  .header-actions{gap:clamp(10px,1.4vw,20px)}
+  .icon-button{width:42px;height:46px}
+  .icon-button svg{width:28px;height:28px}
+  .hero{
+    min-height:clamp(590px,calc(100svh - 92px),790px);
+    padding-top:clamp(48px,5vw,68px);
+    padding-bottom:clamp(78px,8vw,100px);
+  }
+  .hero-copy{max-width:540px}
+  .eyebrow{font-size:clamp(15px,1.5vw,21px);letter-spacing:4px;margin-bottom:20px}
+  .hero h1{font-size:clamp(52px,5.4vw,78px);margin-bottom:25px}
+  .hero-copy p{font-size:clamp(19px,1.8vw,25px);margin-bottom:29px}
+  .hero-visual{height:min(620px,66vh)}
+}
+#products{align-items:stretch}
+.product{height:100%;min-width:0}
+.product-image{min-height:0}
+.product-info h3{min-height:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.product-actions{grid-template-columns:minmax(0,1fr)}
+.product-actions .add-card{width:100%;min-height:48px;border-radius:3px;font-size:11px;letter-spacing:1.2px}
+.product-actions .add-card.is-added{background:#285b3c;border-color:#75bd8b}
+.gender-selector{width:min(100%,1120px);margin-inline:auto}
+.collection-benefits{width:min(100%,1100px)}
+.collection-tools{width:min(calc(100% - 2*var(--veltaro-gutter)),1180px)}
+.about-contact{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+button,a,input,select,textarea{-webkit-tap-highlight-color:transparent}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{
+  outline:2px solid var(--gold2);outline-offset:3px
+}
+@media(max-width:760px){
+  .site-header{height:74px;min-height:74px;gap:8px}
+  .brand-logo{width:57px;height:57px}
+  .header-actions{gap:5px}
+  .icon-button{width:38px;height:40px}
+  .icon-button svg{width:24px;height:24px}
+  .cart-count{min-width:22px;height:22px;font-size:11px;right:-2px;top:0}
+  .hero{
+    min-height:0;
+    grid-template-columns:minmax(0,1fr);
+    padding:38px 16px 84px;
+    gap:8px;
+  }
+  .hero-copy{max-width:100%;text-align:center}
+  .eyebrow{font-size:13px;letter-spacing:3px;margin-bottom:15px}
+  .eyebrow:after{width:76px;height:2px;margin:11px auto 0}
+  .hero h1{font-size:clamp(39px,10vw,58px);line-height:1.02;margin:0 0 15px}
+  .hero-copy p{font-size:clamp(17px,4.5vw,21px);line-height:1.4;margin:0 auto 19px;max-width:29ch}
+  .shop-now{padding:13px 23px;font-size:14px;gap:11px}
+  .hero-visual{height:clamp(230px,67vw,340px);min-height:0}
+  .hero-watch{max-width:100%;max-height:100%}
+  .hero-benefits{left:16px;right:16px;bottom:17px;justify-content:center;gap:clamp(10px,3vw,20px);font-size:10px}
+  .benefit{gap:6px}
+  .benefit svg{width:23px;height:23px}
+  .hero-dots{bottom:57px;gap:10px}
+  .hero-dots i{width:9px;height:9px}
+  #products{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .product-image{height:clamp(155px,47vw,220px);min-height:0}
+  .product-image img{padding:12px}
+  .product-info{padding:11px 9px 10px}
+  .product-heading-meta{min-height:13px}
+  .product-info h3{font-size:14px;line-height:1.3;min-height:0;margin:7px 0}
+  .product-brand,.category{font-size:8px;letter-spacing:.7px}
+  .price-row{gap:5px;margin-bottom:8px}
+  .price-row .price{font-size:15px}
+  .product-stock{font-size:8px;min-height:20px;margin-bottom:9px;padding:3px 6px}
+  .product-actions .add-card{min-height:42px;padding:8px 5px;font-size:9px;letter-spacing:.6px}
+  .about-contact{grid-template-columns:minmax(0,1fr);gap:24px;padding-block:42px}
+  .about-contact h2{font-size:27px}
+  .collection-benefits{grid-template-columns:1fr;gap:9px}
+  .collection-benefit{padding:13px 10px}
+}
+@media(max-width:380px){
+  .site-header{padding-inline:9px}
+  .brand-logo{width:51px;height:51px}
+  .header-actions{gap:1px}
+  .icon-button{width:34px}
+  .hero{padding-inline:12px}
+  .hero-benefits{font-size:9px;gap:8px}
+  .product-image{height:150px;min-height:0}
+  .product-info h3{font-size:12px}
+  .product-actions .add-card{font-size:8px}
+}
+@media(prefers-reduced-motion:reduce){
+  button:focus-visible,a:focus-visible{scroll-behavior:auto}
+}
+
 </style>
 </head>
 <body>
