@@ -1882,6 +1882,31 @@ body.light-theme .variant-option{background:linear-gradient(145deg,#fffaf4,#eadf
   .detail-info h1{font-size:26px}
 }
 
+
+/* PRODUCT DETAIL — compact product name */
+.detail-info h1{
+  font-size:clamp(24px,2.35vw,32px)!important;
+  line-height:1.18!important;
+  letter-spacing:-.45px!important;
+  margin:9px 0 13px!important;
+  max-width:22ch;
+}
+@media(max-width:900px){
+  .detail-info h1{font-size:29px!important}
+}
+@media(max-width:720px){
+  .detail-info h1{
+    font-size:25px!important;
+    line-height:1.2!important;
+    letter-spacing:-.25px!important;
+    margin:8px 0 12px!important;
+    max-width:24ch;
+  }
+}
+@media(max-width:380px){
+  .detail-info h1{font-size:23px!important}
+}
+
 </style>
 </head>
 <body>
