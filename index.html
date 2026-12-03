@@ -865,6 +865,15 @@ html[dir="rtl"] .gender-photo{left:0;right:auto}
  .empty-cart{padding:44px 15px;font-size:21px}
 }
 
+
+/* Mobile collection CTA: keep the full Découvrir label on one line */
+.gender-card .gender-cta{position:relative;z-index:3;display:inline-flex;align-items:center;gap:5px;width:max-content;max-width:100%;white-space:nowrap;font-size:12px;line-height:1.25;letter-spacing:.35px}
+.gender-card .gender-cta span{flex:0 0 auto}
+@media(max-width:650px){
+  .gender-card{padding:18px 12px;gap:8px}
+  .gender-card .gender-kicker,.gender-card strong,.gender-card small{max-width:68%}
+  .gender-card .gender-cta{font-size:10px;letter-spacing:0;gap:3px}
+}
 </style>
 </head>
 <body>
