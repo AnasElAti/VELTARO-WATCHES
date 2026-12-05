@@ -127,6 +127,23 @@ html[dir="rtl"] .cart-panel,html[dir="rtl"] .checkout-card,html[dir="rtl"] .deta
 .product-image img:not([src]),.detail-photo img:not([src]){display:none}
 
 
+/* VELTARO WATCH COMPARISON */
+.compare-btn{position:absolute;z-index:3;top:58px;right:12px;width:39px;height:39px;border:1px solid #d5ad68;border-radius:50%;background:#10090dcc;color:#f2d8ae;font-size:17px}
+.compare-btn.active{background:#800020;color:#fff}
+.compare-btn:focus-visible{outline:2px solid #f0d18e;outline-offset:3px}
+#veltaro-compare-panel{position:fixed;z-index:80;left:50%;bottom:18px;transform:translateX(-50%);width:min(620px,calc(100% - 28px));padding:14px 16px;background:linear-gradient(125deg,#241018,#100b0d);border:1px solid #d5ad68;box-shadow:0 12px 38px #000b;display:flex;align-items:center;justify-content:space-between;gap:12px;color:#f5eadd}
+#veltaro-compare-panel[hidden],#veltaro-compare-modal[hidden]{display:none!important}
+#veltaro-compare-panel button,#veltaro-compare-modal button{border:1px solid #d5ad68;background:#800020;color:#fff;padding:9px 12px;font-size:12px}
+#veltaro-compare-modal{position:fixed;inset:0;z-index:100;background:#050304ef;display:grid;place-items:center;padding:18px}
+#veltaro-compare-modal .compare-card{width:min(960px,100%);max-height:88vh;overflow:auto;background:linear-gradient(145deg,#211018,#0d090b);border:1px solid #d5ad68;padding:22px;color:#f5eadd}
+#veltaro-compare-modal .compare-grid{display:grid;grid-template-columns:repeat(var(--compare-count),minmax(0,1fr));gap:12px}
+#veltaro-compare-modal article{min-width:0;border:1px solid #57303a;padding:12px;background:#160d12}
+#veltaro-compare-modal img{width:100%;height:150px;object-fit:contain;background:radial-gradient(ellipse,#4a1728,#100b0d)}
+#veltaro-compare-modal h2{font:26px Georgia,serif;color:#f0d18e}
+#veltaro-compare-modal h3{font:17px Georgia,serif;overflow-wrap:anywhere}
+#veltaro-compare-modal p{font-size:12px;line-height:1.6;color:#cbb9aa;overflow-wrap:anywhere}
+@media(max-width:560px){#veltaro-compare-modal .compare-card{padding:12px}#veltaro-compare-modal article{padding:7px}#veltaro-compare-modal img{height:100px}#veltaro-compare-modal h3{font-size:13px}}
+
 /* COLLECTION FILTERS & WISHLIST */
 .collection-tools{max-width:1180px;margin:0 auto 28px}
 .category-chips{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:0 0 20px}
@@ -2312,10 +2329,56 @@ let selectedGender = null;
 let activeProductType = "all";
 let favoritesOnly = false;
 let favoriteIds = [];
+let compareProductIds = [];
 let recentlyViewedIds = [];
 try { recentlyViewedIds = JSON.parse(localStorage.getItem("veltaro-recently-viewed") || "[]"); if (!Array.isArray(recentlyViewedIds)) recentlyViewedIds = []; else recentlyViewedIds = recentlyViewedIds.map(String).slice(0,4); } catch (_) { recentlyViewedIds = []; }
 try { favoriteIds = JSON.parse(localStorage.getItem("veltaro-favorites") || "[]"); if (!Array.isArray(favoriteIds)) favoriteIds = []; else favoriteIds = favoriteIds.map(String); } catch (_) { favoriteIds = []; }
 
+
+function showCompareNotice(message){
+ let node=document.getElementById("veltaro-compare-notice");
+ if(!node){node=document.createElement("div");node.id="veltaro-compare-notice";node.setAttribute("role","status");node.style.cssText="position:fixed;z-index:120;left:50%;bottom:90px;transform:translateX(-50%);padding:11px 16px;background:#800020;color:#fff;border:1px solid #d5ad68;max-width:calc(100% - 32px);font-size:13px";document.body.appendChild(node);}
+ node.textContent=message;window.clearTimeout(node._timer);node._timer=window.setTimeout(()=>node.remove(),2400);
+}
+function renderComparePanel(){
+ let panel=document.getElementById("veltaro-compare-panel");
+ if(!panel){
+  panel=document.createElement("div");panel.id="veltaro-compare-panel";
+  panel.innerHTML='<span id="veltaro-compare-count"></span><div><button type="button" id="veltaro-compare-clear">Clear</button> <button type="button" id="veltaro-compare-open">Compare now</button></div>';
+  document.body.appendChild(panel);
+  document.getElementById("veltaro-compare-clear").addEventListener("click",()=>{compareProductIds=[];renderComparePanel();filterProducts();});
+  document.getElementById("veltaro-compare-open").addEventListener("click",openCompareModal);
+ }
+ panel.hidden=compareProductIds.length===0;
+ document.getElementById("veltaro-compare-count").textContent="Compare watches · "+compareProductIds.length+" / 3 selected";
+ document.querySelectorAll(".compare-btn").forEach(btn=>{
+  const item=allProducts[Number(btn.dataset.compareIndex)];
+  const active=!!item&&compareProductIds.includes(productKey(item));
+  btn.classList.toggle("active",active);btn.setAttribute("aria-pressed",String(active));
+ });
+}
+function openCompareModal(){
+ const items=compareProductIds.map(id=>allProducts.find(p=>productKey(p)===id)).filter(Boolean);
+ if(items.length<2){showCompareNotice("Select at least 2 watches to compare.");return;}
+ let modal=document.getElementById("veltaro-compare-modal");
+ if(!modal){
+  modal=document.createElement("div");modal.id="veltaro-compare-modal";
+  modal.innerHTML='<div class="compare-card"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><h2>Compare watches</h2><button type="button" id="veltaro-compare-close">Close ×</button></div><div id="veltaro-compare-content"></div></div>';
+  document.body.appendChild(modal);
+  document.getElementById("veltaro-compare-close").addEventListener("click",()=>modal.hidden=true);
+  modal.addEventListener("click",event=>{if(event.target===modal)modal.hidden=true;});
+ }
+ const html=items.map(p=>{
+  const img=productImage(p),discount=getDiscount(p),stock=productStockSummary(p);
+  return '<article>'+(img?'<img src="'+escapeHTML(img)+'" alt="'+escapeHTML(p.name)+'">':'<div>⌚</div>')+
+   '<h3>'+escapeHTML(p.name||"VELTARO WATCH")+'</h3><p><strong>'+formatMoney(getFinalPrice(p))+'</strong>'+(discount>0?' <del>'+formatMoney(p.price)+'</del>':'')+'</p>'+
+   '<p>Category: '+escapeHTML(p.category||"—")+'</p><p>Brand: '+escapeHTML(p.brand||"—")+'</p><p>Gender: '+escapeHTML(productGender(p)||"—")+'</p>'+
+   '<p>Availability: '+(stock===null||stock===undefined||stock===""?"On request":Number(stock)>0?"In stock":"Out of stock")+'</p><p>'+escapeHTML(p.description||"No description available.")+'</p></article>';
+ }).join("");
+ document.getElementById("veltaro-compare-content").innerHTML='<div class="compare-grid" style="--compare-count:'+items.length+'">'+html+'</div>';
+ modal.hidden=false;
+}
+document.addEventListener("keydown",event=>{if(event.key==="Escape"){const modal=document.getElementById("veltaro-compare-modal");if(modal)modal.hidden=true;}});
 
 function toggleMobileMenu(){
   const nav=document.getElementById("main-navigation");
@@ -3228,7 +3291,7 @@ function renderProducts(products) {
           ? '<span class="product-stock low" data-i18n="Only {count} left" data-i18n-count="' + Number(stockSummary) + '">' + escapeHTML(translateText("Only {count} left", { count: Number(stockSummary) })) + '</span>'
           : '<span class="product-stock available" data-i18n="In stock">' + escapeHTML(translateText("In stock")) + '</span>';
     const brandMarkup = product.brand ? '<span class="product-brand">' + escapeHTML(product.brand) + '</span>' : '';
-    return `<article class="product"><button class="favorite-btn ${favorite ? "active" : ""}" type="button" data-favorite-index="${index}" aria-label="${favorite ? "Remove from favorites" : "Add to favorites"}">${favorite ? "♥" : "♡"}</button>${discount > 0 ? '<span class="product-badge">SPECIAL OFFER</span>' : ""}
+    return `<article class="product"><button class="favorite-btn ${favorite ? "active" : ""}" type="button" data-favorite-index="${index}" aria-label="${favorite ? "Remove from favorites" : "Add to favorites"}">${favorite ? "♥" : "♡"}</button><button class="compare-btn" type="button" data-compare-index="${index}" aria-label="Compare watch" aria-pressed="false" title="Compare">⇄</button>${discount > 0 ? '<span class="product-badge">SPECIAL OFFER</span>' : ""}
       <div class="product-image ${image ? "" : "no-image"}" data-product-index="${index}" role="button" tabindex="0" aria-label="View ${escapeHTML(product.name)}">${image ? `<img src="${escapeHTML(image)}" alt="${escapeHTML(product.name)}" loading="lazy" decoding="async" onload="this.classList.add('is-loaded')" onerror="this.style.display='none';this.parentElement.classList.add('no-image')">` : '<div class="product-image-placeholder" aria-label="Image coming soon">⌚<span>IMAGE COMING SOON</span></div>'}</div>
       <div class="product-info"><div class="product-heading-meta"><div class="category">${escapeHTML(product.category || "WATCHES")}</div>${brandMarkup}</div><h3>${escapeHTML(product.name)}</h3>
        ${renderCardVariantSwatches(variants, index)}
@@ -3303,6 +3366,21 @@ function renderProducts(products) {
     try { localStorage.setItem("veltaro-favorites", JSON.stringify(favoriteIds)); } catch (_) {}
     filterProducts();
   }));
+  productsContainer.querySelectorAll(".compare-btn").forEach(btn => {
+    const product=products[Number(btn.dataset.compareIndex)];
+    const key=product?productKey(product):"";
+    btn.classList.toggle("active",compareProductIds.includes(key));
+    btn.setAttribute("aria-pressed",String(compareProductIds.includes(key)));
+    btn.addEventListener("click",()=>{
+      const item=products[Number(btn.dataset.compareIndex)];if(!item)return;
+      const id=productKey(item);
+      if(compareProductIds.includes(id))compareProductIds=compareProductIds.filter(x=>x!==id);
+      else if(compareProductIds.length>=3){showCompareNotice("Compare up to 3 watches at a time.");return;}
+      else compareProductIds.push(id);
+      renderComparePanel();
+      filterProducts();
+    });
+  });
   productsContainer.querySelectorAll(".add-card").forEach(btn => btn.addEventListener("click", () => {
     const product = products[Number(btn.dataset.index)];
     if (!product) return;
