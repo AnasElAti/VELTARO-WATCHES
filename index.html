@@ -2555,7 +2555,7 @@ function renderCart() {
     <div class="cart-item">
       <img class="cart-item-image" src="${escapeHTML(item.image)}" alt="${escapeHTML(item.name)}" loading="lazy" decoding="async">
       <div><div class="cart-item-name">${escapeHTML(item.name)}</div>${item.color_name ? '<div class="cart-item-price">Color: '+escapeHTML(item.color_name)+'</div>' : ''}<div class="cart-item-price">${formatMoney(item.price)}</div></div>
-      <div class="quantity"><button aria-label="Decrease quantity" onclick="changeQuantity(${index},-1)">−</button><span>${item.quantity}</span><button aria-label="Increase quantity" onclick="changeQuantity(${index},1)">+</button></div>
+      <div class="quantity"><button aria-label="Decrease quantity" onclick="changeQuantity(${index},-1)">−</button><span>${item.quantity}</span><button aria-label="${hasStockLimit(item)&&item.quantity>=Number(item.stock)?"Maximum stock reached":"Increase quantity"}" title="${hasStockLimit(item)&&item.quantity>=Number(item.stock)?"Maximum stock reached":"Increase quantity"}" ${hasStockLimit(item)&&item.quantity>=Number(item.stock)?"disabled":""} onclick="changeQuantity(${index},1)">+</button></div>
       <button class="remove-item" aria-label="Remove item" onclick="removeItem(${index})">×</button>
     </div>`).join("");
 }
@@ -3938,6 +3938,11 @@ document.querySelectorAll("#track-order-link, #track-order-nav-link").forEach(li
 }
 @media(hover:none){:where(button,a):hover{filter:none}}
 @media(prefers-reduced-motion:reduce){:where(button,a){transition:none!important}}
+</style>
+
+<style id="veltaro-cart-stock-feedback">
+#cart-items .quantity button:disabled{opacity:.38;cursor:not-allowed;filter:grayscale(.45);box-shadow:none}
+#cart-items .quantity button:disabled:active{transform:none}
 </style>
 </body>
 </html>
