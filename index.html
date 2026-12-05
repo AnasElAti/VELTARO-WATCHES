@@ -2633,6 +2633,18 @@ async function checkoutWhatsApp() {
     const submitButton = form.querySelector(".checkout-submit");
     const closeButton = form.querySelector(".checkout-close");
     form.dataset.submitting = "true";
+    // Reserve a tab during the user's submit gesture so mobile browsers do not block
+    // the WhatsApp redirect after the asynchronous database save.
+    let whatsappWindow = null;
+    try {
+      whatsappWindow = window.open("about:blank", "_blank");
+      if (whatsappWindow) {
+        whatsappWindow.document.title = "VELTARO WATCHES";
+        whatsappWindow.document.body.textContent = "Your order is being saved. Please wait…";
+      }
+    } catch (handoffError) {
+      whatsappWindow = null;
+    }
     submitButton.disabled = true;
     closeButton.disabled = true;
     form.querySelectorAll("input, textarea").forEach(input => { input.readOnly = true; });
@@ -2662,8 +2674,12 @@ async function checkoutWhatsApp() {
       close();
       closeCart();
       const whatsappUrl = "https://wa.me/" + WHATSAPP_NUMBER + "?text=" + encodeURIComponent(message);
+      if (whatsappWindow && !whatsappWindow.closed) {
+        whatsappWindow.location.href = whatsappUrl;
+      }
       showOrderConfirmation(orderNumber, total, whatsappUrl);
     } catch (error) {
+      if (whatsappWindow && !whatsappWindow.closed) whatsappWindow.close();
       console.error("VELTARO order submission:", error);
       form.dataset.submitting = "false";
       submitButton.disabled = false;
@@ -2735,7 +2751,7 @@ function showOrderConfirmation(orderNumber, total, whatsappUrl) {
       <div class="order-confirm-summary"><span>Payment method</span><strong>Cash on Delivery</strong></div>
       <div class="order-confirm-summary"><span>Order total</span><strong>${formatMoney(total)}</strong></div>
       <p class="order-confirm-copy">Your order is saved. Tap below to open WhatsApp and send the confirmation message to our team.</p>
-      <a class="order-confirm-wa" href="${escapeHTML(whatsappUrl)}" target="_self">OPEN WHATSAPP &amp; SEND ORDER <span>→</span></a>
+      <a class="order-confirm-wa" href="${escapeHTML(whatsappUrl)}" target="_blank" rel="noopener noreferrer">OPEN WHATSAPP &amp; SEND ORDER <span>→</span></a>
       <button class="order-confirm-close" type="button">CONTINUE SHOPPING</button>
       <p class="order-confirm-note">Keep your order reference. Payment is collected when your order arrives.</p>
     </section>`;
