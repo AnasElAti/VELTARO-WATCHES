@@ -225,12 +225,12 @@ details.product-form-section{padding:0}
 </head>
 <body>
 <header class="topbar">
-  <a class="brand" href="./" aria-label="VELTARO WATCHES"><img src="./assets/veltaro-logo.svg" alt="VELTARO WATCHES"></a>
+  <a class="brand" href="./" aria-label="VELTARO WATCHES"><img src="./assets/veltaro-logo.svg" alt="VELTARO WATCHES" decoding="async" fetchpriority="low"></a>
   <div class="top-actions"><span id="userEmail"></span><button id="logoutBtn" class="btn secondary hidden">Déconnexion</button><a class="btn secondary" href="./" target="_blank" rel="noopener">Voir la boutique ↗</a></div>
 </header>
 <section id="loginView">
   <div class="login-card">
-    <a class="brand" href="./" aria-label="VELTARO WATCHES"><img src="./assets/veltaro-logo.svg" alt="VELTARO WATCHES"></a>
+    <a class="brand" href="./" aria-label="VELTARO WATCHES"><img src="./assets/veltaro-logo.svg" alt="VELTARO WATCHES" decoding="async" fetchpriority="low"></a>
     <h1>Espace Administration</h1>
     <p>Connectez-vous avec votre compte administrateur pour gérer la boutique.</p>
     <form id="loginForm">
@@ -483,7 +483,7 @@ function renderStats(){
 }
 function renderProductGalleryDraft(){
  const wrap=$("productGalleryPreview");if(!wrap)return;
- wrap.innerHTML=productGalleryDraft.map((item,i)=>'<div class="product-gallery-item"><img src="'+escapeHTML(item.url||item.preview||"")+'" alt="Photo supplémentaire '+(i+1)+'"><button type="button" data-gallery-remove="'+i+'" aria-label="Supprimer la photo">×</button></div>').join("");
+ wrap.innerHTML=productGalleryDraft.map((item,i)=>'<div class="product-gallery-item"><img src="'+escapeHTML(item.url||item.preview||"")+'" alt="Photo supplémentaire '+(i+1)+'" loading="lazy" decoding="async"><button type="button" data-gallery-remove="'+i+'" aria-label="Supprimer la photo">×</button></div>').join("");
 }
 function renderVariantRows(){
  $("pStock").disabled=variantDraft.length>0;
