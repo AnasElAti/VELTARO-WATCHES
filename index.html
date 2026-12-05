@@ -1177,6 +1177,12 @@ html[dir="rtl"] .gender-photo{left:0;right:auto}
 
 /* VELTARO DETAIL PAGE — GALLERY + STOCK-AWARE QUANTITY */
 .detail-thumbnails{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 4px}
+.detail-gallery-nav{position:absolute;z-index:4;inset:50% 16px auto;display:flex;justify-content:space-between;transform:translateY(-50%);pointer-events:none}
+.detail-gallery-nav button{width:42px;height:42px;display:grid;place-items:center;border:1px solid rgba(213,173,104,.55);border-radius:50%;background:rgba(10,7,9,.72);color:#f0d18e;font:22px Georgia,serif;backdrop-filter:blur(10px);cursor:pointer;pointer-events:auto;transition:background .2s,border-color .2s,transform .2s}
+.detail-gallery-nav button:hover{background:#800020;border-color:#f0d18e;transform:scale(1.06)}
+@media(max-width:720px){.detail-gallery-nav{inset:50% 10px auto}.detail-gallery-nav button{width:36px;height:36px;font-size:19px}}
+@media(prefers-reduced-motion:reduce){.detail-gallery-nav button{transition:none}}
+
 .detail-thumbnail{width:66px;height:66px;padding:4px;border:1px solid #624333;background:#160c11;cursor:pointer;transition:border-color .2s,transform .2s,box-shadow .2s}
 .detail-thumbnail img{width:100%;height:100%;object-fit:contain}
 .detail-thumbnail:hover,.detail-thumbnail.active{border-color:#e0bd7c;box-shadow:0 0 0 1px #d5ad6855;transform:translateY(-2px)}
@@ -2879,6 +2885,7 @@ function showProductDetails(product, preferredVariantId = null) {
         <div class="detail-photo ${image ? "" : "no-image"}">
           ${imageMarkup}
           <div class="detail-image-placeholder ${image ? "" : "visible"}" aria-hidden="true">⌚<span>IMAGE COMING SOON</span></div>
+          ${galleryImages.length > 1 ? '<div class="detail-gallery-nav" aria-label="Browse product photos"><button type="button" data-gallery-step="-1" aria-label="Previous photo">‹</button><button type="button" data-gallery-step="1" aria-label="Next photo">›</button></div>' : ""}
           <span class="detail-photo-caption">VELTARO WATCHES <i>·</i> SELECTED TIMEPIECE</span>
           ${image ? '<button class="detail-zoom" type="button" aria-label="Enlarge product image">↗ <span>VIEW FULL IMAGE</span></button>' : ""}
         </div>
@@ -3000,6 +3007,7 @@ function showProductDetails(product, preferredVariantId = null) {
     if (image) openImageViewer(image, product.name);
   };
   overlay.querySelector(".detail-photo")?.addEventListener("click", event => {
+    if (Date.now() - (lastSwipeAt || 0) < 450) return;
     if (event.target.closest(".detail-zoom")) openFullImage();
     else if (event.target.tagName === "IMG") openFullImage();
   });
@@ -3014,6 +3022,35 @@ function showProductDetails(product, preferredVariantId = null) {
     overlay.querySelectorAll("[data-gallery-image-index]").forEach(button=>{const active=galleryImages[Number(button.dataset.galleryImageIndex)]===image;button.classList.toggle("active",active);button.setAttribute("aria-pressed",String(active));});
   };
   overlay.querySelectorAll("[data-gallery-image-index]").forEach(button=>button.addEventListener("click",()=>setGalleryImage(galleryImages[Number(button.dataset.galleryImageIndex)])));
+  const stepGalleryImage = direction => {
+    if (galleryImages.length < 2) return;
+    const currentIndex = galleryImages.indexOf(image);
+    const nextIndex = (currentIndex + direction + galleryImages.length) % galleryImages.length;
+    setGalleryImage(galleryImages[nextIndex]);
+  };
+  overlay.querySelectorAll("[data-gallery-step]").forEach(button => {
+    button.addEventListener("click", () => stepGalleryImage(Number(button.dataset.galleryStep)));
+  });
+  const detailPhoto = overlay.querySelector(".detail-photo");
+  let swipeStartX = null;
+  let swipeStartY = null;
+  let lastSwipeAt = 0;
+  detailPhoto?.addEventListener("touchstart", event => {
+    const touch = event.changedTouches[0];
+    swipeStartX = touch.clientX;
+    swipeStartY = touch.clientY;
+  }, { passive: true });
+  detailPhoto?.addEventListener("touchend", event => {
+    if (swipeStartX === null || swipeStartY === null) return;
+    const touch = event.changedTouches[0];
+    const dx = touch.clientX - swipeStartX;
+    const dy = touch.clientY - swipeStartY;
+    swipeStartX = swipeStartY = null;
+    if (Math.abs(dx) < 48 || Math.abs(dx) < Math.abs(dy) * 1.25) return;
+    lastSwipeAt = Date.now();
+    stepGalleryImage(dx < 0 ? 1 : -1);
+  }, { passive: true });
+
 
   if (variants.length) {
     overlay.querySelectorAll(".variant-option").forEach(button => button.addEventListener("click", () => {
