@@ -3625,6 +3625,7 @@ function initHeroWatchCarousel(products) {
     const imageUrl = productImage(product);
     if (!imageUrl) return;
     activeIndex = index;
+    hero.setAttribute("aria-label", "View details for " + (product.name || "featured watch"));
     dots.querySelectorAll("button").forEach((dot, dotIndex) => {
       dot.setAttribute("aria-current", dotIndex === index ? "true" : "false");
       dot.setAttribute("aria-label", "Show " + (featured[dotIndex].name || "featured watch"));
@@ -3664,6 +3665,34 @@ function initHeroWatchCarousel(products) {
     dots.appendChild(dot);
   });
   showWatch(0, false);
+  // Make the featured watch directly discoverable, including keyboard access.
+  hero.style.cursor = "zoom-in";
+  hero.setAttribute("role", "button");
+  hero.setAttribute("tabindex", "0");
+  hero.onclick = () => {
+    const product = featured[activeIndex];
+    if (product) showProductDetails(product);
+  };
+  hero.onkeydown = event => {
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      hero.click();
+    }
+  };
+  // Keep the hero CTA useful while respecting reduced-motion preferences.
+  const shopNow = document.querySelector(".shop-now");
+  if (shopNow && !shopNow.dataset.scrollBound) {
+    shopNow.dataset.scrollBound = "true";
+    shopNow.addEventListener("click", event => {
+      const collection = document.getElementById("collection");
+      if (!collection) return;
+      event.preventDefault();
+      collection.scrollIntoView({
+        behavior: prefersReducedMotion ? "auto" : "smooth",
+        block: "start"
+      });
+    });
+  }
   // Respect reduced-motion preferences and pause autoplay while the visitor
   // is interacting with the carousel or the page is in the background.
   if (featured.length > 1 && !prefersReducedMotion) {
