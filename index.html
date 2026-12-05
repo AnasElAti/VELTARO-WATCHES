@@ -4063,6 +4063,18 @@ document.querySelectorAll("#track-order-link, #track-order-nav-link").forEach(li
   .hero-glow,.brand-logo,.shop-now,.hero-watch:not(.placeholder) { animation:none !important; }
   .product,.product-image img { transition:none !important; }
 }
+/* Accessibility override: keep reduced-motion stronger than touch-device motion rules. */
+@media (prefers-reduced-motion:reduce) {
+  html body .hero-watch:not(.placeholder),html body .hero-glow,html body .brand-logo,
+  html body .shop-now,html body .hero-visual:before,html body .hero-visual:after,
+  html body .hero:after,html body .loader-mark:before,html body .loader-mark:after {
+    animation:none!important;
+  }
+  html body .product,html body .product-image img,html body .shop-now,
+  html body .nav-link,html body .icon-button {
+    transition:none!important;
+  }
+}
 </style>
 
 
@@ -4127,7 +4139,6 @@ body.veltaro-intro-started .hero-copy p { animation:veltaroCaptionIn .65s ease .
 body.veltaro-intro-started .hero-copy .shop-now { animation:veltaroCaptionIn .65s ease .62s both,veltaroButtonAura 6.5s ease-in-out 2s infinite; }
 @media (max-width:760px) {
   .veltaro-loader .loader-mark { width:min(62vw,190px);height:min(62vw,190px); }
-  .veltaro-loader .loader-brand { font-size:15px;letter-spacing:4px; }
   body.veltaro-intro-started .hero-copy { animation-duration:.7s; }
   body.veltaro-intro-started .hero-visual { animation-duration:.8s; }
 }
