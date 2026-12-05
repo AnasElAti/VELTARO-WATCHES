@@ -2917,7 +2917,7 @@ function openImageViewer(src, alt) {
   viewer.setAttribute("aria-label", "VELTARO watch image preview");
   viewer.innerHTML = '<div class="viewer-topline"><span>VELTARO <i>WATCHES</i></span><span>THE ART OF TIME</span></div>' +
     '<button class="image-viewer-close" type="button" aria-label="Close image preview">✕</button>' +
-    '<div class="image-viewer-stage"><img alt="" src="" decoding="async"></div><div class="viewer-image-shade"></div>' +
+    '<div class="image-viewer-stage"><img alt="" src="" decoding="async"><div class="viewer-image-shade"></div></div>' +
     '<div class="viewer-bottomline"><span class="image-viewer-caption"></span><span class="viewer-index">VELTARO EXCLUSIVE</span></div>';
   const image = viewer.querySelector("img");
   image.src = safeSrc;
