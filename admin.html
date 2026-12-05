@@ -209,12 +209,17 @@ details.product-form-section{padding:0}
 </style>
 <style id="veltaro-admin-button-polish">
 :where(button,a,input,select,textarea):focus-visible{outline:2px solid #f0d18e!important;outline-offset:3px!important}
-:where(button,a){-webkit-tap-highlight-color:transparent;transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease,background-color .18s ease,color .18s ease}
-.btn:hover:not(:disabled),.small-btn:hover:not(:disabled),.admin-shortcuts a:hover,.row-actions button:hover:not(:disabled),.modal-actions button:hover:not(:disabled){transform:translateY(-2px);border-color:#f0d18e!important;box-shadow:0 6px 16px rgba(128,0,32,.22);filter:brightness(1.06)}
-.variant-remove:hover:not(:disabled),.close:hover:not(:disabled),#imageZoomOverlay button:hover:not(:disabled){color:#fff;background:#800020;border-color:#f0d18e;transform:scale(1.05)}
-:where(button:active,a:active){transform:scale(.98)}
-:where(button:disabled){cursor:not-allowed!important;opacity:.5!important}
-@media(hover:none){:where(button:hover,a:hover){transform:none;box-shadow:none;filter:none}}
+:where(button,a){-webkit-tap-highlight-color:transparent;transition:transform .18s cubic-bezier(.2,.8,.2,1),box-shadow .18s ease,border-color .18s ease,background-color .18s ease,color .18s ease,filter .18s ease}
+:where(.btn,.small-btn,.variant-remove,.close,.admin-shortcuts a,.row-actions button,.modal-actions button,#imageZoomOverlay button){position:relative;box-shadow:0 3px 0 rgba(0,0,0,.3),0 5px 11px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.12)}
+.btn{box-shadow:0 4px 0 rgba(48,0,14,.85),0 7px 16px rgba(128,0,32,.22),inset 0 1px 0 rgba(255,255,255,.2)}
+.btn.secondary{box-shadow:0 3px 0 rgba(0,0,0,.38),0 5px 12px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.08)}
+.btn.danger,.variant-remove{box-shadow:0 3px 0 rgba(45,0,8,.8),0 5px 12px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.1)}
+.admin-shortcuts a.primary{box-shadow:0 4px 0 rgba(48,0,14,.8),0 7px 15px rgba(128,0,32,.22),inset 0 1px 0 rgba(255,255,255,.18)}
+:where(.btn,.small-btn,.variant-remove,.close,.admin-shortcuts a,.row-actions button,.modal-actions button,#imageZoomOverlay button):hover:not(:disabled){transform:translateY(-3px);border-color:#f0d18e!important;box-shadow:0 6px 0 rgba(0,0,0,.3),0 11px 20px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.18);filter:brightness(1.07)}
+.btn:hover:not(:disabled),.admin-shortcuts a.primary:hover{box-shadow:0 6px 0 rgba(48,0,14,.85),0 13px 22px rgba(128,0,32,.3),inset 0 1px 0 rgba(255,255,255,.24)}
+:where(.btn,.small-btn,.variant-remove,.row-actions button,.modal-actions button):active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.35),0 2px 5px rgba(0,0,0,.18),inset 0 2px 5px rgba(0,0,0,.16)}
+:where(button:disabled){cursor:not-allowed!important;opacity:.5!important;box-shadow:none!important;transform:none!important}
+@media(hover:none){:where(.btn,.small-btn,.variant-remove,.close,.admin-shortcuts a,.row-actions button,.modal-actions button):hover:not(:disabled){transform:none;filter:none}}
 @media(prefers-reduced-motion:reduce){:where(button,a){transition:none!important}}
 </style>
 </head>
