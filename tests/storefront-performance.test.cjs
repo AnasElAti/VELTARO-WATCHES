@@ -1,0 +1,28 @@
+const fs = require("node:fs");
+const path = require("node:path");
+const test = require("node:test");
+const assert = require("node:assert/strict");
+
+const source = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
+const renderStart = source.indexOf("function renderProducts(products)");
+const renderEnd = source.indexOf("function filterProducts()", renderStart);
+const renderCode = source.slice(renderStart, renderEnd);
+
+test("storefront prioritizes only the first product image and lazy-loads the rest", () => {
+  assert.match(renderCode, /loading="\$\{index < 4 \? "eager" : "lazy"\}"/);
+  assert.match(renderCode, /fetchpriority="\$\{index === 0 \? "high" : "auto"\}"/);
+  assert.match(renderCode, /width="600" height="600"/);
+  assert.match(source, /id="hero-watch"[^>]*loading="eager" fetchpriority="high"/);
+});
+
+test("storefront fetches only columns that exist and are used by the catalog", () => {
+  assert.match(source, /\.from\("products"\)\.select\("id,name,description,price,imageUR,stock,category,image_url,created_at,is_active,discount,sku,gender,variants,images,flash_sale_discount,flash_sale_starts_at,flash_sale_ends_at"\)/);
+  assert.doesNotMatch(source, /\.from\("products"\)\.select\("\*"\)/);
+});
+
+test("performance refinement disables costly backdrop filters and idle mobile effects", () => {
+  assert.match(source, /id="veltaro-performance-refinement"/);
+  assert.match(source, /backdrop-filter:none!important/);
+  assert.match(source, /\.hero-glow[^}]*animation:none!important/);
+  assert.match(source, /\.product-image\{contain:layout paint\}/);
+});
