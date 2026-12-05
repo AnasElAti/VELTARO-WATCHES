@@ -2253,6 +2253,49 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 @media(hover:none){:where(button:hover:not(:disabled)){transform:none;filter:none}}
 @media(prefers-reduced-motion:reduce){:where(button,a){transition:none!important}}
 </style>
+<link rel="preconnect" href="https://rulvukfpyxwvsfjfbhve.supabase.co" crossorigin>
+<link rel="dns-prefetch" href="//rulvukfpyxwvsfjfbhve.supabase.co">
+<link rel="preconnect" href="https://i.postimg.cc" crossorigin>
+<link rel="dns-prefetch" href="//i.postimg.cc">
+<link rel="preconnect" href="https://images.pexels.com" crossorigin>
+<link rel="dns-prefetch" href="//images.pexels.com">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+
+<style id="veltaro-performance-refinement">
+/* Keep the luxury look while avoiding expensive full-screen compositing. */
+body *{
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+}
+.hero-glow{filter:none!important}
+.product-image{contain:layout paint}
+.product-image img{
+  width:100%;
+  height:100%;
+  aspect-ratio:1/1;
+  object-fit:contain;
+}
+@media(max-width:760px), (hover:none){
+  .hero-glow,.hero-visual:before,.hero-visual:after{
+    filter:none!important;
+    animation:none!important;
+    box-shadow:none!important;
+  }
+  .hero-watch:not(.placeholder){
+    animation:none!important;
+    filter:drop-shadow(0 10px 14px rgba(0,0,0,.42))!important;
+  }
+  .brand-logo,.hero:after{animation:none!important}
+  .product,.product-image img{transition:none!important}
+  .product:hover{transform:none!important;box-shadow:none!important}
+  .product-image img{filter:none!important}
+}
+@media(prefers-reduced-motion:reduce){
+  .hero-watch,.hero-glow,.hero:after,.brand-logo,.hero-visual:before,.hero-visual:after{
+    animation:none!important;
+  }
+}
+</style>
 </head>
 <body>
 <a class="skip-to-collection" href="#collection">Skip to collection</a>
@@ -2277,7 +2320,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 <main>
 <section class="hero" id="home">
   <div class="hero-copy"><div class="eyebrow">TIMELESS ELEGANCE</div><h1>VELTARO<span>WATCHES</span></h1><p>More than a watch...<br>a lifestyle.</p><a class="shop-now" href="#collection">Shop Now <span>→</span></a></div>
-  <div class="hero-visual"><div class="hero-glow"></div><div class="hero-watch-fallback">⌚</div><img id="hero-watch" class="hero-watch placeholder" alt="Featured VELTARO luxury watch"></div>
+  <div class="hero-visual"><div class="hero-glow"></div><div class="hero-watch-fallback">⌚</div><img id="hero-watch" class="hero-watch placeholder" alt="Featured VELTARO luxury watch" loading="eager" fetchpriority="high" decoding="async" width="650" height="650"></div>
   <div class="hero-benefits"><div class="benefit"><svg viewBox="0 0 32 32"><path d="M16 3 27 7v8c0 7-5 11-11 14C10 26 5 22 5 15V7Z"/><path d="m10 16 4 4 8-9"/></svg><span>Cash on<br>Delivery</span></div><div class="benefit"><svg viewBox="0 0 32 32"><path d="M2 9h18v15H2zM20 14h6l5 6v4H20z"/><circle cx="9" cy="25" r="3"/><circle cx="25" cy="25" r="3"/></svg><span>Fast Delivery</span></div><div class="benefit"><svg viewBox="0 0 32 32"><path d="M5 18v-4a11 11 0 0 1 22 0v4M5 17H3v7h5v-7ZM27 17h2v7h-5v-7ZM24 25c-1 3-4 4-8 4"/></svg><span>24/7 Support</span></div></div>
   <div class="hero-dots" id="hero-dots" aria-label="Featured watches"></div>
 </section>
@@ -2962,7 +3005,7 @@ function showProductDetails(product, preferredVariantId = null) {
   const brandMarkup = brand ? `<p class="detail-brand">${escapeHTML(brand)}</p>` : "";
   const category = escapeHTML(product.category || "THE VELTARO COLLECTION");
   const imageMarkup = image
-    ? `<img src="${escapeHTML(image)}" alt="${escapeHTML(product.name)}" decoding="async" fetchpriority="high" onload="this.classList.add('is-loaded')" onerror="this.style.display='none';this.parentElement.classList.add('no-image');this.parentElement.querySelector('.detail-image-placeholder')?.classList.add('visible')">`
+    ? `<img src="${escapeHTML(image)}" alt="${escapeHTML(product.name)}" width="600" height="600" loading="${index < 4 ? "eager" : "lazy"}" fetchpriority="${index === 0 ? "high" : "auto"}" decoding="async" onload="this.classList.add('is-loaded')" onerror="this.style.display='none';this.parentElement.classList.add('no-image');this.parentElement.querySelector('.detail-image-placeholder')?.classList.add('visible')">`
     : "";
   const galleryImages = [...new Set([image,...(Array.isArray(product.images)?product.images:[]),product.image_url,product.image,product.imageUR].map(safeImageUrl).filter(Boolean))];
   const galleryMarkup = galleryImages.length > 1 ? `
@@ -3625,7 +3668,7 @@ async function loadProducts() {
       throw new Error("Supabase library could not be loaded.");
     }
     const client = getSupabaseClient();
-    const { data, error } = await client.from("products").select("*").eq("is_active", true).order("created_at", { ascending: false });
+    const { data, error } = await client.from("products").select("id,name,description,price,imageUR,stock,category,image_url,created_at,is_active,discount,sku,gender,variants,images,flash_sale_discount,flash_sale_starts_at,flash_sale_ends_at").eq("is_active", true).order("created_at", { ascending: false });
     if (error) throw error;
     allProducts = Array.isArray(data) ? data : [];
     initHeroWatchCarousel(allProducts);
