@@ -2369,8 +2369,7 @@ function renderComparePanel(){
  panel.hidden=compareProductIds.length===0;
  document.getElementById("veltaro-compare-count").textContent="Compare watches · "+compareProductIds.length+" / 3 selected";
  document.querySelectorAll(".compare-btn").forEach(btn=>{
-  const item=allProducts[Number(btn.dataset.compareIndex)];
-  const active=!!item&&compareProductIds.includes(productKey(item));
+  const active=compareProductIds.includes(String(btn.dataset.compareKey||""));
   btn.classList.toggle("active",active);btn.setAttribute("aria-pressed",String(active));
  });
 }
@@ -3315,7 +3314,7 @@ function renderProducts(products) {
           ? '<span class="product-stock low" data-i18n="Only {count} left" data-i18n-count="' + Number(stockSummary) + '">' + escapeHTML(translateText("Only {count} left", { count: Number(stockSummary) })) + '</span>'
           : '<span class="product-stock available" data-i18n="In stock">' + escapeHTML(translateText("In stock")) + '</span>';
     const brandMarkup = product.brand ? '<span class="product-brand">' + escapeHTML(product.brand) + '</span>' : '';
-    return `<article class="product"><button class="favorite-btn ${favorite ? "active" : ""}" type="button" data-favorite-index="${index}" aria-label="${favorite ? "Remove from favorites" : "Add to favorites"}">${favorite ? "♥" : "♡"}</button><button class="compare-btn" type="button" data-compare-index="${index}" aria-label="Compare watch" aria-pressed="false" title="Compare">⇄</button>${discount > 0 ? '<span class="product-badge">SPECIAL OFFER</span>' : ""}
+    return `<article class="product"><button class="favorite-btn ${favorite ? "active" : ""}" type="button" data-favorite-index="${index}" aria-label="${favorite ? "Remove from favorites" : "Add to favorites"}">${favorite ? "♥" : "♡"}</button><button class="compare-btn" type="button" data-compare-key="${escapeHTML(key)}" aria-label="Compare watch" aria-pressed="false" title="Compare">⇄</button>${discount > 0 ? '<span class="product-badge">SPECIAL OFFER</span>' : ""}
       <div class="product-image ${image ? "" : "no-image"}" data-product-index="${index}" role="button" tabindex="0" aria-label="View ${escapeHTML(product.name)}">${image ? `<img src="${escapeHTML(image)}" alt="${escapeHTML(product.name)}" loading="lazy" decoding="async" onload="this.classList.add('is-loaded')" onerror="this.style.display='none';this.parentElement.classList.add('no-image')">` : '<div class="product-image-placeholder" aria-label="Image coming soon">⌚<span>IMAGE COMING SOON</span></div>'}</div>
       <div class="product-info"><div class="product-heading-meta"><div class="category">${escapeHTML(product.category || "WATCHES")}</div>${brandMarkup}</div><h3>${escapeHTML(product.name)}</h3>
        ${renderCardVariantSwatches(variants, index)}
