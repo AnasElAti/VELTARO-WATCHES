@@ -319,7 +319,10 @@ details.product-form-section{padding:0}
     <div class="editor-group-title"><span class="editor-icon">◈</span><div><h3>Prix et stock</h3><p>Définissez le prix de vente et les quantités disponibles.</p></div></div>
     <div class="editor-grid">
      <div class="editor-field"><label for="pPrice">Prix (MAD) *</label><input class="field" id="pPrice" type="number" min="0" step="0.01" required placeholder="Ex. 899" inputmode="decimal"></div>
-     <div class="editor-field"><label for="pDiscount">Réduction (%)</label><input class="field" id="pDiscount" type="number" min="0" max="100" step="0.01" value="0" placeholder="0"></div>
+     <div class="editor-field"><label for="pDiscount">Réduction habituelle (%)</label><input class="field" id="pDiscount" type="number" min="0" max="100" step="0.01" value="0" placeholder="0"></div>
+     <div class="editor-field"><label for="pFlashSaleDiscount">Flash Sale — réduction (%)</label><input class="field" id="pFlashSaleDiscount" type="number" min="0" max="100" step="0.01" placeholder="Désactivée"></div>
+     <div class="editor-field"><label for="pFlashSaleStart">Début du Flash Sale</label><input class="field" id="pFlashSaleStart" type="datetime-local"></div>
+     <div class="editor-field"><label for="pFlashSaleEnd">Fin du Flash Sale</label><input class="field" id="pFlashSaleEnd" type="datetime-local"><small>La promotion s’active et s’arrête automatiquement aux dates choisies.</small></div>
      <div class="editor-field" id="baseStockField"><label for="pStock">Stock disponible (unités)</label><input class="field" id="pStock" type="number" min="0" step="1" value="0"><small>Si le produit a plusieurs couleurs, le stock se définit pour chaque couleur.</small></div>
      <div class="editor-field"><label for="pSku">Référence SKU</label><input class="field" id="pSku" maxlength="60" placeholder="Référence interne (facultatif)"></div>
     </div>
@@ -640,12 +643,22 @@ function openOrderDetails(order){
  $("orderModal").classList.remove("hidden");
  $("orderStatus").focus();
 }
+function toLocalDateTimeInput(value){
+ if(!value)return "";
+ const date=new Date(value);if(Number.isNaN(date.getTime()))return "";
+ date.setMinutes(date.getMinutes()-date.getTimezoneOffset());
+ return date.toISOString().slice(0,16);
+}
 function openModal(product){
  saveAndAddAnother=false;$("productForm").reset();message("formNotice","");$("productId").value=product?.id||"";
  $("modalTitle").textContent=product?"Modifier le produit":"Ajouter un produit";
  $("pName").value=product?.name||"";$("pSku").value=product?.sku||"";
  $("pCategory").value=product?.category||"";$("pGender").value=product?.gender||"unisex";$("pPrice").value=product?.price??"";
- $("pDiscount").value=product?.discount??0;$("pStock").value=product?.stock??0;updatePricePreview();
+ $("pDiscount").value=product?.discount??0;
+ $("pFlashSaleDiscount").value=product?.flash_sale_discount??"";
+ $("pFlashSaleStart").value=toLocalDateTimeInput(product?.flash_sale_starts_at);
+ $("pFlashSaleEnd").value=toLocalDateTimeInput(product?.flash_sale_ends_at);
+ $("pStock").value=product?.stock??0;updatePricePreview();
  $("pImage").value=product?.image_url||product?.imageUR||"";$("pImageFile").value="";$("imageUploadPreview").classList.toggle("hidden",!$("pImage").value);$("pImagePreview").src=$("pImage").value||"";
  $("pDescription").value=product?.description||"";productGalleryDraft=Array.isArray(product?.images)?product.images.filter(x=>typeof x==="string"&&imageURL(x)).map(url=>({url})):[];$("productGalleryFiles").value="";renderProductGalleryDraft();$("pActive").checked=product?product.is_active!==false:true;
  variantDraft=Array.isArray(product?.variants)?product.variants.map(v=>({...v,id:v.id||crypto.randomUUID()})):[];
@@ -787,6 +800,14 @@ $("productForm").addEventListener("submit",async e=>{
  if(rawImage&&["share.google","drive.google.com","photos.google.com"].includes(new URL(rawImage).hostname.toLowerCase())){message("formNotice","Ce lien est une page de partage, pas un fichier image direct. Ajoutez l'URL directe de l'image.");return}
  let variants;
  try{variants=readVariantRows();}catch(validationError){message("formNotice",validationError.message);return}
+ const flashDiscount=Number($("pFlashSaleDiscount").value||0);
+ const flashStart=$("pFlashSaleStart").value,flashEnd=$("pFlashSaleEnd").value;
+ if($("pFlashSaleDiscount").value.trim()!==""&&(!Number.isFinite(flashDiscount)||flashDiscount<0.01||flashDiscount>100)){
+  message("formNotice","La réduction Flash Sale doit être comprise entre 0,01 % et 100 %.");return;
+ }
+ if(flashDiscount>0&&(!flashStart||!flashEnd||new Date(flashStart)>=new Date(flashEnd))){
+  message("formNotice","Pour activer le Flash Sale, choisissez une date de début et une date de fin valides.");return;
+ }
  const id=$("productId").value;
  const previousProduct=products.find(p=>p.id===id);
  const openOrders=orders.filter(order=>["new","confirmed"].includes(order.status));
@@ -805,7 +826,7 @@ $("productForm").addEventListener("submit",async e=>{
   for(const variant of variants){if(variant.image_file){const file=variant.image_file;const ext=({"image/jpeg":"jpg","image/png":"png","image/webp":"webp","image/avif":"avif"})[file.type];const imagePath="products/variants/"+Date.now()+"-"+crypto.randomUUID()+"."+ext;const upload=await supabase.storage.from("product-images").upload(imagePath,file,{cacheControl:"3600",upsert:false,contentType:file.type});if(upload.error)throw upload.error;variant.image_url=supabase.storage.from("product-images").getPublicUrl(imagePath).data.publicUrl;}delete variant.image_file;}
   const galleryImages=[];
   for(const item of productGalleryDraft){if(item.file){const file=item.file;const ext=({"image/jpeg":"jpg","image/png":"png","image/webp":"webp","image/avif":"avif"})[file.type];const imagePath="products/gallery/"+Date.now()+"-"+crypto.randomUUID()+"."+ext;const upload=await supabase.storage.from("product-images").upload(imagePath,file,{cacheControl:"3600",upsert:false,contentType:file.type});if(upload.error)throw upload.error;galleryImages.push(supabase.storage.from("product-images").getPublicUrl(imagePath).data.publicUrl);}else if(imageURL(item.url))galleryImages.push(item.url);}
-  const payload={name:productName,sku:$("pSku").value.trim()||null,category:$("pCategory").value.trim()||null,gender:$("pGender").value,price,discount,stock:variants.length?null:stock,image_url:rawImage||null,images:galleryImages,description:$("pDescription").value.trim()||null,is_active:$("pActive").checked,variants};
+  const payload={name:productName,sku:$("pSku").value.trim()||null,category:$("pCategory").value.trim()||null,gender:$("pGender").value,price,discount,flash_sale_discount:flashDiscount>0?flashDiscount:null,flash_sale_starts_at:flashDiscount>0?new Date(flashStart).toISOString():null,flash_sale_ends_at:flashDiscount>0?new Date(flashEnd).toISOString():null,stock:variants.length?null:stock,image_url:rawImage||null,images:galleryImages,description:$("pDescription").value.trim()||null,is_active:$("pActive").checked,variants};
   const result=id?await supabase.from("products").update(payload).eq("id",id):await supabase.from("products").insert(payload);
   if(result.error){message("formNotice",result.error.code==="23505"?"Cette référence SKU existe déjà.":"Enregistrement impossible. Vérifiez les champs et les autorisations.");return}
   await loadProducts();
