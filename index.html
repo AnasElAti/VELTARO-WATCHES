@@ -3023,7 +3023,7 @@ function showProductDetails(product, preferredVariantId = null) {
   const brandMarkup = brand ? `<p class="detail-brand">${escapeHTML(brand)}</p>` : "";
   const category = escapeHTML(product.category || "THE VELTARO COLLECTION");
   const imageMarkup = image
-    ? `<img src="${escapeHTML(image)}" alt="${escapeHTML(product.name)}" width="600" height="600" loading="${index < 2 ? "eager" : "lazy"}" fetchpriority="${index === 0 ? "high" : "auto"}" decoding="async" onload="this.classList.add('is-loaded')" onerror="this.style.display='none';this.parentElement.classList.add('no-image');this.parentElement.querySelector('.detail-image-placeholder')?.classList.add('visible')">`
+    ? `<img src="${escapeHTML(image)}" alt="${escapeHTML(product.name)}" width="600" height="600" loading="eager" fetchpriority="high" decoding="async" onload="this.classList.add('is-loaded')" onerror="this.style.display='none';this.parentElement.classList.add('no-image');this.parentElement.querySelector('.detail-image-placeholder')?.classList.add('visible')">`
     : "";
   const galleryImages = [...new Set([image,...(Array.isArray(product.images)?product.images:[]),product.image_url,product.image,product.imageUR].map(safeImageUrl).filter(Boolean))];
   const galleryMarkup = galleryImages.length > 1 ? `
