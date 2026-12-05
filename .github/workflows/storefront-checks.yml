@@ -16,4 +16,4 @@ jobs:
         with:
           node-version: 20
       - name: Test storefront translations
-        run: node --test tests/storefront-i18n.test.cjs
+        run: node --test tests/*.test.cjs
