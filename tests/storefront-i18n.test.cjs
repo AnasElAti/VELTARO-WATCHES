@@ -5,7 +5,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 
 const source = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
-const dictionaryMatch = source.match(/const VELTARO_TRANSLATIONS = (\{[\s\S]*?\n\};)\s*function translateText/);
+const dictionaryMatch = source.match(/const VELTARO_TRANSLATIONS = (\{[\s\S]*?\n\})\s*;\s*function translateText/);
 
 assert.ok(dictionaryMatch, "storefront translation dictionary must be present");
 const dictionaries = vm.runInNewContext("(" + dictionaryMatch[1] + ")");
