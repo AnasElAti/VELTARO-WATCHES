@@ -2464,7 +2464,7 @@ function initializeVisualFeatures(){
   window.addEventListener("scroll",update,{passive:true});update();
   document.querySelectorAll(".main-nav a").forEach(link=>link.addEventListener("click",()=>{const nav=document.getElementById("main-navigation");const button=document.querySelector(".menu-toggle");nav?.classList.remove("mobile-open");button?.setAttribute("aria-expanded","false")}));
 }
-function hideVeltaroLoader(){document.getElementById("veltaro-loader")?.classList.add("is-hidden")}
+function hideVeltaroLoader(){const loader=document.getElementById("veltaro-loader");if(!loader)return;loader.classList.add("is-hidden");if(!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches){document.body.classList.add("veltaro-intro-started");}}
 
 function safeImageUrl(value) {
   const raw = String(value ?? "").trim();
@@ -4062,6 +4062,84 @@ document.querySelectorAll("#track-order-link, #track-order-nav-link").forEach(li
 @media (prefers-reduced-motion:reduce) {
   .hero-glow,.brand-logo,.shop-now,.hero-watch:not(.placeholder) { animation:none !important; }
   .product,.product-image img { transition:none !important; }
+}
+</style>
+
+
+<style id="veltaro-cinematic-intro">
+/* VELTARO cinematic brand entrance — short, GPU-friendly and accessible */
+@keyframes veltaroLoaderMarkIn {
+  0% { opacity:0; transform:translate3d(0,18px,0) scale(.82) rotate(-12deg); }
+  65% { opacity:1; transform:translate3d(0,-3px,0) scale(1.035) rotate(2deg); }
+  100% { opacity:1; transform:translate3d(0,0,0) scale(1) rotate(0); }
+}
+@keyframes veltaroLoaderRing {
+  0% { opacity:0; transform:scale(.72) rotate(-35deg); }
+  55% { opacity:.85; }
+  100% { opacity:.38; transform:scale(1.16) rotate(35deg); }
+}
+@keyframes veltaroLoaderText {
+  from { opacity:0; transform:translate3d(0,12px,0); letter-spacing:9px; }
+  to { opacity:1; transform:translate3d(0,0,0); letter-spacing:5px; }
+}
+@keyframes veltaroCaptionIn {
+  from { opacity:0; transform:translate3d(0,8px,0); }
+  to { opacity:1; transform:translate3d(0,0,0); }
+}
+@keyframes veltaroIntroHeader {
+  from { opacity:0; transform:translate3d(0,-14px,0); }
+  to { opacity:1; transform:translate3d(0,0,0); }
+}
+@keyframes veltaroIntroHeroCopy {
+  0% { opacity:0; transform:translate3d(0,28px,0); }
+  70% { opacity:1; transform:translate3d(0,-3px,0); }
+  100% { opacity:1; transform:translate3d(0,0,0); }
+}
+@keyframes veltaroIntroHeroVisual {
+  from { opacity:0; transform:translate3d(0,16px,0) scale(.965); }
+  to { opacity:1; transform:translate3d(0,0,0) scale(1); }
+}
+@keyframes veltaroIntroBenefits {
+  from { opacity:0; transform:translate3d(0,12px,0); }
+  to { opacity:1; transform:translate3d(0,0,0); }
+}
+.veltaro-loader .loader-mark {
+  position:relative;
+  animation:veltaroLoaderMarkIn .85s cubic-bezier(.2,.8,.2,1) both;
+}
+.veltaro-loader .loader-mark:before,
+.veltaro-loader .loader-mark:after {
+  content:""; position:absolute; inset:-9px; border:1px solid rgba(213,173,104,.42);
+  border-radius:50%; pointer-events:none;
+}
+.veltaro-loader .loader-mark:before { animation:veltaroLoaderRing 2.4s ease-out .15s infinite; }
+.veltaro-loader .loader-mark:after { inset:-17px; border-color:rgba(128,0,32,.48); animation:veltaroLoaderRing 2.8s ease-out .55s infinite reverse; }
+.veltaro-loader .loader-brand { opacity:0; animation:veltaroLoaderText .75s cubic-bezier(.2,.7,.2,1) .28s both; }
+.veltaro-loader .loader-caption { opacity:0; animation:veltaroCaptionIn .6s ease .72s both; }
+.veltaro-loader .loader-line { opacity:0; animation:veltaroCaptionIn .5s ease .9s both; }
+body.veltaro-intro-started .site-header { animation:veltaroIntroHeader .65s ease both; }
+body.veltaro-intro-started .hero-copy { animation:veltaroIntroHeroCopy .85s cubic-bezier(.2,.7,.2,1) .08s both; }
+body.veltaro-intro-started .hero-visual { animation:veltaroIntroHeroVisual 1s cubic-bezier(.2,.7,.2,1) .22s both; }
+body.veltaro-intro-started .hero-benefits { animation:veltaroIntroBenefits .7s ease .62s both; }
+body.veltaro-intro-started .hero-copy .eyebrow { animation:veltaroCaptionIn .55s ease .22s both; }
+body.veltaro-intro-started .hero-copy h1 { animation:veltaroIntroHeroCopy .8s cubic-bezier(.2,.7,.2,1) .3s both; }
+body.veltaro-intro-started .hero-copy p { animation:veltaroCaptionIn .65s ease .48s both; }
+body.veltaro-intro-started .hero-copy .shop-now { animation:veltaroCaptionIn .65s ease .62s both,veltaroButtonAura 6.5s ease-in-out 2s infinite; }
+@media (max-width:760px) {
+  .veltaro-loader .loader-mark { width:60px;height:60px;font-size:38px; }
+  .veltaro-loader .loader-brand { font-size:15px;letter-spacing:4px; }
+  body.veltaro-intro-started .hero-copy { animation-duration:.7s; }
+  body.veltaro-intro-started .hero-visual { animation-duration:.8s; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .veltaro-loader .loader-mark,.veltaro-loader .loader-mark:before,.veltaro-loader .loader-mark:after,
+  .veltaro-loader .loader-brand,.veltaro-loader .loader-caption,.veltaro-loader .loader-line,
+  body.veltaro-intro-started .site-header,body.veltaro-intro-started .hero-copy,
+  body.veltaro-intro-started .hero-visual,body.veltaro-intro-started .hero-benefits,
+  body.veltaro-intro-started .hero-copy .eyebrow,body.veltaro-intro-started .hero-copy h1,
+  body.veltaro-intro-started .hero-copy p,body.veltaro-intro-started .hero-copy .shop-now {
+    animation:none!important; opacity:1!important; transform:none!important;
+  }
 }
 </style>
 
