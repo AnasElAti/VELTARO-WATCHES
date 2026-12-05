@@ -3634,7 +3634,7 @@ const VELTARO_TRANSLATIONS = {
 function translateText(key, params = {}, language = null) {
   const selectedLanguage = language || document.getElementById("site-language")?.value || "en";
   const template = VELTARO_TRANSLATIONS[selectedLanguage]?.[key] || key;
-  return template.replace(/\\{(\\w+)\\}/g, (match, name) =>
+  return template.replace(/\{(\w+)\}/g, (match, name) =>
     Object.prototype.hasOwnProperty.call(params, name) ? String(params[name]) : match
   );
 }
