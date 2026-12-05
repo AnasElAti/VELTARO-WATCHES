@@ -564,7 +564,7 @@ function formatOrderDate(value){
 }
 function csvCell(value){
  const text=String(value??"");
- const safe=/^[=+@\\-\\t\\r]/.test(text)?"'"+text:text;
+ const safe=(/^[=+@-]/.test(text)||text.startsWith("\\t")||text.startsWith("\\r"))?"'"+text:text;
  return '"'+safe.replace(/"/g,'""')+'"';
 }
 function downloadAdminCSV(filename,headers,rows){
