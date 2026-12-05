@@ -2239,16 +2239,18 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 <style id="veltaro-button-polish">
 :where(button,a,input,select,textarea):focus-visible{outline:2px solid #f0d18e!important;outline-offset:3px!important}
 :where(button,a){-webkit-tap-highlight-color:transparent}
-:where(button,a){transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease,background-color .2s ease,filter .2s ease}
-.shop-now,.checkout-btn,.whatsapp-btn,.checkout-submit,.detail-action,.product-actions button,.filter-toggle,.favorites-toggle,.filter-control,.compare-btn,.icon-button,.cart-close,.quantity button,.remove-item,.back-to-top,.social-link,.gender-card,.detail-close{position:relative}
-.shop-now:hover,.checkout-btn:hover,.checkout-submit:hover,.product-actions button:hover,.filter-toggle:hover,.favorites-toggle:hover,.filter-control:hover,.compare-btn:hover,.detail-action:hover,.detail-close:hover{filter:brightness(1.1);border-color:#f0d18e;box-shadow:0 7px 20px rgba(128,0,32,.22);transform:translateY(-2px)}
-.whatsapp-btn:hover{border-color:#f0d18e;filter:brightness(1.06);transform:translateY(-2px)}
-.icon-button:hover,.social-link:hover,.back-to-top:hover{color:#fff;border-color:#f0d18e;box-shadow:0 5px 15px rgba(128,0,32,.2);transform:translateY(-2px)}
-.cart-close:hover,.remove-item:hover{color:#f0d18e;transform:scale(1.06)}
-.quantity button:hover{background:#800020;color:#fff}
-:where(button:active,a:active){transform:scale(.98)}
-:where(button:disabled){cursor:not-allowed!important;opacity:.5!important}
-@media(hover:none){:where(button:hover,a:hover){transform:none;box-shadow:none}}
+:where(button,a){transition:transform .2s cubic-bezier(.2,.8,.2,1),box-shadow .2s ease,border-color .2s ease,background-color .2s ease,filter .2s ease}
+:where(button){position:relative;transform:translateY(0);box-shadow:0 3px 0 rgba(0,0,0,.28),0 5px 12px rgba(0,0,0,.16),inset 0 1px 0 rgba(255,255,255,.12)}
+:where(button:hover:not(:disabled)){transform:translateY(-3px);box-shadow:0 5px 0 rgba(0,0,0,.28),0 11px 20px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.18);filter:brightness(1.07)}
+:where(button:active:not(:disabled)){transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.3),0 2px 5px rgba(0,0,0,.18),inset 0 2px 5px rgba(0,0,0,.16);filter:brightness(.98)}
+.shop-now,.checkout-btn,.checkout-submit,.detail-action,.product-actions button{border-bottom:2px solid rgba(0,0,0,.32)!important;box-shadow:0 4px 0 rgba(54,0,15,.75),0 8px 18px rgba(128,0,32,.22),inset 0 1px 0 rgba(255,255,255,.2)}
+.shop-now:hover,.checkout-btn:hover,.checkout-submit:hover,.detail-action:hover,.product-actions button:hover{border-color:#f0d18e!important;box-shadow:0 6px 0 rgba(54,0,15,.78),0 13px 24px rgba(128,0,32,.3),inset 0 1px 0 rgba(255,255,255,.25)}
+.shop-now:active,.checkout-btn:active,.checkout-submit:active,.detail-action:active,.product-actions button:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(54,0,15,.8),0 3px 7px rgba(128,0,32,.2),inset 0 2px 5px rgba(0,0,0,.18)}
+.whatsapp-btn{box-shadow:0 3px 0 rgba(0,70,35,.75),0 7px 16px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.2)}
+.whatsapp-btn:hover{transform:translateY(-3px);box-shadow:0 5px 0 rgba(0,70,35,.8),0 11px 20px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.25)}
+.filter-toggle,.favorites-toggle,.filter-control,.compare-btn,.icon-button,.cart-close,.quantity button,.remove-item,.back-to-top,.social-link,.detail-close{box-shadow:0 2px 0 rgba(0,0,0,.28),0 4px 9px rgba(0,0,0,.15),inset 0 1px 0 rgba(255,255,255,.1)}
+:where(button:disabled){cursor:not-allowed!important;opacity:.5!important;box-shadow:none!important;transform:none!important}
+@media(hover:none){:where(button:hover:not(:disabled)){transform:none;filter:none}}
 @media(prefers-reduced-motion:reduce){:where(button,a){transition:none!important}}
 </style>
 </head>
