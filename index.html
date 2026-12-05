@@ -2864,10 +2864,10 @@ function showProductDetails(product, preferredVariantId = null) {
   const imageMarkup = image
     ? `<img src="${escapeHTML(image)}" alt="${escapeHTML(product.name)}" decoding="async" fetchpriority="high" onload="this.classList.add('is-loaded')" onerror="this.style.display='none';this.parentElement.classList.add('no-image');this.parentElement.querySelector('.detail-image-placeholder')?.classList.add('visible')">`
     : "";
-  const galleryVariants = variants.filter(v => v.image_url && safeImageUrl(v.image_url));
-  const galleryMarkup = galleryVariants.length > 1 ? `
+  const galleryImages = [...new Set([image,...(Array.isArray(product.images)?product.images:[]),product.image_url,product.image,product.imageUR].map(safeImageUrl).filter(Boolean))];
+  const galleryMarkup = galleryImages.length > 1 ? `
     <div class="detail-thumbnails" role="group" aria-label="Product photos">
-      ${galleryVariants.map(v => `<button type="button" class="detail-thumbnail ${v.id===selectedVariant?.id?"active":""}" data-gallery-variant-id="${escapeHTML(v.id)}" aria-label="View ${escapeHTML(v.color_name || "color")} photo" aria-pressed="${v.id===selectedVariant?.id}"><img src="${escapeHTML(safeImageUrl(v.image_url))}" alt="" loading="lazy" decoding="async"></button>`).join("")}
+      ${galleryImages.map((src,i) => `<button type="button" class="detail-thumbnail ${src===image?"active":""}" data-gallery-image-index="${i}" aria-label="View product photo ${i+1}" aria-pressed="${src===image}"><img src="${escapeHTML(src)}" alt="" loading="lazy" decoding="async"></button>`).join("")}
     </div>` : "";
   const description = escapeHTML(product.description || "A timeless piece selected for distinctive style and everyday elegance.");
   const quantityMax = selectedVariant ? selectedVariant.stock : product.stock;
@@ -3003,11 +3003,23 @@ function showProductDetails(product, preferredVariantId = null) {
     if (event.target.closest(".detail-zoom")) openFullImage();
     else if (event.target.tagName === "IMG") openFullImage();
   });
+  const setGalleryImage = nextImage => {
+    image = safeImageUrl(nextImage);if(!image)return;
+    const photo=overlay.querySelector(".detail-photo");let img=photo.querySelector("img");
+    if(!img){img=document.createElement("img");photo.insertBefore(img,photo.firstChild);}
+    const preload=new Image();
+    preload.onload=()=>{if(!photo.isConnected)return;img.src=image;img.alt=product.name;img.style.display="";photo.classList.remove("no-image");photo.querySelector(".detail-image-placeholder")?.classList.remove("visible");};
+    preload.onerror=()=>{if(!photo.isConnected)return;img.src=image;img.alt=product.name;img.style.display="";};
+    preload.src=image;
+    overlay.querySelectorAll("[data-gallery-image-index]").forEach(button=>{const active=galleryImages[Number(button.dataset.galleryImageIndex)]===image;button.classList.toggle("active",active);button.setAttribute("aria-pressed",String(active));});
+  };
+  overlay.querySelectorAll("[data-gallery-image-index]").forEach(button=>button.addEventListener("click",()=>setGalleryImage(galleryImages[Number(button.dataset.galleryImageIndex)])));
 
   if (variants.length) {
     overlay.querySelectorAll(".variant-option").forEach(button => button.addEventListener("click", () => {
       selectedVariant = variants.find(v => String(v.id) === button.dataset.variantId) || variants[0];
       image = safeImageUrl(selectedVariant.image_url || productImage(product));
+      overlay.querySelectorAll("[data-gallery-image-index]").forEach(button=>{const active=galleryImages[Number(button.dataset.galleryImageIndex)]===image;button.classList.toggle("active",active);button.setAttribute("aria-pressed",String(active));});
       const photo = overlay.querySelector(".detail-photo");
       let img = photo.querySelector("img");
       if (image) {
