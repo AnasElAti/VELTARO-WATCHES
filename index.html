@@ -2301,7 +2301,7 @@ body *{
 <a class="skip-to-collection" href="#collection">Skip to collection</a>
 <div class="veltaro-loader" id="veltaro-loader" role="status" aria-label="Loading VELTARO WATCHES"><div class="loader-mark">V</div><div class="loader-brand">VELTARO WATCHES</div><div class="loader-caption">THE ART OF TIME</div><span class="loader-line"></span></div>
 <header class="site-header">
-  <a class="brand" href="#home" aria-label="VELTARO Watches home"><img class="brand-logo" src="./assets/veltaro-logo.svg" alt="VELTARO WATCHES"></a>
+  <a class="brand" href="#home" aria-label="VELTARO Watches home"><img class="brand-logo" src="./assets/veltaro-logo.svg" alt="VELTARO WATCHES" decoding="async" fetchpriority="low"></a>
   <button class="icon-button menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false" onclick="toggleMobileMenu()"><svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
   <nav class="main-nav" id="main-navigation" aria-label="Main navigation">
     <a class="nav-link active" href="#home"><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z"/></svg>Home</a>
@@ -2429,7 +2429,7 @@ function openCompareModal(){
  }
  const html=items.map(p=>{
   const img=productImage(p),discount=getDiscount(p),stock=productStockSummary(p);
-  return '<article>'+(img?'<img src="'+escapeHTML(img)+'" alt="'+escapeHTML(p.name)+'">':'<div>⌚</div>')+
+  return '<article>'+(img?'<img src="'+escapeHTML(img)+'" alt="'+escapeHTML(p.name)+'" loading="lazy" decoding="async">':'<div>⌚</div>')+
    '<h3>'+escapeHTML(p.name||"VELTARO WATCH")+'</h3><p><strong>'+formatMoney(getFinalPrice(p))+'</strong>'+(discount>0?' <del>'+formatMoney(p.price)+'</del>':'')+'</p>'+
    '<p>Category: '+escapeHTML(p.category||"—")+'</p><p>Brand: '+escapeHTML(p.brand||"—")+'</p><p>Gender: '+escapeHTML(productGender(p)||"—")+'</p>'+
    '<p>Availability: '+(stock===null||stock===undefined||stock===""?"On request":Number(stock)>0?"In stock":"Out of stock")+'</p><p>'+escapeHTML(p.description||"No description available.")+'</p></article>';
@@ -2917,7 +2917,7 @@ function openImageViewer(src, alt) {
   viewer.setAttribute("aria-label", "VELTARO watch image preview");
   viewer.innerHTML = '<div class="viewer-topline"><span>VELTARO <i>WATCHES</i></span><span>THE ART OF TIME</span></div>' +
     '<button class="image-viewer-close" type="button" aria-label="Close image preview">✕</button>' +
-    '<div class="image-viewer-stage"><img alt="" src=""><div class="viewer-image-shade"></div></div>' +
+    '<div class="image-viewer-stage"><img alt="" src="" decoding="async"></div><div class="viewer-image-shade"></div>' +
     '<div class="viewer-bottomline"><span class="image-viewer-caption"></span><span class="viewer-index">VELTARO EXCLUSIVE</span></div>';
   const image = viewer.querySelector("img");
   image.src = safeSrc;
@@ -3906,7 +3906,9 @@ function initStorefrontLanguage() {
   translateStorefront(saved);
   picker?.addEventListener("change",() => translateStorefront(picker.value));
   let translationQueued = false;
-  const observer = new MutationObserver(() => {
+  const observer = new MutationObserver(records => {
+    // Translation edits text nodes; only newly inserted elements need another pass.
+    if (!records.some(record => [...record.addedNodes].some(node => node.nodeType === 1))) return;
     if (translationQueued) return;
     translationQueued = true;
     requestAnimationFrame(() => {
@@ -3915,8 +3917,6 @@ function initStorefrontLanguage() {
       translateStorefront(selected);
     });
   });
-  // Watch for newly rendered content, but ignore text-node changes made by translation.
-  // This prevents a feedback loop and repeated full-page translation passes.
   observer.observe(document.body,{childList:true,subtree:true});
 }
 
