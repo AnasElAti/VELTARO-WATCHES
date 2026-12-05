@@ -863,5 +863,35 @@ try{
 })();
 </script>
 
+
+<style id="veltaro-admin-3d-refinement">
+/* Clear button hierarchy — admin */
+:where(button,a){-webkit-tap-highlight-color:transparent;transition:transform .18s cubic-bezier(.2,.75,.25,1),box-shadow .18s ease,border-color .18s ease,filter .18s ease}
+:where(.btn,.small-btn,.variant-remove,.close,.admin-shortcuts a,.row-actions button,.modal-actions button,#imageZoomOverlay button){
+ position:relative;
+ box-shadow:0 2px 0 rgba(0,0,0,.3),0 4px 9px rgba(0,0,0,.15),inset 0 1px 0 rgba(255,255,255,.1)
+}
+.btn:not(.secondary):not(.danger),.admin-shortcuts a.primary{
+ border-bottom:3px solid #430719!important;
+ box-shadow:0 4px 0 #430719,0 7px 15px rgba(128,0,32,.2),inset 0 1px 0 rgba(255,255,255,.22)!important
+}
+.btn.secondary{border-bottom:2px solid rgba(0,0,0,.38)!important;box-shadow:0 3px 0 rgba(0,0,0,.3),0 5px 11px rgba(0,0,0,.14),inset 0 1px 0 rgba(255,255,255,.1)!important}
+.btn.danger,.variant-remove{border-bottom:2px solid #4c1119!important;box-shadow:0 3px 0 #3a1016,0 5px 11px rgba(0,0,0,.16),inset 0 1px 0 rgba(255,255,255,.1)!important}
+:where(.btn,.small-btn,.variant-remove,.close,.admin-shortcuts a,.row-actions button,.modal-actions button,#imageZoomOverlay button):hover:not(:disabled){
+ transform:translateY(-2px);border-color:#f0d18e!important;filter:brightness(1.045);
+ box-shadow:0 5px 0 rgba(0,0,0,.3),0 9px 17px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.16)
+}
+.btn:not(.secondary):not(.danger):hover:not(:disabled),.admin-shortcuts a.primary:hover{box-shadow:0 6px 0 #430719,0 11px 20px rgba(128,0,32,.25),inset 0 1px 0 rgba(255,255,255,.25)!important}
+:where(.btn,.small-btn,.variant-remove,.row-actions button,.modal-actions button):active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.32),inset 0 2px 4px rgba(0,0,0,.18)!important}
+:where(button,a):focus-visible{outline:2px solid #f0d18e!important;outline-offset:3px!important}
+:where(button:disabled){opacity:.48!important;cursor:not-allowed!important;transform:none!important;box-shadow:none!important}
+@media(max-width:700px){
+ .btn,.small-btn,.variant-remove,.row-actions button,.modal-actions button{min-height:40px}
+ :where(.btn,.small-btn,.variant-remove,.close,.admin-shortcuts a,.row-actions button,.modal-actions button):hover:not(:disabled){transform:none}
+ :where(.btn,.small-btn,.variant-remove,.row-actions button,.modal-actions button):active:not(:disabled){transform:translateY(2px)}
+}
+@media(hover:none){:where(button,a):hover{filter:none}}
+@media(prefers-reduced-motion:reduce){:where(button,a){transition:none!important}}
+</style>
 </body>
 </html>
