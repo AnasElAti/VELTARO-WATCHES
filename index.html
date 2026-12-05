@@ -3005,7 +3005,7 @@ function showProductDetails(product, preferredVariantId = null) {
   const brandMarkup = brand ? `<p class="detail-brand">${escapeHTML(brand)}</p>` : "";
   const category = escapeHTML(product.category || "THE VELTARO COLLECTION");
   const imageMarkup = image
-    ? `<img src="${escapeHTML(image)}" alt="${escapeHTML(product.name)}" width="600" height="600" loading="${index < 4 ? "eager" : "lazy"}" fetchpriority="${index === 0 ? "high" : "auto"}" decoding="async" onload="this.classList.add('is-loaded')" onerror="this.style.display='none';this.parentElement.classList.add('no-image');this.parentElement.querySelector('.detail-image-placeholder')?.classList.add('visible')">`
+    ? `<img src="${escapeHTML(image)}" alt="${escapeHTML(product.name)}" width="600" height="600" loading="${index < 2 ? "eager" : "lazy"}" fetchpriority="${index === 0 ? "high" : "auto"}" decoding="async" onload="this.classList.add('is-loaded')" onerror="this.style.display='none';this.parentElement.classList.add('no-image');this.parentElement.querySelector('.detail-image-placeholder')?.classList.add('visible')">`
     : "";
   const galleryImages = [...new Set([image,...(Array.isArray(product.images)?product.images:[]),product.image_url,product.image,product.imageUR].map(safeImageUrl).filter(Boolean))];
   const galleryMarkup = galleryImages.length > 1 ? `
@@ -3887,7 +3887,8 @@ function translateStorefront(language) {
     const key = element.getAttribute("data-i18n");
     const params = {};
     if (element.hasAttribute("data-i18n-count")) params.count = element.getAttribute("data-i18n-count");
-    element.textContent = translateText(key, params, language);
+    const translatedValue = translateText(key, params, language);
+    if (element.textContent !== translatedValue) element.textContent = translatedValue;
   });
   document.documentElement.lang = language;
   document.documentElement.dir = language === "ar" ? "rtl" : "ltr";
@@ -3914,7 +3915,9 @@ function initStorefrontLanguage() {
       translateStorefront(selected);
     });
   });
-  observer.observe(document.body,{childList:true,subtree:true,characterData:true});
+  // Watch for newly rendered content, but ignore text-node changes made by translation.
+  // This prevents a feedback loop and repeated full-page translation passes.
+  observer.observe(document.body,{childList:true,subtree:true});
 }
 
 
