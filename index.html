@@ -2374,6 +2374,24 @@ function getSupabaseClient() {
   return supabaseClient;
 }
 const productsContainer = document.getElementById("products");
+let currentlyRenderedProducts = [];
+// Capture product-image taps at document level so card re-renders, nested
+// controls, and other bubbling handlers cannot swallow the detail action.
+document.addEventListener("click", event => {
+  const target = event.target instanceof Element ? event.target : event.target?.parentElement;
+  const trigger = target?.closest?.("#products .product-image[data-product-index]");
+  if (!trigger) return;
+  const product = currentlyRenderedProducts[Number(trigger.dataset.productIndex)];
+  if (!product) return;
+  event.preventDefault();
+  event.stopPropagation();
+  try {
+    showProductDetails(product, trigger.dataset.selectedVariantId || null);
+  } catch (error) {
+    console.error("VELTARO product details failed to open:", error);
+  }
+}, true);
+
 const statusText = document.getElementById("status");
 let allProducts = [];
 let shippingZones = [];
@@ -3342,6 +3360,7 @@ function renderCardVariantSwatches(variants, productIndex) {
 }
 
 function renderProducts(products) {
+  currentlyRenderedProducts = Array.isArray(products) ? products.slice() : [];
   if (!products.length) {
     productsContainer.innerHTML = "";
     statusText.textContent = allProducts.length ? "No watches match your search." : "New watches coming soon.";
@@ -3422,22 +3441,15 @@ function renderProducts(products) {
      const out = variant.stock !== null && variant.stock !== undefined && variant.stock !== "" && Number(variant.stock) <= 0;
      if (addButton) { addButton.textContent = out ? "OUT OF STOCK" : "ADD TO CART"; addButton.disabled = out; }
    }));
-   // Use one delegated handler so product images remain clickable after every
-   // filter/re-render and motion-reveal animation.
-   productsContainer.onclick = event => {
-    const trigger = event.target.closest(".product-image[data-product-index]");
-    if (!trigger || !productsContainer.contains(trigger)) return;
-    const product = products[Number(trigger.dataset.productIndex)];
-    if (product) showProductDetails(product, trigger.dataset.selectedVariantId || null);
-   };
-   productsContainer.onkeydown = event => {
-    if (event.key !== "Enter" && event.key !== " ") return;
-    const trigger = event.target.closest(".product-image[data-product-index]");
-    if (!trigger || !productsContainer.contains(trigger)) return;
-    event.preventDefault();
-    const product = products[Number(trigger.dataset.productIndex)];
-    if (product) showProductDetails(product, trigger.dataset.selectedVariantId || null);
-   };
+   // Keyboard activation for the product image.
+   productsContainer.querySelectorAll(".product-image[data-product-index]").forEach(trigger => {
+    trigger.addEventListener("keydown", event => {
+      if (event.key !== "Enter" && event.key !== " ") return;
+      event.preventDefault();
+      const product = currentlyRenderedProducts[Number(trigger.dataset.productIndex)];
+      if (product) showProductDetails(product, trigger.dataset.selectedVariantId || null);
+    });
+   });
   productsContainer.querySelectorAll(".favorite-btn").forEach(btn => btn.addEventListener("click", () => {
     const product = products[Number(btn.dataset.favoriteIndex)];
     if (!product) return;
@@ -4324,6 +4336,12 @@ body.veltaro-intro-started .hero-copy .shop-now { animation:veltaroCaptionIn .65
  .product-image:after{display:none!important}
  .product-image img{transition:none!important}
 }
+</style>
+
+<style id="veltaro-product-click-guard">
+#products .product-image{position:relative;z-index:1;pointer-events:auto!important;cursor:pointer!important;touch-action:manipulation}
+#products .product-image img,#products .product-image:before,#products .product-image:after{pointer-events:none!important}
+#products .product-image:focus-visible{outline:2px solid #e4c27e;outline-offset:-4px}
 </style>
 </body>
 </html>
