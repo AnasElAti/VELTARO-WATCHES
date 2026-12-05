@@ -244,7 +244,7 @@ details.product-form-section{padding:0}
     <div id="orderStatusSummary" class="order-status-summary"></div>
   </section>
   <section class="panel" id="productsPanel">
-    <div class="panel-head"><h2>Gestion des produits</h2><div class="toolbar"><input id="searchProducts" class="field" placeholder="Rechercher un produit…"><button id="refreshBtn" class="btn secondary">Actualiser</button></div></div>
+    <div class="panel-head"><h2>Gestion des produits</h2><div class="toolbar"><input id="searchProducts" class="field" placeholder="Rechercher un produit…"><button id="exportProductsBtn" class="btn secondary" type="button">Exporter CSV</button><button id="refreshBtn" class="btn secondary">Actualiser</button></div></div>
     <div id="tableStatus" class="loading">Chargement des produits…</div>
     <div class="table-wrap"><table id="productsTable" class="hidden"><thead><tr><th>Produit</th><th>Catégorie</th><th>Genre</th><th>Prix</th><th>Stock</th><th>Statut</th><th>Actions</th></tr></thead><tbody id="productsBody"></tbody></table></div>
   </section>
@@ -261,6 +261,7 @@ details.product-form-section{padding:0}
           <option value="delivered">Livrées</option>
           <option value="cancelled">Annulées</option>
         </select>
+        <button id="exportOrdersBtn" class="btn secondary" type="button">Exporter CSV</button>
         <button id="refreshOrdersBtn" class="btn secondary" type="button">Actualiser</button>
       </div>
     </div>
@@ -561,6 +562,36 @@ function formatOrderDate(value){
  const date=new Date(value);
  return Number.isNaN(date.getTime())?"—":new Intl.DateTimeFormat("fr-MA",{dateStyle:"medium",timeStyle:"short"}).format(date);
 }
+function csvCell(value){
+ const text=String(value??"");
+ const safe=/^[=+@\\-\\t\\r]/.test(text)?"'"+text:text;
+ return '"'+safe.replace(/"/g,'""')+'"';
+}
+function downloadAdminCSV(filename,headers,rows){
+ const csv="\\uFEFF"+[headers,...rows].map(row=>row.map(csvCell).join(";")).join("\\r\\n");
+ const blob=new Blob([csv],{type:"text/csv;charset=utf-8;"});
+ const url=URL.createObjectURL(blob);
+ const link=document.createElement("a");link.href=url;link.download=filename;
+ document.body.appendChild(link);link.click();link.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function exportProductsCSV(){
+ const term=$("searchProducts").value.trim().toLowerCase();
+ const list=products.filter(p=>[p.name,p.sku,p.category,p.gender].some(v=>String(v||"").toLowerCase().includes(term)));
+ downloadAdminCSV("veltaro-produits.csv",
+ ["Nom","SKU","Catégorie","Genre","Prix MAD","Ancien prix MAD","Stock","Actif","Images"],
+ list.map(p=>[p.name,p.sku,p.category,p.gender,p.price,p.old_price,p.stock,p.is_active?"Oui":"Non",[p.image_url,...(Array.isArray(p.images)?p.images:[])].filter(Boolean).join(" | ")]));
+}
+function exportOrdersCSV(){
+ const term=$("searchOrders").value.trim().toLowerCase(),status=$("orderStatusFilter").value;
+ const list=orders.filter(o=>{
+  const haystack=[o.order_number,o.customer_name,o.phone,o.city,...(Array.isArray(o.items)?o.items.map(i=>i.name):[])].join(" ").toLowerCase();
+  return (!term||haystack.includes(term))&&(status==="all"||o.status===status);
+ });
+ downloadAdminCSV("veltaro-commandes.csv",
+ ["Référence","Client","Téléphone","Ville","Adresse","Articles","Sous-total MAD","Livraison MAD","Total MAD","Statut","Date","Notes"],
+ list.map(o=>[o.order_number,o.customer_name,o.phone,o.city,o.address,(Array.isArray(o.items)?o.items.map(i=>(i.name||"Article")+(i.color_name?" ("+i.color_name+")":"")+" x"+Number(i.quantity||0)).join(" | "):""),o.subtotal,o.delivery_fee,o.total,ORDER_STATUSES[o.status]||o.status,formatOrderDate(o.created_at),o.admin_notes]));
+}
 function renderOrders(){
  const term=$("searchOrders").value.trim().toLowerCase();
  const status=$("orderStatusFilter").value;
@@ -638,6 +669,8 @@ function closeModal(){$("productModal").classList.add("hidden")}
 $("searchOrders").addEventListener("input",renderOrders);
 $("orderStatusFilter").addEventListener("change",renderOrders);
 $("refreshOrdersBtn").addEventListener("click",loadOrders);
+$("exportOrdersBtn").addEventListener("click",exportOrdersCSV);
+$("exportProductsBtn").addEventListener("click",exportProductsCSV);
 $("ordersBody").addEventListener("click",e=>{
  const btn=e.target.closest("[data-order-details]");
  if(!btn)return;
