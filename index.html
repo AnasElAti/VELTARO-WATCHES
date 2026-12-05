@@ -2457,6 +2457,13 @@ function formatMoney(value) {
   }) + " MAD";
 }
 function getDiscount(product) {
+  const now=Date.now();
+  const flashDiscount=Number(product.flash_sale_discount)||0;
+  const flashStart=Date.parse(product.flash_sale_starts_at||"");
+  const flashEnd=Date.parse(product.flash_sale_ends_at||"");
+  if(flashDiscount>0&&flashDiscount<=100&&Number.isFinite(flashStart)&&Number.isFinite(flashEnd)&&now>=flashStart&&now<flashEnd){
+    return flashDiscount;
+  }
   return Math.min(100, Math.max(0, Number(product.discount) || 0));
 }
 function getFinalPrice(product) {
