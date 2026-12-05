@@ -260,7 +260,7 @@ html[dir="rtl"] .gender-photo{right:auto;left:0;-webkit-mask-image:linear-gradie
 .menu-toggle{display:none}
 .veltaro-loader{position:fixed;inset:0;z-index:10000;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 42%,#2a101a 0%,#10090d 52%,#070708 100%);transition:opacity .45s ease,visibility .45s ease}
 .veltaro-loader.is-hidden{opacity:0;visibility:hidden;pointer-events:none}
-.loader-mark{width:66px;height:66px;display:grid;place-items:center;border:1px solid var(--gold);border-radius:50%;font:42px Georgia,serif;color:var(--gold2);box-shadow:0 0 35px #80002066,inset 0 0 20px #d5ad681c}
+.loader-mark{width:min(58vw,220px);height:min(58vw,220px);display:grid;place-items:center;border:0;border-radius:50%;font:42px Georgia,serif;color:var(--gold2);box-shadow:0 0 35px #80002066;overflow:visible}.loader-mark img{display:block;width:100%;height:100%;object-fit:contain;border-radius:50%;filter:drop-shadow(0 12px 24px #0009)}
 .loader-brand{margin-top:22px;font:18px Georgia,serif;letter-spacing:5px;color:var(--gold2)}
 .loader-caption{margin-top:9px;font-size:9px;letter-spacing:4px;color:#b9a99b}
 .loader-line{width:125px;height:2px;margin-top:25px;background:#3b202b;overflow:hidden}
@@ -2299,7 +2299,7 @@ body *{
 </head>
 <body>
 <a class="skip-to-collection" href="#collection">Skip to collection</a>
-<div class="veltaro-loader" id="veltaro-loader" role="status" aria-label="Loading VELTARO WATCHES"><div class="loader-mark">V</div><div class="loader-brand">VELTARO WATCHES</div><div class="loader-caption">THE ART OF TIME</div><span class="loader-line"></span></div>
+<div class="veltaro-loader" id="veltaro-loader" role="status" aria-label="Loading VELTARO WATCHES"><div class="loader-mark"><img src="./assets/veltaro-logo.svg" alt="VELTARO WATCHES" width="220" height="220" decoding="async" fetchpriority="high"></div><div class="loader-caption">THE ART OF TIME</div><span class="loader-line"></span></div>
 <header class="site-header">
   <a class="brand" href="#home" aria-label="VELTARO Watches home"><img class="brand-logo" src="./assets/veltaro-logo.svg" alt="VELTARO WATCHES" decoding="async" fetchpriority="low"></a>
   <button class="icon-button menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false" onclick="toggleMobileMenu()"><svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
@@ -4126,7 +4126,7 @@ body.veltaro-intro-started .hero-copy h1 { animation:veltaroIntroHeroCopy .8s cu
 body.veltaro-intro-started .hero-copy p { animation:veltaroCaptionIn .65s ease .48s both; }
 body.veltaro-intro-started .hero-copy .shop-now { animation:veltaroCaptionIn .65s ease .62s both,veltaroButtonAura 6.5s ease-in-out 2s infinite; }
 @media (max-width:760px) {
-  .veltaro-loader .loader-mark { width:60px;height:60px;font-size:38px; }
+  .veltaro-loader .loader-mark { width:min(62vw,190px);height:min(62vw,190px); }
   .veltaro-loader .loader-brand { font-size:15px;letter-spacing:4px; }
   body.veltaro-intro-started .hero-copy { animation-duration:.7s; }
   body.veltaro-intro-started .hero-visual { animation-duration:.8s; }
