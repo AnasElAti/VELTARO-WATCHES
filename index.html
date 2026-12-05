@@ -2723,7 +2723,7 @@ async function checkoutWhatsApp() {
       const productIds=[...new Set(cartItems.map(item=>String(item.id||"")).filter(Boolean))];
       if(productIds.length!==cartItems.length) throw new Error("A cart item is missing its product reference.");
       const [{data:freshProducts,error:productsError},{data:freshZone,error:zoneError}]=await Promise.all([
-        client.from("products").select("*").in("id",productIds).eq("is_active",true),
+        client.from("products").select("id,name,price,discount,sku,stock,imageUR,image_url,variants,flash_sale_discount,flash_sale_starts_at,flash_sale_ends_at,is_active").in("id",productIds).eq("is_active",true),
         client.from("shipping_zones").select("city,delivery_fee").eq("is_active",true).eq("city",city).maybeSingle()
       ]);
       if(productsError) throw productsError;
