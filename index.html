@@ -3901,5 +3901,44 @@ loadShippingZones();
 loadProducts();
 document.querySelectorAll("#track-order-link, #track-order-nav-link").forEach(link=>link.addEventListener("click",event=>{event.preventDefault();openOrderTracking();}));
 </script>
+
+<style id="veltaro-3d-refinement">
+/* Refined luxury 3D controls — storefront */
+:where(button,a){-webkit-tap-highlight-color:transparent;transition:transform .2s cubic-bezier(.2,.75,.25,1),box-shadow .2s ease,border-color .2s ease,filter .2s ease}
+:where(button){box-shadow:0 2px 0 rgba(0,0,0,.22),0 4px 9px rgba(0,0,0,.12),inset 0 1px 0 rgba(255,255,255,.09)}
+.shop-now,.checkout-btn,.checkout-submit,.detail-action,.product-actions button{
+  border:1px solid rgba(240,209,142,.72)!important;
+  border-bottom:3px solid #4b0719!important;
+  box-shadow:0 4px 0 #3d0717,0 8px 18px rgba(128,0,32,.2),inset 0 1px 0 rgba(255,255,255,.28)!important;
+  text-shadow:0 1px 1px rgba(0,0,0,.22)
+}
+.shop-now:hover,.checkout-btn:hover,.checkout-submit:hover,.detail-action:hover,.product-actions button:hover{
+  transform:translateY(-2px);
+  box-shadow:0 6px 0 #3d0717,0 12px 22px rgba(128,0,32,.25),inset 0 1px 0 rgba(255,255,255,.32)!important;
+  filter:brightness(1.045)
+}
+.shop-now:active,.checkout-btn:active,.checkout-submit:active,.detail-action:active,.product-actions button:active{
+  transform:translateY(2px);
+  border-bottom-width:1px!important;
+  box-shadow:0 1px 0 #3d0717,inset 0 2px 5px rgba(0,0,0,.2)!important
+}
+.whatsapp-btn{border:1px solid rgba(65,220,135,.65)!important;border-bottom:3px solid #07512d!important;box-shadow:0 4px 0 #07512d,0 8px 16px rgba(0,0,0,.16),inset 0 1px 0 rgba(255,255,255,.14)!important}
+.whatsapp-btn:hover{transform:translateY(-2px);box-shadow:0 6px 0 #07512d,0 11px 20px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.18)!important}
+.whatsapp-btn:active{transform:translateY(2px);box-shadow:0 1px 0 #07512d,inset 0 2px 5px rgba(0,0,0,.18)!important}
+.filter-toggle,.favorites-toggle,.filter-control,.compare-btn,.icon-button,.cart-close,.quantity button,.remove-item,.back-to-top,.social-link,.detail-close{
+  box-shadow:0 2px 0 rgba(0,0,0,.28),0 4px 9px rgba(0,0,0,.14),inset 0 1px 0 rgba(255,255,255,.12)!important
+}
+.filter-toggle:hover,.favorites-toggle:hover,.filter-control:hover,.compare-btn:hover,.icon-button:hover,.cart-close:hover,.quantity button:hover,.remove-item:hover,.back-to-top:hover,.social-link:hover,.detail-close:hover{transform:translateY(-1px);box-shadow:0 3px 0 rgba(0,0,0,.28),0 7px 13px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.16)!important}
+:where(button,a):focus-visible{outline:2px solid #f0d18e!important;outline-offset:3px!important}
+:where(button:disabled){opacity:.48!important;cursor:not-allowed!important;transform:none!important;box-shadow:none!important}
+@media(max-width:700px){
+  .shop-now,.checkout-btn,.checkout-submit,.detail-action,.product-actions button{min-height:46px;box-shadow:0 3px 0 #3d0717,0 5px 12px rgba(128,0,32,.17),inset 0 1px 0 rgba(255,255,255,.25)!important}
+  .shop-now:hover,.checkout-btn:hover,.checkout-submit:hover,.detail-action:hover,.product-actions button:hover{transform:none}
+  .shop-now:active,.checkout-btn:active,.checkout-submit:active,.detail-action:active,.product-actions button:active{transform:translateY(2px)}
+  :where(button){touch-action:manipulation}
+}
+@media(hover:none){:where(button,a):hover{filter:none}}
+@media(prefers-reduced-motion:reduce){:where(button,a){transition:none!important}}
+</style>
 </body>
 </html>
