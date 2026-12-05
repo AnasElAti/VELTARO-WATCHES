@@ -4051,7 +4051,12 @@ document.querySelectorAll("#track-order-link, #track-order-nav-link").forEach(li
     transition:transform .24s ease,opacity .55s ease,border-color .25s ease,box-shadow .25s ease !important;
   }
   html body .product-image img { transition:transform .35s ease !important; }
+  html body .nav-link, html body .shop-now, html body .icon-button {
+    transition:transform .22s ease,background-color .22s ease,border-color .22s ease,box-shadow .22s ease !important;
+  }
   html body .product:active { transform:scale(.992); }
+  html body .nav-link:active, html body .icon-button:active { transform:scale(.96); }
+  html body .shop-now:active { transform:translateY(2px) scale(.99); }
   html body .shop-now { animation:veltaroButtonAura 6.5s ease-in-out 2s infinite; }
 }
 @media (prefers-reduced-motion:reduce) {
