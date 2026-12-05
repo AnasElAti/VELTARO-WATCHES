@@ -807,10 +807,33 @@ $("productsBody").addEventListener("click",async e=>{
  }
 });
 $("saveAndAddBtn").addEventListener("click",()=>{saveAndAddAnother=true;$("productForm").requestSubmit()});
+async function optimizeProductImage(file){
+ if(!file||!window.createImageBitmap||!document.createElement)return file;
+ let bitmap;
+ try{
+  bitmap=await createImageBitmap(file);
+  const longest=Math.max(bitmap.width,bitmap.height);
+  if(file.size<=350*1024&&longest<=1400)return file;
+  const scale=Math.min(1,1400/longest);
+  const canvas=document.createElement("canvas");
+  canvas.width=Math.max(1,Math.round(bitmap.width*scale));
+  canvas.height=Math.max(1,Math.round(bitmap.height*scale));
+  const context=canvas.getContext("2d",{alpha:true});
+  if(!context)return file;
+  context.drawImage(bitmap,0,0,canvas.width,canvas.height);
+  const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/webp",.82));
+  if(!blob||blob.type!=="image/webp"||blob.size>=file.size)return file;
+  const baseName=String(file.name||"product").replace(/\.[^.]+$/,"");
+  return new File([blob],baseName+".webp",{type:"image/webp",lastModified:Date.now()});
+ }catch(error){
+  console.warn("VELTARO image optimization skipped:",error);
+  return file;
+ }finally{if(bitmap&&typeof bitmap.close==="function")bitmap.close();}
+}
 $("productForm").addEventListener("submit",async e=>{
  e.preventDefault();const keepAdding=saveAndAddAnother&&!$("productId").value;saveAndAddAnother=false;const productName=$("pName").value.trim();if(!productName){message("formNotice","Le nom du produit est obligatoire.");$("pName").focus();return}const price=Number($("pPrice").value),discount=Number($("pDiscount").value||0),stock=Number($("pStock").value||0);
  if(!Number.isFinite(price)||price<0||discount<0||discount>100||stock<0||!Number.isInteger(stock)){message("formNotice","Vérifiez le prix, la réduction et le stock.");return}
- let rawImage=$("pImage").value.trim();const selectedImageFile=$("pImageFile").files?.[0]||null;
+ let rawImage=$("pImage").value.trim();let selectedImageFile=$("pImageFile").files?.[0]||null;
  if(rawImage&&!imageURL(rawImage)){message("formNotice","Le lien de l'image doit commencer par https:// ou http://");return}
  if(rawImage&&["share.google","drive.google.com","photos.google.com"].includes(new URL(rawImage).hostname.toLowerCase())){message("formNotice","Ce lien est une page de partage, pas un fichier image direct. Ajoutez l'URL directe de l'image.");return}
  let variants;
@@ -837,10 +860,10 @@ $("productForm").addEventListener("submit",async e=>{
  if(blockedRemoval){message("formNotice","Impossible de supprimer une couleur utilisée par une commande en cours. Terminez ou annulez cette commande avant de retirer la couleur.");return}
  $("saveProductBtn").disabled=true;$("saveAndAddBtn").disabled=true;$("saveProductBtn").textContent="Enregistrement…";message("formNotice","");
  try {
-  if(selectedImageFile){const ext=({"image/jpeg":"jpg","image/png":"png","image/webp":"webp","image/avif":"avif"})[selectedImageFile.type];if(!ext||selectedImageFile.size>5*1024*1024)throw new Error("Choisissez une image JPG, PNG, WebP ou AVIF de 5 Mo maximum.");const imagePath="products/"+Date.now()+"-"+crypto.randomUUID()+"."+ext;const upload=await supabase.storage.from("product-images").upload(imagePath,selectedImageFile,{cacheControl:"3600",upsert:false,contentType:selectedImageFile.type});if(upload.error)throw upload.error;rawImage=supabase.storage.from("product-images").getPublicUrl(imagePath).data.publicUrl;}
-  for(const variant of variants){if(variant.image_file){const file=variant.image_file;const ext=({"image/jpeg":"jpg","image/png":"png","image/webp":"webp","image/avif":"avif"})[file.type];const imagePath="products/variants/"+Date.now()+"-"+crypto.randomUUID()+"."+ext;const upload=await supabase.storage.from("product-images").upload(imagePath,file,{cacheControl:"3600",upsert:false,contentType:file.type});if(upload.error)throw upload.error;variant.image_url=supabase.storage.from("product-images").getPublicUrl(imagePath).data.publicUrl;}delete variant.image_file;}
+  if(selectedImageFile){selectedImageFile=await optimizeProductImage(selectedImageFile);const ext=({"image/jpeg":"jpg","image/png":"png","image/webp":"webp","image/avif":"avif"})[selectedImageFile.type];if(!ext||selectedImageFile.size>5*1024*1024)throw new Error("Choisissez une image JPG, PNG, WebP ou AVIF de 5 Mo maximum.");const imagePath="products/"+Date.now()+"-"+crypto.randomUUID()+"."+ext;const upload=await supabase.storage.from("product-images").upload(imagePath,selectedImageFile,{cacheControl:"31536000",upsert:false,contentType:selectedImageFile.type});if(upload.error)throw upload.error;rawImage=supabase.storage.from("product-images").getPublicUrl(imagePath).data.publicUrl;}
+  for(const variant of variants){if(variant.image_file){const file=await optimizeProductImage(variant.image_file);const ext=({"image/jpeg":"jpg","image/png":"png","image/webp":"webp","image/avif":"avif"})[file.type];const imagePath="products/variants/"+Date.now()+"-"+crypto.randomUUID()+"."+ext;const upload=await supabase.storage.from("product-images").upload(imagePath,file,{cacheControl:"31536000",upsert:false,contentType:file.type});if(upload.error)throw upload.error;variant.image_url=supabase.storage.from("product-images").getPublicUrl(imagePath).data.publicUrl;}delete variant.image_file;}
   const galleryImages=[];
-  for(const item of productGalleryDraft){if(item.file){const file=item.file;const ext=({"image/jpeg":"jpg","image/png":"png","image/webp":"webp","image/avif":"avif"})[file.type];const imagePath="products/gallery/"+Date.now()+"-"+crypto.randomUUID()+"."+ext;const upload=await supabase.storage.from("product-images").upload(imagePath,file,{cacheControl:"3600",upsert:false,contentType:file.type});if(upload.error)throw upload.error;galleryImages.push(supabase.storage.from("product-images").getPublicUrl(imagePath).data.publicUrl);}else if(imageURL(item.url))galleryImages.push(item.url);}
+  for(const item of productGalleryDraft){if(item.file){const file=await optimizeProductImage(item.file);const ext=({"image/jpeg":"jpg","image/png":"png","image/webp":"webp","image/avif":"avif"})[file.type];const imagePath="products/gallery/"+Date.now()+"-"+crypto.randomUUID()+"."+ext;const upload=await supabase.storage.from("product-images").upload(imagePath,file,{cacheControl:"31536000",upsert:false,contentType:file.type});if(upload.error)throw upload.error;galleryImages.push(supabase.storage.from("product-images").getPublicUrl(imagePath).data.publicUrl);}else if(imageURL(item.url))galleryImages.push(item.url);}
   const payload={name:productName,sku:$("pSku").value.trim()||null,category:$("pCategory").value.trim()||null,gender:$("pGender").value,price,discount,flash_sale_discount:flashDiscount>0?flashDiscount:null,flash_sale_starts_at:flashDiscount>0?new Date(flashStart).toISOString():null,flash_sale_ends_at:flashDiscount>0?new Date(flashEnd).toISOString():null,stock:variants.length?null:stock,image_url:rawImage||null,images:galleryImages,description:$("pDescription").value.trim()||null,is_active:$("pActive").checked,variants};
   const result=id?await supabase.from("products").update(payload).eq("id",id):await supabase.from("products").insert(payload);
   if(result.error){message("formNotice",result.error.code==="23505"?"Cette référence SKU existe déjà.":"Enregistrement impossible. Vérifiez les champs et les autorisations.");return}
