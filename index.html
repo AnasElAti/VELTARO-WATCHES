@@ -4005,5 +4005,60 @@ document.querySelectorAll("#track-order-link, #track-order-nav-link").forEach(li
 .checkout-order-line strong{flex:0 0 auto;color:#f0d18e;white-space:nowrap}
 @media(max-width:520px){.checkout-order-summary{margin:12px 0;padding:10px}.checkout-order-line{font-size:11px}}
 </style>
+
+<style id="veltaro-hybrid-motion">
+/* VELTARO HYBRID MOTION — cinematic feel, lightweight transforms */
+@keyframes veltaroHaloBreath {
+  0%,100% { opacity:.48; transform:scale(.96) translate3d(0,0,0); }
+  50% { opacity:.78; transform:scale(1.045) translate3d(0,-4px,0); }
+}
+@keyframes veltaroLogoGleam {
+  0%,100% { box-shadow:0 0 0 4px rgba(128,0,32,.16),0 5px 18px #0009; }
+  50% { box-shadow:0 0 0 4px rgba(128,0,32,.22),0 0 22px rgba(213,173,104,.28); }
+}
+@keyframes veltaroWatchFloatHybrid {
+  0%,100% { transform:translate3d(0,0,0) rotate(-5deg); }
+  50% { transform:translate3d(0,-10px,0) rotate(-3.8deg); }
+}
+@keyframes veltaroButtonAura {
+  0%,100% { box-shadow:0 4px 0 #3d0717,0 8px 18px rgba(128,0,32,.18),inset 0 1px 0 rgba(255,255,255,.24); }
+  50% { box-shadow:0 4px 0 #3d0717,0 10px 24px rgba(128,0,32,.32),0 0 16px rgba(213,173,104,.12),inset 0 1px 0 rgba(255,255,255,.28); }
+}
+.hero-glow { animation:veltaroHaloBreath 8s ease-in-out infinite; }
+.brand-logo { animation:veltaroLogoGleam 6.5s ease-in-out 1.2s infinite; }
+.shop-now { animation:veltaroButtonAura 5.5s ease-in-out 2s infinite; }
+.product { transform-style:preserve-3d; }
+.product-image img { backface-visibility:hidden; }
+@media (hover:hover) and (pointer:fine) {
+  .product { transition:transform .38s cubic-bezier(.2,.75,.25,1),opacity .65s ease,border-color .3s ease,box-shadow .3s ease; }
+  .product:hover { transform:perspective(900px) translateY(-7px) rotateX(1.2deg); }
+  .product:hover .product-image img { transform:translateZ(12px) scale(1.045); }
+  .shop-now:hover { transform:translateY(-3px) scale(1.015); }
+}
+@media (max-width:760px), (hover:none) {
+  /* Restore subtle motion that was previously disabled on touch devices. */
+  html body .hero-watch:not(.placeholder) {
+    animation:veltaroWatchFloatHybrid 7.5s ease-in-out 1s infinite !important;
+    filter:drop-shadow(0 10px 14px rgba(0,0,0,.42)) !important;
+  }
+  html body .hero-glow {
+    animation:veltaroHaloBreath 9s ease-in-out infinite !important;
+    filter:none !important;
+    box-shadow:none !important;
+  }
+  html body .brand-logo { animation:veltaroLogoGleam 8s ease-in-out 1.5s infinite !important; }
+  html body .product {
+    transition:transform .24s ease,opacity .55s ease,border-color .25s ease,box-shadow .25s ease !important;
+  }
+  html body .product-image img { transition:transform .35s ease !important; }
+  html body .product:active { transform:scale(.992); }
+  html body .shop-now { animation:veltaroButtonAura 6.5s ease-in-out 2s infinite; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .hero-glow,.brand-logo,.shop-now,.hero-watch:not(.placeholder) { animation:none !important; }
+  .product,.product-image img { transition:none !important; }
+}
+</style>
+
 </body>
 </html>
