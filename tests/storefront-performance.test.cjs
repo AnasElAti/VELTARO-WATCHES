@@ -12,6 +12,8 @@ test("storefront prioritizes only the first product image and lazy-loads the res
   assert.match(renderCode, /loading="\$\{index < 4 \? "eager" : "lazy"\}"/);
   assert.match(renderCode, /fetchpriority="\$\{index === 0 \? "high" : "auto"\}"/);
   assert.match(renderCode, /width="600" height="600"/);
+  assert.match(renderCode, /decoding="async"/);
+  assert.doesNotMatch(renderCode, /index < 4 \\? "eager"/);
   assert.match(source, /id="hero-watch"[^>]*loading="eager" fetchpriority="high"/);
 });
 
