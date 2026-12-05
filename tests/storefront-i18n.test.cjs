@@ -77,3 +77,18 @@ test("translateText preserves English fallback for missing keys", () => {
   assert.equal(translateText("A future label", {}, "ar"), "A future label");
   assert.equal(translateText("ADD TO CART", {}, "en"), "ADD TO CART");
 });
+test("storefront inline JavaScript remains syntactically valid", () => {
+  const inlineScripts = [...source.matchAll(/<script\\b[^>]*>([\\s\\S]*?)<\\/script>/gi)]
+    .map(match => match[1])
+    .filter(code => code.trim());
+  assert.ok(inlineScripts.length > 0, "at least one inline storefront script must exist");
+  inlineScripts.forEach((code, index) => {
+    new vm.Script(code, { filename: "index-inline-" + index + ".js" });
+  });
+});
+
+test("dynamic stock labels retain source keys when the visitor changes language", () => {
+  assert.match(source, /querySelectorAll\\("\\[data-i18n\\]"\\)/);
+  assert.match(source, /data-i18n-count/);
+  assert.match(source, /translateText\\("Only \\{count\\} left"/);
+});
