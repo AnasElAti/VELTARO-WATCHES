@@ -2361,9 +2361,9 @@ function renderComparePanel(){
  let panel=document.getElementById("veltaro-compare-panel");
  if(!panel){
   panel=document.createElement("div");panel.id="veltaro-compare-panel";
-  panel.innerHTML='<span id="veltaro-compare-count"></span><div><button type="button" id="veltaro-compare-clear">Clear</button> <button type="button" id="veltaro-compare-open">Compare now</button></div>';
+  panel.innerHTML='<span id="veltaro-compare-count" role="status" aria-live="polite"></span><div><button type="button" id="veltaro-compare-clear">Clear</button> <button type="button" id="veltaro-compare-open">Compare now</button></div>';
   document.body.appendChild(panel);
-  document.getElementById("veltaro-compare-clear").addEventListener("click",()=>{compareProductIds=[];renderComparePanel();filterProducts();});
+  document.getElementById("veltaro-compare-clear").addEventListener("click",()=>{compareProductIds=[];renderComparePanel();});
   document.getElementById("veltaro-compare-open").addEventListener("click",openCompareModal);
  }
  panel.hidden=compareProductIds.length===0;
@@ -3401,7 +3401,6 @@ function renderProducts(products) {
       else if(compareProductIds.length>=3){showCompareNotice("Compare up to 3 watches at a time.");return;}
       else compareProductIds.push(id);
       renderComparePanel();
-      filterProducts();
     });
   });
   productsContainer.querySelectorAll(".add-card").forEach(btn => btn.addEventListener("click", () => {
