@@ -293,3 +293,6 @@ The website code, public sources and current database cannot reliably provide th
 - [x] Confirmed the `product-images` bucket is public for image delivery but only the configured authenticated administrator can INSERT uploads; no anonymous upload policy is present.
 - [x] Existing customer order rows were inspected using aggregate length/validation statistics only; no customer values were exposed or changed.
 - [ ] Auth leaked-password protection remains the only Supabase security-advisor warning observed after restricting the public RPCs.
+
+
+- [x] Enabled RLS on the private rate-limit table; anonymous and authenticated roles have no table privileges, while the Edge Function's service role can access it.
