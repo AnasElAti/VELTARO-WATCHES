@@ -3094,11 +3094,8 @@ function showProductDetails(product, preferredVariantId = null) {
     : isOutOfStock(product);
   const discount = getDiscount(product);
   const selectedStock = selectedVariant ? selectedVariant.stock : product.stock;
-  const stockKey = unavailable ? "Currently out of stock"
-    : selectedStock !== null && selectedStock !== undefined && selectedStock !== ""
-      ? "{count} available in stock"
-      : "Availability confirmed when ordering";
-  const stockParams = stockKey === "{count} available in stock" ? { count: Number(selectedStock) } : {};
+  const stockKey = unavailable ? "Currently out of stock" : "In stock";
+  const stockParams = {};
   const stockText = translateText(stockKey, stockParams);
   const stockClass = unavailable ? "is-unavailable" : "is-available";
   const variantMarkup = variants.length ? `
@@ -3348,10 +3345,9 @@ function showProductDetails(product, preferredVariantId = null) {
       const stockEl=overlay.querySelector(".detail-stock");
       stockEl.classList.toggle("is-unavailable",unavailable); stockEl.classList.toggle("is-available",!unavailable);
       const stockTextEl=stockEl.querySelector(".detail-stock-text");
-      const stockKey=unavailable?"This color is out of stock":stock!==null&&stock!==undefined&&stock!==""?"{count} available in stock":"Availability confirmed when ordering";
-      const stockParams=stockKey==="{count} available in stock"?{count:Number(stock)}:{};
+      const stockKey=unavailable?"This color is out of stock":"In stock";
       stockTextEl.dataset.i18n=stockKey;
-      if(stockParams.count!==undefined)stockTextEl.dataset.i18nCount=String(stockParams.count);else delete stockTextEl.dataset.i18nCount;
+      delete stockTextEl.dataset.i18nCount;
       stockTextEl.textContent=translateText(stockKey,stockParams);
       const addButton=overlay.querySelector(".add-detail"); addButton.disabled=unavailable;
       addButton.innerHTML=(unavailable?"OUT OF STOCK":"ADD TO CART")+" <span>→</span>";
@@ -3467,13 +3463,9 @@ function renderProducts(products) {
     const key = productKey(product);
     const favorite = favoriteIds.includes(key);
     const image = productImage(product);
-    const stockMarkup = !stockTracked
-      ? '<span class="product-stock untracked" data-i18n="Availability on request">' + escapeHTML(translateText("Availability on request")) + '</span>'
-      : unavailable
-        ? '<span class="product-stock out" data-i18n="Out of stock">' + escapeHTML(translateText("Out of stock")) + '</span>'
-        : Number(stockSummary) <= 5
-          ? '<span class="product-stock low" data-i18n="Only {count} left" data-i18n-count="' + Number(stockSummary) + '">' + escapeHTML(translateText("Only {count} left", { count: Number(stockSummary) })) + '</span>'
-          : '<span class="product-stock available" data-i18n="In stock">' + escapeHTML(translateText("In stock")) + '</span>';
+    const stockMarkup = unavailable
+      ? '<span class="product-stock out" data-i18n="Out of stock">' + escapeHTML(translateText("Out of stock")) + '</span>'
+      : '<span class="product-stock available" data-i18n="In stock">' + escapeHTML(translateText("In stock")) + '</span>';
     const brandMarkup = product.brand ? '<span class="product-brand">' + escapeHTML(product.brand) + '</span>' : '';
     return `<article class="product"><button class="favorite-btn ${favorite ? "active" : ""}" type="button" data-favorite-index="${index}" aria-label="${favorite ? "Remove from favorites" : "Add to favorites"}">${favorite ? "♥" : "♡"}</button><button class="compare-btn" type="button" data-compare-key="${escapeHTML(key)}" aria-label="Compare watch" aria-pressed="false" title="Compare">⇄</button>${discount > 0 ? '<span class="product-badge">SPECIAL OFFER</span>' : ""}
       <div class="product-image ${image ? "" : "no-image"}" data-product-index="${index}" role="button" tabindex="0" aria-label="View ${escapeHTML(product.name)}">${image ? `<img src="${escapeHTML(image)}" alt="${escapeHTML(product.name)}" width="600" height="600" loading="${index === 0 ? "eager" : "lazy"}" fetchpriority="${index === 0 ? "high" : "low"}" decoding="async" onload="this.classList.add('is-loaded')" onerror="this.style.display='none';this.parentElement.classList.add('no-image')">` : '<div class="product-image-placeholder" aria-label="Image coming soon">⌚<span>IMAGE COMING SOON</span></div>'}</div>
