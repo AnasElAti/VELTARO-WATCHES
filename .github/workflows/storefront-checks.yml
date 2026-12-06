@@ -5,6 +5,7 @@ on:
     branches:
       - main
       - "feat/**"
+      - "security/**"
   pull_request:
 
 jobs:
