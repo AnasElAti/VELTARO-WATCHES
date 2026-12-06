@@ -326,3 +326,12 @@ This section supersedes older security-status statements in sections 7 and 14 wh
 - [ ] Backup/restore has not been demonstrated.
 - [ ] Existing product images have not been bulk-converted; retain originals until a reversible, reference-safe batch workflow is tested.
 - [ ] Legal, seller identity, tax, CNDP/international-transfer, courier and delivery disclosures remain owner/professional actions as listed above. This site must not be described as legally launch-ready until these are resolved.
+
+
+## 20. Live responsive smoke test — 2026-12-06
+
+- [x] Live storefront checked at approximately 390×844 and desktop width: header, navigation, language selector, hero, collection cards, product listing and product details rendered without reported clipping or horizontal overflow.
+- [x] A product was added to browser-local cart state; checkout was not submitted and no order or WhatsApp message was created.
+- [x] Admin login page checked at mobile width: email/password fields and login button fit without reported clipping or horizontal overflow.
+- [x] No browser console or page errors were reported in this run.
+- [ ] The authenticated admin dashboard remains untested on a real signed-in iPhone Safari session; this smoke test covered only the public storefront and unauthenticated admin login screen.
