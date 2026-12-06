@@ -67,13 +67,11 @@ Important legal baseline:
 
 ### 4.1 Seller / legal notice
 
-VELTARO WATCHES is operated by **[LEGAL COMPANY NAME]**, a **[LEGAL FORM]** incorporated/registered in Morocco.
+VELTARO WATCHES is operated by **[OWNER'S LEGAL FULL NAME]**, acting in the capacity of **[CONFIRMED LEGAL STATUS: registered auto-entrepreneur / individual merchant under the applicable regime]**.
 
-Registered office: **[FULL REGISTERED ADDRESS]**  
-Commercial Register (RC): **[NUMBER — CITY]**  
-ICE: **[15-DIGIT ICE]**  
-Tax ID (IF): **[IF, IF APPLICABLE]**  
-VAT status: **[CONFIRMED TAX STATUS]**  
+Business / contact address: **[CONFIRMED ADDRESS]**  
+Registration identifier: **[ONLY THE IDENTIFIER APPLICABLE TO THE CONFIRMED STATUS]**  
+Tax status / VAT treatment: **[CONFIRM WITH DGI OR ACCOUNTANT; DO NOT ASSUME]**  
 Customer service: **[EMAIL]** · **+212642435831 [CONFIRM NUMBER]**  
 Complaints and returns address: **[POSTAL ADDRESS]**  
 Publication / last update date: **[DATE]**
@@ -144,7 +142,7 @@ Official CNDP references:
 The DGI's 2026 General Tax Code and Law 31-08 Article 4 require appropriate sales documentation. The DGI text on invoices includes seller identity, tax identifiers as applicable, date, buyer identity/address where required, goods/services, quantities, prices, VAT or exemption treatment, and payment references. A cash-register receipt may substitute for an invoice for retail sales to individuals only if it contains the legally required minimum information.
 
 Actions:
-- Ask the company's accountant to confirm its legal tax regime, VAT status, invoicing obligations, numbering sequence, and exact mandatory fields.
+- Ask the owner's tax adviser / DGI to confirm the applicable individual-business tax regime, VAT status, invoicing obligations, numbering sequence, and exact mandatory fields.
 - Issue a numbered, traceable invoice/receipt for every sale in the correct legal format.
 - Reconcile orders, COD cash collection, courier remittances, returns and refunds.
 - Keep supporting records and statutory books for the applicable retention period.
@@ -208,9 +206,9 @@ Supabase official docs:
 
 ## 11. Information still needed from the company owner
 
-The website code, public sources and current database cannot reliably provide these private business decisions. Obtain them from the official company documents / contracts:
+The website code, public sources and current database cannot reliably provide these private business decisions. Obtain them from the owner's official registration documents / contracts:
 
-1. Legal company name, legal form, registered address, RC, ICE, IF, VAT regime.
+1. Owner's legal name and exact individual-business status (auto-entrepreneur registered, individual merchant under another regime, or not yet registered); the applicable identifiers and tax regime depend on that status.
 2. Official customer-service email and confirmation of the WhatsApp number.
 3. Confirm whether Rabat and Salé delivery are genuinely free at 0 MAD.
 4. Courier name, actual delivery time range, coverage cities and rates.
