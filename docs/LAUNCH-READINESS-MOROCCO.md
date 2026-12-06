@@ -259,3 +259,12 @@ The website code, public sources and current database cannot reliably provide th
 - [ ] Supabase performance advisor reports one currently unused index, `orders_delivered_at_idx`. Do not drop it solely on this observation; collect representative workload evidence first.
 - [ ] The authenticated admin dashboard has not yet been tested at an actual iPhone Safari viewport. The unauthenticated login gate check does not prove the signed-in dashboard layout is correct.
 - [ ] No live order, customer record, inventory quantity, shipping-zone fee, or production credential was changed during these checks.
+
+
+## 15. Admin security regression coverage — 2026-12-06
+
+- [x] Added automated tests for admin login form presence, administrator UID validation before dashboard reveal, sign-out returning to login, browser credential hygiene (publishable key only), and admin inline JavaScript syntax.
+- [x] Merged as PR #9; merge commit: `efe8ddc0727df597baa8b2094abfbf67c0496654`.
+- [x] Follow-up test correction merged as commit `a0165a88e2083b5a262ec0302b9d86c1310211fd`.
+- [x] GitHub Actions run #100 passed on the corrected commit.
+- [ ] These are static regression checks plus the earlier unauthenticated browser check; they do not replace a signed-in mobile admin test or a full penetration test.
