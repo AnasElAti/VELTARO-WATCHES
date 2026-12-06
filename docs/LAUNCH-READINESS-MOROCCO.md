@@ -268,3 +268,17 @@ The website code, public sources and current database cannot reliably provide th
 - [x] Follow-up test correction merged as commit `a0165a88e2083b5a262ec0302b9d86c1310211fd`.
 - [x] GitHub Actions run #100 passed on the corrected commit.
 - [ ] These are static regression checks plus the earlier unauthenticated browser check; they do not replace a signed-in mobile admin test or a full penetration test.
+
+
+## 16. Customer public API protection — 2026-12-06
+
+- [x] Added private hashed rate-limit storage and an atomic database limiter; old keys are cleaned after two days.
+- [x] Deployed Supabase Edge Function `customer-public` (version 3, JWT verification disabled because the endpoint is intentionally public; service-role use stays server-side).
+- [x] Routed storefront order tracking and verified review submission through the Edge Function.
+- [x] Restricted the original `track_customer_order` and `submit_verified_product_review` RPCs: `anon` can no longer execute them; `service_role` can.
+- [x] Verified the grants after migration: both public RPCs and the limiter are executable by `service_role`, not by `anon`.
+- [x] Tested the rate limiter inside a rolled-back SQL transaction: first request allowed, second request over the limit denied; test row was rolled back and production rate-limit table remained empty.
+- [x] GitHub Actions storefront checks passed on merge commit `d9972bed89fc370a873da6a418db67a7b3200db3`; GitHub Pages deployment #270 completed successfully.
+- [x] Supabase security advisor no longer reports public SECURITY DEFINER RPC exposure.
+- [ ] A live end-to-end POST through the deployed storefront has not been completed yet. Do not create test orders or reviews in production; perform that verification in a staging environment when available.
+- [ ] Remaining Supabase security warning: leaked-password protection is disabled. Enable it in Supabase Dashboard → Authentication → Password Security.
