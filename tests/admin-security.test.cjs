@@ -8,8 +8,8 @@ const root = path.join(__dirname, "..");
 const admin = fs.readFileSync(path.join(root, "admin.html"), "utf8");
 
 function inlineScripts(html, prefix) {
-  return [...html.matchAll(/<script\\b([^>]*)>([\\s\\S]*?)<\\/script>/gi)]
-    .filter(match => !/\\btype=["']application\\/ld\\+json["']/i.test(match[1]))
+  return [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)]
+    .filter(match => !/\btype=["']application\/ld\+json["']/i.test(match[1]))
     .map(match => match[2])
     .filter(code => code.trim())
     .map((code, index) => ({ code, filename: prefix + "-inline-" + index + ".js" }));
@@ -30,8 +30,8 @@ test("admin page exposes a login form and validates the authenticated administra
 });
 
 test("sign-out returns the admin interface to the login screen", () => {
-  assert.match(admin, /onAuthStateChange\\(\\(event,session\\)=>\\{if\\(event===["']SIGNED_OUT["']\\)showLogin\\(\\);\\}\\)/);
-  assert.match(admin, /function showLogin\\s*\\(/);
+  assert.match(admin, /onAuthStateChange\(\(event,session\)=>\{if\(event===["']SIGNED_OUT["']\)showLogin\(\);\}\)/);
+  assert.match(admin, /function showLogin\s*\(/);
 });
 
 test("admin client contains no service-role or secret-key credential patterns", () => {
