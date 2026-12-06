@@ -282,3 +282,14 @@ The website code, public sources and current database cannot reliably provide th
 - [x] Supabase security advisor no longer reports public SECURITY DEFINER RPC exposure.
 - [ ] A live end-to-end POST through the deployed storefront has not been completed yet. Do not create test orders or reviews in production; perform that verification in a staging environment when available.
 - [ ] Remaining Supabase security warning: leaked-password protection is disabled. Enable it in Supabase Dashboard → Authentication → Password Security.
+
+
+## 17. Production database access review — 2026-12-06
+
+- [x] Confirmed RLS is enabled and policies are scoped: anonymous visitors can read active products, active shipping zones, and approved reviews; they cannot read orders or write catalog/shipping/review tables directly.
+- [x] Confirmed anonymous order access is INSERT-only, with the policy requiring status `new`, payment method `cash_on_delivery`, and null admin notes.
+- [x] Reviewed the order BEFORE INSERT trigger: it rebuilds item snapshots from active catalog records, computes current discounted prices and delivery fees server-side, checks product/variant stock, validates item quantities, and forces COD/new status.
+- [x] Confirmed database constraints enforce non-negative product prices/stock/discount ranges, non-negative shipping fees and order totals, and bounded customer/order fields.
+- [x] Confirmed the `product-images` bucket is public for image delivery but only the configured authenticated administrator can INSERT uploads; no anonymous upload policy is present.
+- [x] Existing customer order rows were inspected using aggregate length/validation statistics only; no customer values were exposed or changed.
+- [ ] Auth leaked-password protection remains the only Supabase security-advisor warning observed after restricting the public RPCs.
