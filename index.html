@@ -3286,6 +3286,7 @@ function showProductDetails(product, preferredVariantId = null) {
     };
     tryCandidate(0);
   };
+  if (image) setGalleryImage(image);
   overlay.querySelectorAll("[data-gallery-image-index]").forEach(button=>button.addEventListener("click",()=>setGalleryImage(galleryImages[Number(button.dataset.galleryImageIndex)])));
   const stepGalleryImage = direction => {
     if (galleryImages.length < 2) return;
