@@ -238,3 +238,24 @@ The website code, public sources and current database cannot reliably provide th
 - Current registration status: **not registered yet**.
 - Do not publish a legal notice, terms, privacy notice, invoice template or claim of registered trader status until the owner's full legal identity, actual legal/tax status, address and applicable identifiers are verified and the required CNDP formalities are completed.
 - This document is an internal readiness checklist, not a substitute for registration, tax advice or Moroccan legal review.
+
+
+## 14. Latest technical verification — 2026-12-06 (read-only)
+
+- [x] PR #7 (this readiness pack) merged to `main`; merge commit: `c28ae5873cc25cac6cdbc72bbe060b086f55ddc7`.
+- [x] GitHub Actions run #91 on that merge commit completed successfully; the storefront test job and translation test step passed.
+- [x] Public browser smoke test completed without submitting checkout or creating an order:
+  - Homepage and navigation loaded.
+  - Hero carousel and Homme/Femme collection images loaded.
+  - A product detail page opened with description, stock, color variants and a three-image gallery.
+  - Add-to-cart worked; cart displayed matching subtotal/total and closed correctly.
+  - No visible broken images, 404s or JavaScript errors were reported in this session.
+- [x] Unauthenticated admin browser check: login gate displayed; no orders, customer contact/address data, product editor or admin dashboard data were visible before sign-in.
+- [x] Rechecked RLS: RLS is enabled on all four public tables (orders, product_reviews, products, shipping_zones).
+- [x] Rechecked grants and policies: anonymous users can insert orders but cannot select orders; public product reads are limited to active products; public review reads are limited to approved reviews; administrative table access is restricted by the configured administrator UID policy.
+- [x] Source scan of current `index.html` and `admin.html` found no service-role/secret-key patterns. This is a targeted scan, not a substitute for GitHub secret scanning and key rotation if exposure is ever suspected.
+- [ ] Supabase leaked-password protection remains disabled and must be enabled in the Auth dashboard.
+- [ ] The two customer-facing SECURITY DEFINER RPCs remain intentionally executable by anon so order tracking and verified review submission continue to work. They use an empty search_path and input checks, but still need dedicated abuse/rate-limit controls and a full security review. Do not revoke their grants without replacing and testing the public flows.
+- [ ] Supabase performance advisor reports one currently unused index, `orders_delivered_at_idx`. Do not drop it solely on this observation; collect representative workload evidence first.
+- [ ] The authenticated admin dashboard has not yet been tested at an actual iPhone Safari viewport. The unauthenticated login gate check does not prove the signed-in dashboard layout is correct.
+- [ ] No live order, customer record, inventory quantity, shipping-zone fee, or production credential was changed during these checks.
