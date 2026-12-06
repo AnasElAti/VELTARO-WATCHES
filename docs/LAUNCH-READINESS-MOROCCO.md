@@ -296,3 +296,11 @@ The website code, public sources and current database cannot reliably provide th
 
 
 - [x] Enabled RLS on the private rate-limit table; anonymous and authenticated roles have no table privileges, while the Edge Function's service role can access it.
+
+
+## 18. Existing product image weight — 2026-12-06
+
+- [x] Audited the `product-images` bucket metadata without downloading or changing customer-facing assets: 30 objects, 29 JPEG and 1 PNG; 6 objects exceed 1 MB; largest object is about 3.45 MB.
+- [x] Confirmed the admin uploader converts newly selected product, variant, and gallery files to WebP at quality 0.82 and resizes the longest edge to 1400 px.
+- [ ] Existing stored JPEG/PNG assets have not yet been bulk-converted. Keep originals intact until an authenticated, reversible batch optimization can be tested against every product/variant reference.
+- [ ] Supabase's hosted image transformation feature is documented as Pro-plan-and-above; it was not enabled, to avoid introducing paid usage or surprise costs.
