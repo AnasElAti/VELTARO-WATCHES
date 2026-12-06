@@ -79,8 +79,9 @@ test("translateText preserves English fallback for missing keys", () => {
 });
 
 test("storefront inline JavaScript remains syntactically valid", () => {
-  const inlineScripts = [...source.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)]
-    .map(match => match[1])
+  const inlineScripts = [...source.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)]
+    .filter(match => !/\btype=["']application\/ld\+json["']/i.test(match[1]))
+    .map(match => match[2])
     .filter(code => code.trim());
   assert.ok(inlineScripts.length > 0, "at least one inline storefront script must exist");
   inlineScripts.forEach((code, index) => {
