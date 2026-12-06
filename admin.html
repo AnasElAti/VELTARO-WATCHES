@@ -425,7 +425,8 @@ $("loginForm").addEventListener("submit",async e=>{
  }
 });
 
-function showLogin(){ $("loginView").classList.remove("hidden");$("dashboard").classList.add("hidden");$("logoutBtn").classList.add("hidden");$("userEmail").textContent=""; }
+function stopAdminAutomation(){clearInterval(adminPollTimer);adminPollTimer=null;clearTimeout(adminRefreshTimer);adminRefreshTimer=null;if(adminRealtimeChannel&&supabase){supabase.removeChannel(adminRealtimeChannel).catch(error=>console.warn("VELTARO admin channel cleanup:",error));adminRealtimeChannel=null;}setAdminSyncState("offline","DÉCONNECTÉ");}
+function showLogin(){stopAdminAutomation();$("loginView").classList.remove("hidden");$("dashboard").classList.add("hidden");$("logoutBtn").classList.add("hidden");$("userEmail").textContent=""; }
 function showDashboard(user){$("loginView").classList.add("hidden");$("dashboard").classList.remove("hidden");$("logoutBtn").classList.remove("hidden");$("userEmail").textContent=user.email||"Administrateur";loadProducts();loadOrders();loadShippingZonesAdmin();loadReviewsAdmin();setupAdminAutomation();}
 async function verifySession(){
  try {
