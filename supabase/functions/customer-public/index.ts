@@ -79,8 +79,8 @@ Deno.serve(async (req: Request) => {
     const operation = String(body.operation || "");
     if (operation !== "track" && operation !== "review") return response({ error: "Unknown operation" }, 400, origin);
     const ip = clientIp(req);
-    if (!ip) return response({ error: "Customer service is temporarily unavailable." }, 503, origin);
-    if (!(await allowed("ip:" + ip + ":" + operation, operation === "track" ? 20 : 10, operation === "track" ? 300 : 3600))) {
+    // The pair/phone limits below remain active even if an upstream proxy omits its client-IP header.
+    if (ip && !(await allowed("ip:" + ip + ":" + operation, operation === "track" ? 20 : 10, operation === "track" ? 300 : 3600))) {
       return response({ error: "Too many attempts. Please try again later." }, 429, origin);
     }
 
