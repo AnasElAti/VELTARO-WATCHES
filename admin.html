@@ -246,6 +246,77 @@ details.product-form-section{padding:0}
 @media(max-width:600px){.automation-alert-grid{grid-template-columns:1fr}.automation-alert{min-height:105px}}
 </style>
 
+<style id="veltaro-admin-mobile-layout-fix">
+/* Mobile layout hardening: keep every dashboard surface inside the viewport */
+html,body{width:100%;max-width:100%;overflow-x:hidden}
+body{min-width:0}
+#dashboard,.wrap,.panel,.stat,.panel-head,.page-title,.toolbar{min-width:0}
+.wrap{width:100%}
+.stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+.stat{min-width:0;overflow:hidden}
+.stat-label{overflow-wrap:anywhere}
+.stat-value{min-width:0;max-width:100%;overflow-wrap:anywhere;line-height:1.15}
+#stockValue{font-size:clamp(18px,2.4vw,32px)}
+.table-wrap{max-width:100%;overscroll-behavior-x:contain}
+.monthly-revenue-chart{min-width:0}
+@media(max-width:600px){
+ .topbar{height:auto;min-height:66px;padding:8px 4%;gap:8px;flex-wrap:wrap}
+ .topbar>.brand{flex:0 0 48px;width:48px;height:48px}
+ .topbar>.brand img{width:48px;height:48px}
+ .top-actions{flex:1 1 calc(100% - 58px);min-width:0;display:grid;grid-template-columns:minmax(0,auto) minmax(0,1fr) minmax(0,1fr);align-items:center;gap:6px}
+ .top-actions #userEmail{display:none}
+ .admin-sync-status{min-width:0;max-width:100%;font-size:9px;padding:6px 7px;white-space:nowrap;text-align:center}
+ .top-actions .btn{min-width:0;width:100%;padding:9px 7px;font-size:12px;line-height:1.2;white-space:normal;text-align:center}
+ .wrap{width:100%;padding:20px 4% 48px}
+ .page-title{width:100%;gap:12px;margin-bottom:20px}
+ .page-title>div{min-width:0;width:100%}
+ .page-title h1{font-size:clamp(26px,7vw,30px);overflow-wrap:anywhere}
+ .page-title .sub{line-height:1.45;overflow-wrap:anywhere}
+ #addProductBtn{width:100%;min-height:46px}
+ .admin-shortcuts{max-width:100%;top:0;margin-left:0;margin-right:0}
+ .stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-bottom:18px}
+ .stat{padding:13px 11px;border-radius:12px}
+ .stat-label{font-size:10px;letter-spacing:.55px;line-height:1.35}
+ .stat-value{font-size:clamp(20px,5.8vw,26px);margin-top:9px;overflow-wrap:anywhere}
+ #stockValue{font-size:clamp(16px,4.7vw,22px);letter-spacing:-.5px}
+ .stat-note{font-size:10px;line-height:1.35;overflow-wrap:anywhere}
+ .panel{padding:13px;margin-bottom:15px;max-width:100%}
+ .panel-head{min-width:0}
+ .panel-head>div,.panel-head>h2{min-width:0;max-width:100%}
+ .panel h2{font-size:20px;overflow-wrap:anywhere}
+ .toolbar{min-width:0;max-width:100%}
+ .toolbar .field{min-width:0;max-width:100%}
+ .automation-alert-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .automation-alert{min-width:0;padding:11px;overflow-wrap:anywhere}
+ .automation-alert p{overflow-wrap:anywhere}
+ .monthly-revenue-chart{gap:4px;padding-left:0;padding-right:0}
+ .revenue-month small{font-size:9px}
+ .revenue-month strong{font-size:8px;overflow-wrap:anywhere}
+ .zone-form{grid-template-columns:minmax(0,1fr)}
+ .zone-form>*{min-width:0;max-width:100%}
+ .modal{padding:8px;align-items:start}
+ .modal-card,.product-modal-card{width:100%;max-width:100%;min-width:0;max-height:calc(100dvh - 16px);margin:auto 0;padding:15px 13px;overflow:auto}
+ .modal-head{min-width:0;gap:8px}
+ .modal-head>div{min-width:0}
+ .modal-head h2{font-size:21px;overflow-wrap:anywhere}
+ .form-grid,.editor-grid,.details-content.form-grid{grid-template-columns:minmax(0,1fr)}
+ .form-grid>* ,.editor-grid>*{min-width:0;max-width:100%}
+ .form-grid .full,.editor-field.wide,.details-content .full{grid-column:auto}
+ .field{min-width:0;max-width:100%}
+ .product-modal-actions{display:flex;flex-wrap:wrap;gap:7px}
+ .product-modal-actions .btn{flex:1 1 100%;min-width:0;width:100%}
+ .order-detail-grid{grid-template-columns:minmax(0,1fr)}
+ .order-detail-box.full{grid-column:auto}
+ .admin-automation-toast{left:10px;right:10px;max-width:none}
+}
+@media(max-width:360px){
+ .top-actions{grid-template-columns:minmax(0,1fr) minmax(0,1fr);flex-basis:calc(100% - 58px)}
+ .admin-sync-status{grid-column:1/-1;justify-self:start}
+ .stats{grid-template-columns:minmax(0,1fr)}
+ .automation-alert-grid{grid-template-columns:minmax(0,1fr)}
+}
+</style>
+
 </head>
 <body>
 <header class="topbar">
