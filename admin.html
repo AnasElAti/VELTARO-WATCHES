@@ -233,6 +233,17 @@ details.product-form-section{padding:0}
 .admin-automation-toast strong{display:block;color:var(--gold2);margin-bottom:4px}
 @media(max-width:600px){.admin-sync-status{font-size:9px;padding:6px 8px}.top-actions{gap:6px}.admin-automation-toast{right:12px;bottom:12px}}
 @media(prefers-reduced-motion:reduce){.admin-automation-toast{transition:none}}
+.automation-alert-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.automation-alert{display:flex;flex-direction:column;gap:8px;padding:15px;border:1px solid rgba(213,173,104,.2);border-radius:12px;background:linear-gradient(145deg,rgba(255,255,255,.045),rgba(255,255,255,.015));min-height:124px}
+.automation-alert[data-level="warning"]{border-color:rgba(224,170,82,.55)}
+.automation-alert[data-level="critical"]{border-color:rgba(214,91,105,.62)}
+.automation-alert[data-level="ok"]{border-color:rgba(89,164,116,.4)}
+.automation-alert-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.automation-alert-head strong{font-size:13px;color:var(--gold2)}
+.automation-alert-count{font-size:21px;font-weight:750;color:var(--white)}
+.automation-alert p{margin:0;color:var(--muted);font-size:12px;line-height:1.5}
+.automation-alert a{align-self:flex-start;margin-top:auto;color:var(--gold2);font-size:12px;text-decoration:none}
+@media(max-width:600px){.automation-alert-grid{grid-template-columns:1fr}.automation-alert{min-height:105px}}
 </style>
 
 </head>
@@ -265,6 +276,10 @@ details.product-form-section{padding:0}
     <div class="stat"><div class="stat-label">COMMANDES</div><div class="stat-value" id="totalOrders">—</div><div class="stat-note">Toutes les commandes</div></div>
     <div class="stat"><div class="stat-label">À TRAITER</div><div class="stat-value" id="pendingOrders">—</div><div class="stat-note">Nouvelles commandes</div></div>
     <div class="stat"><div class="stat-label">CHIFFRE LIVRÉ</div><div class="stat-value" id="deliveredRevenue">—</div><div class="stat-note">Commandes livrées uniquement</div></div>
+  </section>
+  <section class="panel" id="adminAutomationCenter">
+   <div class="panel-head"><div><h2>Centre de contrôle automatique</h2><div class="muted">Alertes et tâches détectées automatiquement à partir des données de la boutique.</div></div><span id="automationUpdatedAt" class="muted">Analyse en attente…</span></div>
+   <div id="automationAlerts" class="automation-alert-grid" aria-live="polite"><div class="automation-alert">Analyse des données…</div></div>
   </section>
   <section class="panel analytics-panel" id="analyticsPanel">
     <div class="panel-head"><div><h2>Performance commerciale</h2><div class="muted">Chiffre des commandes livrées sur les six derniers mois.</div></div></div>
@@ -437,7 +452,7 @@ async function loadShippingZonesAdmin(){
  $("zonesStatus").classList.remove("hidden");$("zonesStatus").textContent="Chargement des villes…";$("zonesTable").classList.add("hidden");
  try{
   const {data,error}=await supabase.from("shipping_zones").select("*").order("city");
-  if(error)throw error;shippingZonesAdmin=Array.isArray(data)?data:[];renderShippingZones();
+  if(error)throw error;shippingZonesAdmin=Array.isArray(data)?data:[];renderShippingZones();renderAutomationCenter();
  }catch(error){console.error("VELTARO admin zones:",error);$("zonesStatus").textContent="Impossible de charger les villes."}
 }
 function renderShippingZones(){
@@ -450,7 +465,7 @@ async function loadReviewsAdmin(){
  $("reviewsStatus").classList.remove("hidden");$("reviewsStatus").textContent="Chargement des avis…";$("reviewsTable").classList.add("hidden");
  try{
   const {data,error}=await supabase.from("product_reviews").select("id,product_id,customer_name,rating,review_text,is_approved,created_at,products(name)").order("created_at",{ascending:false}).limit(200);
-  if(error)throw error;reviewsAdmin=Array.isArray(data)?data:[];renderReviewsAdmin();
+  if(error)throw error;reviewsAdmin=Array.isArray(data)?data:[];renderReviewsAdmin();renderAutomationCenter();
  }catch(error){console.error("VELTARO admin reviews:",error);$("reviewsStatus").textContent="Impossible de charger les avis."}
 }
 function renderReviewsAdmin(){
@@ -477,6 +492,28 @@ function renderAnalytics(){
  $("orderStatusSummary").innerHTML=Object.entries(counts).map(([status,count])=>'<span>'+escapeHTML(ORDER_STATUSES[status])+': <strong>'+count+'</strong></span>').join("");
 }
 
+function renderAutomationCenter(){
+ const root=$("automationAlerts");if(!root)return;
+ const active=products.filter(p=>p.is_active===true);
+ const stockUnits=p=>{const variants=Array.isArray(p.variants)?p.variants.filter(v=>v&&v.is_active!==false):[];return variants.length?variants.reduce((sum,v)=>sum+Number(v.stock||0),0):p.stock};
+ const tracked=active.filter(p=>stockUnits(p)!==null&&stockUnits(p)!==undefined&&stockUnits(p)!=="");
+ const out=tracked.filter(p=>Number(stockUnits(p))<=0);
+ const low=tracked.filter(p=>Number(stockUnits(p))>0&&Number(stockUnits(p))<=5);
+ const newOrders=orders.filter(o=>o.status==="new");
+ const now=Date.now(),stale=newOrders.filter(o=>{const d=new Date(o.created_at).getTime();return Number.isFinite(d)&&now-d>=24*60*60*1000});
+ const pendingReviews=reviewsAdmin.filter(r=>!r.is_approved);
+ const inactiveZones=shippingZonesAdmin.filter(z=>z.is_active===false);
+ const missingZones=shippingZonesAdmin.length===0;
+ const alerts=[
+  {title:"Stock épuisé",count:out.length,level:out.length?"critical":"ok",detail:out.length?"Produit(s) actif(s) sans unités disponibles. Vérifiez les quantités.":"Aucun produit actif en rupture de stock.",href:"#productsPanel",link:"Voir les produits"},
+  {title:"Stock faible",count:low.length,level:low.length?"warning":"ok",detail:low.length?"Produit(s) avec 1 à 5 unités restantes.":"Aucun seuil de stock faible détecté.",href:"#productsPanel",link:"Contrôler le stock"},
+  {title:"Commandes à traiter",count:newOrders.length,level:newOrders.length?"warning":"ok",detail:stale.length?stale.length+" commande(s) nouvelle(s) depuis plus de 24 h.":newOrders.length?"Nouvelles commandes en attente de traitement.":"Aucune nouvelle commande en attente.",href:"#ordersPanel",link:"Ouvrir les commandes"},
+  {title:"Avis en attente",count:pendingReviews.length,level:pendingReviews.length?"warning":"ok",detail:pendingReviews.length?"Avis client(s) en attente de modération manuelle.":"Tous les avis reçus sont modérés.",href:"#reviewsPanel",link:"Modérer les avis"},
+  {title:"Zones de livraison",count:missingZones?"!":inactiveZones.length,level:missingZones||inactiveZones.length?"warning":"ok",detail:missingZones?"Aucune zone de livraison configurée.":inactiveZones.length?"Zone(s) désactivée(s), vérifiez leur disponibilité.":"Les zones enregistrées sont actives.",href:"#shippingPanel",link:"Vérifier les zones"}
+ ];
+ root.innerHTML=alerts.map(a=>'<article class="automation-alert" data-level="'+a.level+'"><div class="automation-alert-head"><strong>'+escapeHTML(a.title)+'</strong><span class="automation-alert-count">'+escapeHTML(a.count)+'</span></div><p>'+escapeHTML(a.detail)+'</p><a href="'+a.href+'">'+escapeHTML(a.link)+' →</a></article>').join("");
+ const updated=$("automationUpdatedAt");if(updated)updated.textContent="Dernière analyse : "+new Intl.DateTimeFormat("fr-MA",{hour:"2-digit",minute:"2-digit",second:"2-digit"}).format(new Date());
+}
 function renderStats(){
  const active=products.filter(p=>p.is_active===true);
  const stockUnits=p=>{
@@ -493,6 +530,7 @@ function renderStats(){
  $("pendingOrders").textContent=orders.filter(o=>o.status==="new").length;
  $("deliveredRevenue").textContent=money(orders.filter(o=>o.status==="delivered").reduce((sum,o)=>sum+Number(o.total||0),0));
  renderAnalytics();
+ renderAutomationCenter();
 }
 function renderProductGalleryDraft(){
  const wrap=$("productGalleryPreview");if(!wrap)return;
