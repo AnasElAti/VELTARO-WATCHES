@@ -5,6 +5,7 @@ on:
     branches:
       - main
       - "feat/**"
+      - "security-admin-regression-tests"
   pull_request:
 
 jobs:
