@@ -3327,26 +3327,7 @@ function orderCartViaWhatsApp() {
   const message = `Hello VELTARO WATCHES!\nI would like to order the following items from my cart:\n\n${lines.join("\n\n")}\n\nSubtotal: ${formatMoney(subtotal)}\nPayment: Cash on Delivery\n\nPlease contact me to confirm delivery details and the final delivery fee.`;
   openWhatsApp(message);
 }
-function setupMotionReveals(root = document) {
-  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  const elements = root.querySelectorAll(".product, .section-heading, .gender-selector, .collection-benefits, .about-contact>div");
-  if (!("IntersectionObserver" in window)) {
-    elements.forEach(el => el.classList.add("is-visible"));
-    return;
-  }
-  const observer = new IntersectionObserver(entries => {
-    entries.forEach(entry => {
-      if (!entry.isIntersecting) return;
-      entry.target.classList.add("is-visible");
-      observer.unobserve(entry.target);
-    });
-  }, { threshold: 0.12, rootMargin: "0px 0px -35px 0px" });
-  elements.forEach(el => {
-    if (el.classList.contains("is-visible")) return;
-    el.classList.add("motion-reveal");
-    observer.observe(el);
-  });
-}
+/* Product cards are observed by the single site-wide motion observer. */
 
 function renderCardVariantSwatches(variants, productIndex) {
   if (!variants.length) return "";
@@ -3495,7 +3476,7 @@ function renderProducts(products) {
       }
     }, 1200);
   }));
-  setupMotionReveals(productsContainer);
+  // Newly rendered cards are picked up by the site-wide motion observer.
 }
 function normalizeText(value) { return String(value ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(); }
 function productGender(product) {
@@ -3710,6 +3691,13 @@ function initHeroWatchCarousel(products) {
 }
 
 async function loadProducts() {
+  const loaderFailsafe = window.setTimeout(() => {
+    const loader = document.getElementById("veltaro-loader");
+    if (loader && !loader.classList.contains("is-hidden")) {
+      statusText.textContent = "The collection is taking longer than expected. Please wait while we reconnect.";
+      hideVeltaroLoader();
+    }
+  }, 12000);
   try {
     if (!window.supabase || typeof window.supabase.createClient !== "function") {
       throw new Error("Supabase library could not be loaded.");
@@ -3730,7 +3718,10 @@ async function loadProducts() {
   } catch (error) {
     statusText.textContent = "Unable to load products. Please try again later.";
     console.error("VELTARO products:", error);
-  } finally { hideVeltaroLoader(); }
+  } finally {
+    window.clearTimeout(loaderFailsafe);
+    hideVeltaroLoader();
+  }
 }
 document.addEventListener("keydown", event => {
   if (event.key !== "Escape") return;
@@ -3903,9 +3894,9 @@ function translateText(key, params = {}, language = null) {
 }
 const languageTextNodes = new WeakMap();
 const languageAttributes = ["placeholder","aria-label","title"];
-function translateStorefront(language) {
+function translateStorefront(language, scope = document.body) {
   const dictionary = VELTARO_TRANSLATIONS[language] || {};
-  const root = document.body;
+  const root = scope && scope.nodeType === 1 ? scope : document.body;
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
   let node;
   while ((node = walker.nextNode())) {
@@ -3921,7 +3912,7 @@ function translateStorefront(language) {
       if (node.nodeValue !== nextValue) node.nodeValue = nextValue;
     } else if (node.nodeValue !== original) node.nodeValue = original;
   }
-  root.querySelectorAll("*").forEach(element => {
+  [root, ...root.querySelectorAll("*")].forEach(element => {
     languageAttributes.forEach(attribute => {
       if (!element.hasAttribute(attribute)) return;
       const originalKey = "data-original-" + attribute;
@@ -3930,20 +3921,26 @@ function translateStorefront(language) {
       element.setAttribute(attribute,dictionary[original] || original);
     });
   });
-  root.querySelectorAll("[data-i18n]").forEach(element => {
+  const translatableElements = [
+    ...(root.matches?.("[data-i18n]") ? [root] : []),
+    ...root.querySelectorAll("[data-i18n]")
+  ];
+  translatableElements.forEach(element => {
     const key = element.getAttribute("data-i18n");
     const params = {};
     if (element.hasAttribute("data-i18n-count")) params.count = element.getAttribute("data-i18n-count");
     const translatedValue = translateText(key, params, language);
     if (element.textContent !== translatedValue) element.textContent = translatedValue;
   });
-  document.documentElement.lang = language;
-  document.documentElement.dir = language === "ar" ? "rtl" : "ltr";
-  document.body.classList.toggle("language-ar",language === "ar");
-  document.body.classList.toggle("language-fr",language === "fr");
-  const picker = document.getElementById("site-language");
-  if (picker && picker.value !== language) picker.value = language;
-  try { localStorage.setItem("veltaro-language",language); } catch(error) {}
+  if (root === document.body) {
+    document.documentElement.lang = language;
+    document.documentElement.dir = language === "ar" ? "rtl" : "ltr";
+    document.body.classList.toggle("language-ar",language === "ar");
+    document.body.classList.toggle("language-fr",language === "fr");
+    const picker = document.getElementById("site-language");
+    if (picker && picker.value !== language) picker.value = language;
+    try { localStorage.setItem("veltaro-language",language); } catch(error) {}
+  }
 }
 function initStorefrontLanguage() {
   const picker = document.getElementById("site-language");
@@ -3953,15 +3950,18 @@ function initStorefrontLanguage() {
   translateStorefront(saved);
   picker?.addEventListener("change",() => translateStorefront(picker.value));
   let translationQueued = false;
+  const pendingTranslationRoots = new Set();
   const observer = new MutationObserver(records => {
-    // Translation edits text nodes; only newly inserted elements need another pass.
-    if (!records.some(record => [...record.addedNodes].some(node => node.nodeType === 1))) return;
-    if (translationQueued) return;
+    records.forEach(record => record.addedNodes.forEach(node => {
+      if (node.nodeType === 1) pendingTranslationRoots.add(node);
+    }));
+    if (!pendingTranslationRoots.size || translationQueued) return;
     translationQueued = true;
     requestAnimationFrame(() => {
       translationQueued = false;
       const selected = picker?.value || saved;
-      translateStorefront(selected);
+      pendingTranslationRoots.forEach(root => translateStorefront(selected, root));
+      pendingTranslationRoots.clear();
     });
   });
   observer.observe(document.body,{childList:true,subtree:true});
