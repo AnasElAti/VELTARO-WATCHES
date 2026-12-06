@@ -4549,5 +4549,71 @@ body.light-theme .about-values article p{color:#6f5b54}
 @media(max-width:760px){.about-values{grid-template-columns:1fr;gap:8px}.about-values article{display:grid;grid-template-columns:30px 1fr;column-gap:10px;padding:12px}.about-values article>span{grid-row:span 2;margin:0}.about-values article p{margin-top:4px}.contact-brand{padding:18px}}
 @media(prefers-reduced-motion:reduce){.about-values article{transition:none}}
 </style>
+
+<style id="veltaro-3d-system">
+@media (prefers-reduced-motion:no-preference) and (hover:hover) and (pointer:fine){
+  .v3d-surface{--v3d-x:0deg;--v3d-y:0deg;--v3d-lift:0px;position:relative;transform:perspective(1100px) rotateX(var(--v3d-x)) rotateY(var(--v3d-y)) translateY(var(--v3d-lift));transform-style:preserve-3d;transition:transform .42s cubic-bezier(.2,.75,.25,1),box-shadow .42s ease;will-change:transform}
+  .v3d-surface::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(125deg,rgba(255,255,255,.13),transparent 34%,transparent 68%,rgba(213,173,104,.09));opacity:0;transition:opacity .35s ease}
+  .v3d-surface.v3d-active::after{opacity:1}
+  .product.v3d-surface{transform:perspective(1200px) rotateX(var(--v3d-x)) rotateY(var(--v3d-y)) translateY(var(--v3d-lift));}
+  .product.v3d-surface:hover,.gender-card.v3d-surface:hover,.about-values article.v3d-surface:hover,.contact-brand.v3d-surface:hover,.faq-item.v3d-surface:hover{box-shadow:0 24px 48px rgba(0,0,0,.26),0 0 0 1px rgba(213,173,104,.2),inset 0 1px rgba(255,255,255,.12)}
+  .product-image img,.detail-photo img{transform:translateZ(22px);transition:transform .55s cubic-bezier(.2,.75,.25,1),filter .55s ease}
+  .product:hover .product-image img{transform:translateZ(34px) scale(1.035);filter:drop-shadow(0 16px 14px rgba(0,0,0,.18))}
+  .gender-card{transform:perspective(900px) translateZ(0);transition:transform .4s ease,box-shadow .4s ease}
+  .gender-card:hover{transform:perspective(900px) rotateX(2deg) rotateY(-2deg) translateY(-5px)}
+  .hero .shop-now,.contact-cta,.product-actions button,.cart-panel button,.detail-overlay button{transform:translateZ(0);transition:transform .25s ease,box-shadow .25s ease,filter .25s ease}
+  .hero .shop-now:hover,.contact-cta:hover,.product-actions button:hover,.cart-panel button:hover,.detail-overlay button:hover{transform:perspective(500px) translateY(-3px) translateZ(8px);filter:brightness(1.08);box-shadow:0 10px 20px rgba(0,0,0,.24),inset 0 1px rgba(255,255,255,.22)}
+}
+@media(prefers-reduced-motion:no-preference){
+  .brand-logo{filter:drop-shadow(0 5px 7px rgba(0,0,0,.32))}
+  .site-header{box-shadow:0 9px 28px rgba(0,0,0,.18),inset 0 1px rgba(255,255,255,.06)}
+  .section-heading .gold-rule{box-shadow:0 0 12px rgba(213,173,104,.32)}
+  .detail-photo{box-shadow:inset 0 1px rgba(255,255,255,.25),0 18px 42px rgba(0,0,0,.18)}
+  .product,.gender-card,.about-values article,.contact-brand,.faq-item{backface-visibility:hidden}
+}
+@media(prefers-reduced-motion:reduce){
+  .v3d-surface,.v3d-surface::after,.product-image img,.detail-photo img,.gender-card{transform:none!important;transition:none!important;will-change:auto!important}
+}
+</style>
+<script id="veltaro-3d-auto">
+(()=> {
+  const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (reduce) return;
+  const targets = ".product,.gender-card,.about-values article,.contact-brand,.faq-item,.detail-photo,.cart-panel,.checkout-card,.hero-copy";
+  const apply = root => {
+    if (!root || root.nodeType !== 1) return;
+    if (root.matches?.(targets)) root.classList.add("v3d-surface");
+    root.querySelectorAll?.(targets).forEach(el => el.classList.add("v3d-surface"));
+  };
+  apply(document.documentElement);
+  const observer = new MutationObserver(records => records.forEach(record => record.addedNodes.forEach(node => apply(node))));
+  observer.observe(document.documentElement,{childList:true,subtree:true});
+  if (!window.matchMedia("(hover:hover) and (pointer:fine)").matches) return;
+  let frame = 0, active = null, pointer = null;
+  const reset = el => {el.style.setProperty("--v3d-x","0deg");el.style.setProperty("--v3d-y","0deg");el.style.setProperty("--v3d-lift","0px");el.classList.remove("v3d-active");};
+  document.addEventListener("pointerover",event=>{const el=event.target.closest?.(".v3d-surface");if(!el||el===active)return;if(active)reset(active);active=el;active.classList.add("v3d-active");});
+  document.addEventListener("pointermove",event=>{
+    if(!active)return;pointer=event;
+    if(frame)return;
+    frame=requestAnimationFrame(()=>{
+      frame=0;if(!active||!pointer)return;
+      const rect=active.getBoundingClientRect();
+      if(!rect.width||!rect.height)return;
+      const x=(pointer.clientX-rect.left)/rect.width-.5;
+      const y=(pointer.clientY-rect.top)/rect.height-.5;
+      active.style.setProperty("--v3d-x",(-y*7).toFixed(2)+"deg");
+      active.style.setProperty("--v3d-y",(x*8).toFixed(2)+"deg");
+      active.style.setProperty("--v3d-lift","-3px");
+    });
+  },{passive:true});
+  document.addEventListener("pointerout",event=>{
+    if(!active)return;
+    const next=event.relatedTarget;
+    if(next&&active.contains(next))return;
+    const old=active;active=null;pointer=null;reset(old);
+  });
+})();
+</script>
+
 </body>
 </html>
