@@ -1,6 +1,6 @@
 # VELTARO WATCHES — Morocco launch-readiness pack
 
-Status: internal preparation document. **Not a legal opinion and not a declaration that the shop is legally ready to trade.** Do not publish customer-facing policy pages until every seller-specific field below is verified against the company's current documents and the final wording has been reviewed by a Moroccan professional.
+Status: internal preparation document. **Not a legal opinion and not a declaration that the shop is legally ready to trade.** Do not publish customer-facing policy pages until every seller-specific field below is verified against the owner's actual registration/tax documents (if and when registered) and the final wording has been reviewed by a Moroccan professional.
 
 Last reviewed: 2026-12-06
 
@@ -13,30 +13,32 @@ Last reviewed: 2026-12-06
 - Current active delivery zones read from the database on 2026-12-06:
   - RABAT — 0.00 MAD
   - SALE — 0.00 MAD
-- The checkout calculates the delivery fee from the active database zone. Do not describe delivery as free until the company confirms this is intentional and operational.
+- The checkout calculates the delivery fee from the active database zone. Do not describe delivery as free until the owner confirms this is intentional and operational.
 - Customer order details are submitted to the store database and an order summary is opened in WhatsApp. The store must disclose these data flows accurately.
 - The Supabase project was previously identified as hosted in `eu-west-1`. Confirm the current project region in the dashboard before making a final CNDP filing decision.
 - No production orders, stock, product, or customer data were changed during this readiness review.
 
-## 2. Seller identity — required before publishing legal pages
+## 2. Seller identity — individual project, not yet registered
 
-Fill these fields from the company's current official documents; do not infer them from the VELTARO trade name or social profiles.
+Owner's current instruction: the project is individual and is **not registered yet**. The internal project/contact name supplied is **Ayoube**. This is not enough to establish the owner's full legal identity or a tax status. Do not describe the seller as an auto-entrepreneur, individual merchant, individual seller, or registered business until registration is completed and verified.
 
-| Field | Verified value |
+Customer-facing trade name: **VELTARO WATCHES only**. Do not display Ayoube as the store name or customer-facing seller name. The legally required seller identity must still be completed truthfully before trading; a trade name does not replace the seller's legal identity.
+
+| Field | Current status |
 |---|---|
-| Legal company name / raison sociale | **MISSING — obtain current RC extract / certificate** |
-| Legal form | **MISSING** |
-| Registered office / siège social | **MISSING** |
-| RC number and city | **MISSING** |
-| ICE | **MISSING — 15 digits; verify from OMPIC/DGI document** |
-| IF / tax identification number | **MISSING — confirm applicability and exact value with accountant** |
-| VAT status / applicable tax regime | **MISSING — accountant confirmation** |
-| Professional customer-service email | **MISSING** |
-| Customer complaints / returns postal address | **MISSING** |
-| Legal representative / data controller contact | **MISSING** |
-| CNDP receipt / authorization references | **MISSING — confirm required procedure and obtain applicable receipt/authorization** |
+| Project owner / internal reference | Ayoube (name supplied by owner; full legal name not verified) |
+| Registration status | **Not registered yet — owner confirmed** |
+| Legal/tax status | **Not established; verify eligibility and registration route before launch** |
+| Owner's full legal name for legal notice | **MISSING — obtain directly from official identity/registration documents** |
+| Applicable registration identifier(s) | **Not applicable until the actual status is confirmed; do not assume RC or ICE** |
+| Business/contact address | **MISSING — obtain an address the owner is entitled to publish** |
+| Tax/VAT regime | **MISSING — confirm with DGI/accountant after status is determined** |
+| Customer-service email | **MISSING** |
+| Complaints/returns contact address | **MISSING** |
+| Data-controller contact | **MISSING** |
+| CNDP receipt / authorization references | **MISSING — determine and complete applicable formalities** |
 
-The WhatsApp number currently configured in the storefront is +212642435831. Confirm that it is the official customer-service number and that the company controls it.
+The WhatsApp number currently configured in the storefront is +212642435831. Confirm that the owner controls it and wants it used for customer service.
 
 ## 3. Consumer distance-selling requirements to implement
 
@@ -67,10 +69,10 @@ Important legal baseline:
 
 ### 4.1 Seller / legal notice
 
-VELTARO WATCHES is operated by **[OWNER'S LEGAL FULL NAME]**, acting in the capacity of **[CONFIRMED LEGAL STATUS: registered auto-entrepreneur / individual merchant under the applicable regime]**.
+VELTARO WATCHES is the customer-facing trade name. The seller's full legal identity and applicable legal/tax capacity must be inserted here only after the owner completes registration and verifies the exact status. Do not publish this draft while those details are missing.
 
-Business / contact address: **[CONFIRMED ADDRESS]**  
-Registration identifier: **[ONLY THE IDENTIFIER APPLICABLE TO THE CONFIRMED STATUS]**  
+Seller's legally publishable address: **[TO BE VERIFIED AFTER REGISTRATION]**  
+Applicable registration identifier: **[INSERT ONLY IF REQUIRED FOR THE CONFIRMED STATUS]**  
 Tax status / VAT treatment: **[CONFIRM WITH DGI OR ACCOUNTANT; DO NOT ASSUME]**  
 Customer service: **[EMAIL]** · **+212642435831 [CONFIRM NUMBER]**  
 Complaints and returns address: **[POSTAL ADDRESS]**  
@@ -80,7 +82,7 @@ Publication / last update date: **[DATE]**
 
 1. Seller identity and contact details as above.
 2. Product descriptions and accurate images; any difference between a sample photo and the delivered item must be clearly disclosed.
-3. Displayed prices in MAD and the applicable tax treatment, confirmed by the company's accountant.
+3. Displayed prices in MAD and the applicable tax treatment, confirmed by the owner's accountant.
 4. Delivery cities, fees and realistic time estimates, confirmed from the actual courier contract / operating plan.
 5. COD process and the exact moment an order becomes accepted/confirmed.
 6. Customer review/correction of cart, delivery address, total and payment method before final confirmation.
@@ -100,7 +102,7 @@ Publication / last update date: **[DATE]**
 - Failed delivery / customer unreachable / rescheduling process: **[CONFIRM OPERATIONAL POLICY]**
 - Returns collection and cost allocation: **[VALIDATE AGAINST LAW AND COURIER TERMS]**
 
-Do not add more cities or change the current fees until the company confirms coverage and rates.
+Do not add more cities or change the current fees until the owner confirms coverage and rates.
 
 ### 4.4 Returns and withdrawal policy — legal review required
 
@@ -108,7 +110,7 @@ Explain the statutory right of withdrawal for distance sales in plain language, 
 
 ### 4.5 Privacy notice — minimum accurate disclosure
 
-Controller: **[LEGAL COMPANY NAME + ADDRESS + CONTACT]**  
+Controller: **[OWNER'S VERIFIED FULL LEGAL IDENTITY + ADDRESS + CONTACT, AS REQUIRED]**  
 Purposes: order processing, delivery coordination, customer support, order tracking, fraud/security and (only if separately justified/consented) marketing.  
 Data collected: name, telephone number, city, delivery address, order contents, order reference, customer messages and technical/security logs.  
 Recipients/processors: Supabase (database/auth/storage; verify exact hosting region and contractual terms), GitHub Pages (static website hosting), WhatsApp/Meta when the customer chooses to open/send the order message, and the actual delivery provider. Confirm the complete list before publication.  
@@ -137,7 +139,7 @@ Official CNDP references:
 - https://www.cndp.ma/ar/1-نقل-المعطيات-إلى-الخارج/
 - Law 09-08: https://www.cndp.ma/wp-content/uploads/2023/12/Loi-09-08-Ar.pdf
 
-## 6. Tax, invoices and business records
+## 6. Tax, invoices and individual-business records
 
 The DGI's 2026 General Tax Code and Law 31-08 Article 4 require appropriate sales documentation. The DGI text on invoices includes seller identity, tax identifiers as applicable, date, buyer identity/address where required, goods/services, quantities, prices, VAT or exemption treatment, and payment references. A cash-register receipt may substitute for an invoice for retail sales to individuals only if it contains the legally required minimum information.
 
@@ -175,7 +177,7 @@ Supabase official docs:
 - https://supabase.com/docs/guides/database/database-linter
 - https://supabase.com/docs/guides/database/postgres/row-level-security
 
-## 8. Payments and delivery integrations
+## 8. Payments and delivery operations
 
 - COD is the only payment method currently implemented. Keep the UI honest and remove any card-payment promise until an authorized payment provider, merchant account, production keys, webhook verification, refund process and reconciliation are configured.
 - Obtain a written courier agreement / rate sheet before changing zones or claiming delivery dates.
@@ -200,15 +202,15 @@ Supabase official docs:
 - [ ] Confirm order notification / WhatsApp message and customer durable confirmation.
 - [ ] Confirm Realtime is active or document polling fallback.
 - [ ] Add and test legal pages and explicit terms acceptance only after the seller facts and policies are finalized.
-- [ ] Confirm custom domain, DNS, HTTPS and production email if the company chooses a custom domain.
+- [ ] Confirm custom domain, DNS, HTTPS and production email if the owner chooses a custom domain.
 - [ ] Confirm backup and restore.
 - [ ] Run final security, performance and accessibility audits.
 
-## 11. Information still needed from the company owner
+## 11. Information still needed from the individual project owner
 
-The website code, public sources and current database cannot reliably provide these private business decisions. Obtain them from the owner's official registration documents / contracts:
+The website code, public sources and current database cannot reliably provide these private facts or choices. Obtain them from the owner and official documents/contracts:
 
-1. Owner's legal name and exact individual-business status (auto-entrepreneur registered, individual merchant under another regime, or not yet registered); the applicable identifiers and tax regime depend on that status.
+1. Owner's full legal name and registration route. Current status: not registered yet, as confirmed by the owner. Determine whether the watch retail activity is eligible for auto-entrepreneur status or another individual-business regime; verify directly with DGI / the official registry before choosing.
 2. Official customer-service email and confirmation of the WhatsApp number.
 3. Confirm whether Rabat and Salé delivery are genuinely free at 0 MAD.
 4. Courier name, actual delivery time range, coverage cities and rates.
@@ -227,3 +229,12 @@ The website code, public sources and current database cannot reliably provide th
 - OMPIC — ICE: https://www.ompic.ma/fr/identifiant-commun-de-lentreprise
 - OMPIC — Commercial Register services: https://www.ompic.ma/fr/services-rcc
 - Supabase — Password security: https://supabase.com/docs/guides/auth/password-security
+
+
+## 13. Owner-specific naming and publication rule
+
+- Public store/trade name: **VELTARO WATCHES**.
+- Internal owner/project reference supplied: **Ayoube**. Do not use this as the public store name.
+- Current registration status: **not registered yet**.
+- Do not publish a legal notice, terms, privacy notice, invoice template or claim of registered trader status until the owner's full legal identity, actual legal/tax status, address and applicable identifiers are verified and the required CNDP formalities are completed.
+- This document is an internal readiness checklist, not a substitute for registration, tax advice or Moroccan legal review.
