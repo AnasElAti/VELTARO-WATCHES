@@ -157,20 +157,24 @@ References:
 
 ## 7. Supabase security and operational hardening
 
-Current Supabase advisor findings (reviewed 2026-12-06):
-- Leaked password protection is disabled.
-- Two public SECURITY DEFINER functions are executable by the anon role: `track_customer_order` and `submit_verified_product_review`. They are customer-facing features used by order tracking and review submission; blindly revoking EXECUTE would break these features. Their definitions use an empty search_path. Keep them only after a security review of input validation, order/phone verification, output minimization, rate limiting and abuse monitoring.
-- `admin_update_order_status` is SECURITY INVOKER and anon cannot execute it; authenticated role can execute it.
+Current Supabase advisor findings (reviewed 2026-12-06, after the customer API hardening):
+- **Warning:** leaked-password protection is disabled. This is the only remaining security warning observed; enable it in Supabase Dashboard → Authentication → Password Security.
+- **Info:** RLS is enabled on `private.public_api_rate_limits` with no table policies. This is intentional: the table is in the private schema and `anon` / `authenticated` have no table privileges; only the server-side Edge Function's `service_role` accesses it. Do not add public policies merely to silence this informational linter finding.
+- **Info:** `orders_delivered_at_idx` is reported unused. Do not drop it without representative workload evidence.
+- The public `track_customer_order` and `submit_verified_product_review` RPCs are no longer executable by `anon`; the storefront calls the public `customer-public` Edge Function, which calls the RPCs server-side. The Edge Function is active at version 3 with JWT verification disabled by design, and the service-role key remains server-side.
+- The private rate limiter applies atomic limits to client IP where available and to sensitive order/phone pairs; the phone/order limits remain active if an upstream proxy omits its IP header.
+- RLS is enabled on all four exposed public tables: `orders`, `product_reviews`, `products`, and `shipping_zones`. Anonymous order access is insert-only; anonymous users cannot read orders or write catalog/shipping/review tables directly.
+- The private rate-limit table has RLS enabled and no privileges for anonymous or authenticated browser roles.
 
 Actions:
-1. Enable leaked-password protection in Supabase Dashboard → Authentication → Settings / Password Security, if available on the current plan. Set a strong password policy and require MFA for administrator accounts where supported.
-2. Review admin user allowlist, recovery email, MFA, session expiry and account recovery.
+1. **Owner action:** enable leaked-password protection in Supabase Dashboard → Authentication → Password Security. Set a strong password policy and require MFA for administrator accounts where supported.
+2. Review the admin user allowlist, recovery email, MFA, session expiry and account recovery.
 3. Keep RLS enabled on every exposed table. Never put service-role / secret keys in HTML, GitHub or browser storage.
-4. Review the two anonymous RPCs and implement rate limiting / abuse controls without breaking tracking/reviews. The current function definitions validate order number + phone and return limited tracking fields, but no database-level rate limiter is present in the definitions inspected. Do not revoke permissions until the public flows are migrated and tested.
-5. [x] Realtime publication membership enabled and verified for orders/products/shipping_zones/product_reviews. RLS was verified enabled on each table; retain polling fallback.
+4. Preserve the Edge Function boundary and rate limits. Do not re-grant anonymous execution to the underlying customer RPCs.
+5. [x] Realtime publication membership enabled and verified for orders/products/shipping_zones/product_reviews; retain the 45-second polling fallback.
 6. Configure database backups / point-in-time recovery according to plan and test restore procedures.
-7. Rotate any credential only if exposure is established; do not rotate production keys blindly.
-8. Review Supabase Security, Performance and Health advisors after changes.
+7. Rotate credentials only if exposure is established; do not rotate production keys blindly.
+8. Recheck Supabase Security, Performance and Health advisors after any schema or access-policy change.
 
 Supabase official docs:
 - https://supabase.com/docs/guides/auth/password-security
@@ -304,3 +308,21 @@ The website code, public sources and current database cannot reliably provide th
 - [x] Confirmed the admin uploader converts newly selected product, variant, and gallery files to WebP at quality 0.82 and resizes the longest edge to 1400 px.
 - [ ] Existing stored JPEG/PNG assets have not yet been bulk-converted. Keep originals intact until an authenticated, reversible batch optimization can be tested against every product/variant reference.
 - [ ] Supabase's hosted image transformation feature is documented as Pro-plan-and-above; it was not enabled, to avoid introducing paid usage or surprise costs.
+
+
+## 19. Consolidated technical verification — 2026-12-06
+
+This section supersedes older security-status statements in sections 7 and 14 where they conflict with the later customer API hardening entries in sections 16–17.
+
+- [x] Current `main` commit inspected: `45e1bc47734a95e8c88e1ac935369c1f0a6c7eef`.
+- [x] GitHub Actions `Storefront checks` run #114 for that commit completed successfully. The workflow runs `node --test tests/*.test.cjs`, covering the storefront, admin scripts/security, cart/stock, checkout/WhatsApp, translations, performance and customer-public API regression tests.
+- [x] Supabase migration history checked. The five customer-public API migrations through `20261206223025` are present in the database migration list.
+- [x] Supabase Edge Function `customer-public` is ACTIVE, version 3, with `verify_jwt=false` by design.
+- [x] Supabase advisors checked: leaked-password protection is disabled (warning); private rate-limit table has RLS enabled with no policies (informational and intentional because browser roles have no table privileges); `orders_delivered_at_idx` is unused (informational; not removed).
+- [x] The two customer-facing SECURITY DEFINER RPCs are restricted to `service_role`; the storefront uses the rate-limited Edge Function instead.
+- [x] Production data remained unchanged during these checks: no live orders/reviews submitted, no stock/prices/shipping fees altered, no customer records edited.
+- [ ] A live end-to-end POST through the deployed customer-public endpoint has not yet been verified. Do not create test orders or reviews in production; verify in staging.
+- [ ] An authenticated admin session at a real iPhone Safari viewport has not yet been tested. The unauthenticated login-page check does not prove the signed-in dashboard layout.
+- [ ] Backup/restore has not been demonstrated.
+- [ ] Existing product images have not been bulk-converted; retain originals until a reversible, reference-safe batch workflow is tested.
+- [ ] Legal, seller identity, tax, CNDP/international-transfer, courier and delivery disclosures remain owner/professional actions as listed above. This site must not be described as legally launch-ready until these are resolved.
