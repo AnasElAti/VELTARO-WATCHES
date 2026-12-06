@@ -3106,7 +3106,7 @@ function showProductDetails(product, preferredVariantId = null) {
   const imageMarkup = image
     ? `<img src="${escapeHTML(image)}" alt="${escapeHTML(product.name)}" width="600" height="600" loading="eager" fetchpriority="high" decoding="async" onload="this.classList.add('is-loaded')" onerror="this.style.display='none';this.parentElement.classList.add('no-image');this.parentElement.querySelector('.detail-image-placeholder')?.classList.add('visible')">`
     : "";
-  const galleryImages = [...new Set([image,...(Array.isArray(product.images)?product.images:[]),product.image_url,product.image,product.imageUR].map(safeImageUrl).filter(Boolean))];
+  const galleryImages = [...new Set([image,...variants.map(v=>v.image_url),...(Array.isArray(product.images)?product.images:[]),product.image_url,product.image,product.imageUR].map(safeImageUrl).filter(Boolean))];
   const galleryMarkup = galleryImages.length > 1 ? `
     <div class="detail-thumbnails" role="group" aria-label="Product photos">
       ${galleryImages.map((src,i) => `<button type="button" class="detail-thumbnail ${src===image?"active":""}" data-gallery-image-index="${i}" aria-label="View product photo ${i+1}" aria-pressed="${src===image}"><img src="${escapeHTML(src)}" alt="" loading="lazy" decoding="async"></button>`).join("")}
@@ -3247,15 +3247,44 @@ function showProductDetails(product, preferredVariantId = null) {
     if (event.target.closest(".detail-zoom")) openFullImage();
     else if (event.target.tagName === "IMG") openFullImage();
   });
+  let galleryRequestToken = 0;
   const setGalleryImage = nextImage => {
-    image = safeImageUrl(nextImage);if(!image)return;
-    const photo=overlay.querySelector(".detail-photo");let img=photo.querySelector("img");
-    if(!img){img=document.createElement("img");photo.insertBefore(img,photo.firstChild);}
-    const preload=new Image();
-    preload.onload=()=>{if(!photo.isConnected)return;img.src=image;img.alt=product.name;img.style.display="";photo.classList.remove("no-image");photo.querySelector(".detail-image-placeholder")?.classList.remove("visible");};
-    preload.onerror=()=>{if(!photo.isConnected)return;img.src=image;img.alt=product.name;img.style.display="";};
-    preload.src=image;
-    overlay.querySelectorAll("[data-gallery-image-index]").forEach(button=>{const active=galleryImages[Number(button.dataset.galleryImageIndex)]===image;button.classList.toggle("active",active);button.setAttribute("aria-pressed",String(active));});
+    const requested = safeImageUrl(nextImage);
+    const candidates = [...new Set([requested, productImage(product), ...galleryImages].map(safeImageUrl).filter(Boolean))];
+    if (!candidates.length) return;
+    const token = ++galleryRequestToken;
+    const photo = overlay.querySelector(".detail-photo");
+    let img = photo.querySelector("img");
+    if (!img) { img=document.createElement("img"); photo.insertBefore(img,photo.firstChild); }
+    const tryCandidate = index => {
+      if (token !== galleryRequestToken || !photo.isConnected) return;
+      if (index >= candidates.length) {
+        img.style.display = "none";
+        photo.classList.add("no-image");
+        photo.querySelector(".detail-image-placeholder")?.classList.add("visible");
+        return;
+      }
+      const candidate = candidates[index];
+      const preload = new Image();
+      preload.onload = () => {
+        if (token !== galleryRequestToken || !photo.isConnected) return;
+        image = candidate;
+        img.src = candidate;
+        img.alt = product.name;
+        img.style.display = "";
+        photo.classList.remove("no-image");
+        photo.querySelector(".detail-image-placeholder")?.classList.remove("visible");
+        img.classList.add("is-loaded");
+        overlay.querySelectorAll("[data-gallery-image-index]").forEach(button => {
+          const active = galleryImages[Number(button.dataset.galleryImageIndex)] === image;
+          button.classList.toggle("active", active);
+          button.setAttribute("aria-pressed", String(active));
+        });
+      };
+      preload.onerror = () => tryCandidate(index + 1);
+      preload.src = candidate;
+    };
+    tryCandidate(0);
   };
   overlay.querySelectorAll("[data-gallery-image-index]").forEach(button=>button.addEventListener("click",()=>setGalleryImage(galleryImages[Number(button.dataset.galleryImageIndex)])));
   const stepGalleryImage = direction => {
@@ -3291,32 +3320,13 @@ function showProductDetails(product, preferredVariantId = null) {
   if (variants.length) {
     overlay.querySelectorAll(".variant-option").forEach(button => button.addEventListener("click", () => {
       selectedVariant = variants.find(v => String(v.id) === button.dataset.variantId) || variants[0];
-      image = safeImageUrl(selectedVariant.image_url || productImage(product));
-      overlay.querySelectorAll("[data-gallery-image-index]").forEach(button=>{const active=galleryImages[Number(button.dataset.galleryImageIndex)]===image;button.classList.toggle("active",active);button.setAttribute("aria-pressed",String(active));});
-      const photo = overlay.querySelector(".detail-photo");
-      let img = photo.querySelector("img");
-      if (image) {
-        if (!img) { img=document.createElement("img"); photo.insertBefore(img,photo.firstChild); }
-        img.classList.remove("variant-ready");
-        img.classList.add("variant-changing");
-        const nextImage=image;
-        const preload=new Image();
-        preload.onload=()=>{
-          if(!photo.isConnected)return;
-          img.src=nextImage;img.alt=product.name;img.style.display="";
-          requestAnimationFrame(()=>{img.classList.remove("variant-changing");img.classList.add("variant-ready","is-loaded");});
-        };
-        preload.onerror=()=>{
-          if(!photo.isConnected)return;
-          img.src=nextImage;img.alt=product.name;img.style.display="";
-          img.classList.remove("variant-changing");img.classList.add("is-loaded");
-        };
-        preload.src=nextImage;
-        photo.classList.remove("no-image"); photo.querySelector(".detail-image-placeholder")?.classList.remove("visible");
-      } else {
-        if (img) img.style.display="none";
-        photo.classList.add("no-image"); photo.querySelector(".detail-image-placeholder")?.classList.add("visible");
-      }
+      const requestedVariantImage = safeImageUrl(selectedVariant.image_url || productImage(product));
+      setGalleryImage(requestedVariantImage);
+      overlay.querySelectorAll(".variant-option").forEach(option => {
+        const active = option.dataset.variantId === String(selectedVariant.id);
+        option.classList.toggle("active", active);
+        option.setAttribute("aria-pressed", String(active));
+      });
       const stock=selectedVariant.stock;
       unavailable=stock!==null&&stock!==undefined&&stock!==""&&Number(stock)<=0;
       const stockEl=overlay.querySelector(".detail-stock");
