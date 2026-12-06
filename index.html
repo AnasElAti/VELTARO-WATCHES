@@ -2454,6 +2454,21 @@ function getSupabaseClient() {
   });
   return supabaseClient;
 }
+async function callCustomerPublicApi(payload) {
+  const response = await fetch(SUPABASE_URL + "/functions/v1/customer-public", {
+    method: "POST",
+    headers: {
+      "apikey": SUPABASE_ANON_KEY,
+      "Authorization": "Bearer " + SUPABASE_ANON_KEY,
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify(payload),
+    cache: "no-store"
+  });
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(result.error || "Customer service is temporarily unavailable.");
+  return result;
+}
 const productsContainer = document.getElementById("products");
 let currentlyRenderedProducts = [];
 // Capture product-image taps at document level so card re-renders, nested
@@ -2966,7 +2981,7 @@ function openOrderTracking(){
   e.preventDefault();const form=e.currentTarget,button=form.querySelector("button"),result=overlay.querySelector(".tracking-result"),values=Object.fromEntries(new FormData(form).entries());
   button.disabled=true;result.textContent="Searching securely…";
   try{
-   const {data,error}=await getSupabaseClient().rpc("track_customer_order",{p_order_number:values.order_number.trim(),p_phone:values.phone.trim()});if(error)throw error;
+   const {data}=await callCustomerPublicApi({operation:"track",order_number:values.order_number.trim(),phone:values.phone.trim()});
    if(!data){result.textContent="We could not find an order matching those details.";return;}
    const steps=[["new","Order received"],["confirmed","Confirmed"],["shipped","Shipped"],["delivered","Delivered"]],status=data.status;
    const currentStep=steps.findIndex(([key])=>key===status);
@@ -3394,17 +3409,20 @@ function showProductDetails(product, preferredVariantId = null) {
     const values=Object.fromEntries(new FormData(form).entries());
     button.disabled=true;message.textContent="Submitting your review…";
     try {
-      const {error}=await getSupabaseClient().rpc("submit_verified_product_review",{
-        p_order_number:values.order_number.trim(),p_phone:values.phone.trim(),p_product_id:product.id,
-        p_customer_name:values.customer_name.trim(),p_rating:Number(values.rating),p_review_text:values.review_text.trim()
+      await callCustomerPublicApi({
+        operation:"review",order_number:values.order_number.trim(),phone:values.phone.trim(),
+        product_id:product.id,customer_name:values.customer_name.trim(),
+        rating:Number(values.rating),review_text:values.review_text.trim()
       });
-      if(error)throw error;
       form.reset();message.textContent="Thank you. Your review is awaiting approval.";
     } catch(error) {
       console.error("VELTARO review submission:",error);
-      message.textContent=String(error?.message||"").includes("duplicate key")
+      const errorMessage=String(error?.message||"");
+      message.textContent=errorMessage.includes("already reviewed")
         ?"You have already reviewed this product for that order."
-        :"We could not verify this delivered order. Check the order reference, phone number and name used at checkout.";
+        :errorMessage.includes("Too many attempts")
+          ?"Too many attempts. Please wait before trying again."
+          :"We could not verify this delivered order. Check the order reference, phone number and name used at checkout.";
     } finally {button.disabled=false;}
   });
   closeButton.focus();
