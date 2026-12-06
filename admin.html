@@ -896,7 +896,6 @@ try{
  supabase.auth.onAuthStateChange((event,session)=>{if(event==="SIGNED_OUT")showLogin();});
  verifySession();
 }catch(e){showLogin();message("loginNotice","Le service de connexion est momentanément indisponible.")}
-})();
 
 /* VELTARO ADMIN AUTOMATION: realtime sync with a safe polling fallback */
 let adminRealtimeChannel=null,adminPollTimer=null,adminRefreshTimer=null,adminToastTimer=null;
@@ -952,6 +951,8 @@ function setupAdminAutomation(){
 window.addEventListener("online",()=>{setAdminSyncState("poll","RECONNEXION…");scheduleAdminRefresh()});
 window.addEventListener("offline",()=>setAdminSyncState("offline","HORS LIGNE"));
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&!$("dashboard").classList.contains("hidden"))scheduleAdminRefresh()});
+
+})();
 
 </script>
 
