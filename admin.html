@@ -222,11 +222,24 @@ details.product-form-section{padding:0}
 @media(hover:none){:where(.btn,.small-btn,.variant-remove,.close,.admin-shortcuts a,.row-actions button,.modal-actions button):hover:not(:disabled){transform:none;filter:none}}
 @media(prefers-reduced-motion:reduce){:where(button,a){transition:none!important}}
 </style>
+
+<style id="veltaro-admin-automation">
+.admin-sync-status{display:inline-flex;align-items:center;gap:7px;padding:7px 10px;border:1px solid rgba(213,173,104,.35);border-radius:30px;background:#171016;color:#d8c9bc;font-size:10px;letter-spacing:.7px;white-space:nowrap}
+.admin-sync-status[data-state="live"]{border-color:#376b50;color:#9fe0b7}
+.admin-sync-status[data-state="poll"]{border-color:#80642f;color:#f3d58e}
+.admin-sync-status[data-state="offline"]{border-color:#85404a;color:#efabb2}
+.admin-automation-toast{position:fixed;right:18px;bottom:18px;z-index:30;max-width:min(390px,calc(100vw - 36px));padding:14px 17px;border:1px solid var(--gold);border-radius:12px;background:linear-gradient(135deg,#24131c,#100b0e);color:var(--white);box-shadow:0 14px 40px #0009;opacity:0;transform:translateY(12px);pointer-events:none;transition:opacity .22s ease,transform .22s ease}
+.admin-automation-toast.is-visible{opacity:1;transform:translateY(0)}
+.admin-automation-toast strong{display:block;color:var(--gold2);margin-bottom:4px}
+@media(max-width:600px){.admin-sync-status{font-size:9px;padding:6px 8px}.top-actions{gap:6px}.admin-automation-toast{right:12px;bottom:12px}}
+@media(prefers-reduced-motion:reduce){.admin-automation-toast{transition:none}}
+</style>
+
 </head>
 <body>
 <header class="topbar">
   <a class="brand" href="./" aria-label="VELTARO WATCHES"><img src="./assets/veltaro-logo.svg" alt="VELTARO WATCHES" decoding="async" fetchpriority="low"></a>
-  <div class="top-actions"><span id="userEmail"></span><button id="logoutBtn" class="btn secondary hidden">Déconnexion</button><a class="btn secondary" href="./" target="_blank" rel="noopener">Voir la boutique ↗</a></div>
+  <div class="top-actions"><span id="adminSyncStatus" class="admin-sync-status" role="status" aria-live="polite">● AUTO SYNC</span><span id="userEmail"></span><button id="logoutBtn" class="btn secondary hidden">Déconnexion</button><a class="btn secondary" href="./" target="_blank" rel="noopener">Voir la boutique ↗</a></div>
 </header>
 <section id="loginView">
   <div class="login-card">
@@ -398,7 +411,7 @@ $("loginForm").addEventListener("submit",async e=>{
 });
 
 function showLogin(){ $("loginView").classList.remove("hidden");$("dashboard").classList.add("hidden");$("logoutBtn").classList.add("hidden");$("userEmail").textContent=""; }
-function showDashboard(user){$("loginView").classList.add("hidden");$("dashboard").classList.remove("hidden");$("logoutBtn").classList.remove("hidden");$("userEmail").textContent=user.email||"Administrateur";loadProducts();loadOrders();loadShippingZonesAdmin();loadReviewsAdmin();}
+function showDashboard(user){$("loginView").classList.add("hidden");$("dashboard").classList.remove("hidden");$("logoutBtn").classList.remove("hidden");$("userEmail").textContent=user.email||"Administrateur";loadProducts();loadOrders();loadShippingZonesAdmin();loadReviewsAdmin();setupAdminAutomation();}
 async function verifySession(){
  try {
   const {data:{session},error}=await supabase.auth.getSession();
@@ -864,7 +877,7 @@ $("productForm").addEventListener("submit",async e=>{
   for(const variant of variants){if(variant.image_file){const file=await optimizeProductImage(variant.image_file);const ext=({"image/jpeg":"jpg","image/png":"png","image/webp":"webp","image/avif":"avif"})[file.type];const imagePath="products/variants/"+Date.now()+"-"+crypto.randomUUID()+"."+ext;const upload=await supabase.storage.from("product-images").upload(imagePath,file,{cacheControl:"31536000",upsert:false,contentType:file.type});if(upload.error)throw upload.error;variant.image_url=supabase.storage.from("product-images").getPublicUrl(imagePath).data.publicUrl;}delete variant.image_file;}
   const galleryImages=[];
   for(const item of productGalleryDraft){if(item.file){const file=await optimizeProductImage(item.file);const ext=({"image/jpeg":"jpg","image/png":"png","image/webp":"webp","image/avif":"avif"})[file.type];const imagePath="products/gallery/"+Date.now()+"-"+crypto.randomUUID()+"."+ext;const upload=await supabase.storage.from("product-images").upload(imagePath,file,{cacheControl:"31536000",upsert:false,contentType:file.type});if(upload.error)throw upload.error;galleryImages.push(supabase.storage.from("product-images").getPublicUrl(imagePath).data.publicUrl);}else if(imageURL(item.url))galleryImages.push(item.url);}
-  const payload={name:productName,sku:$("pSku").value.trim()||null,category:$("pCategory").value.trim()||null,gender:$("pGender").value,price,discount,flash_sale_discount:flashDiscount>0?flashDiscount:null,flash_sale_starts_at:flashDiscount>0?new Date(flashStart).toISOString():null,flash_sale_ends_at:flashDiscount>0?new Date(flashEnd).toISOString():null,stock:variants.length?null:stock,image_url:rawImage||null,images:galleryImages,description:$("pDescription").value.trim()||null,is_active:$("pActive").checked,variants};
+  const generatedSku="VLT-"+crypto.randomUUID().replace(/-/g,"").slice(0,8).toUpperCase();const payload={name:productName,sku:$("pSku").value.trim()||generatedSku,category:$("pCategory").value.trim()||null,gender:$("pGender").value,price,discount,flash_sale_discount:flashDiscount>0?flashDiscount:null,flash_sale_starts_at:flashDiscount>0?new Date(flashStart).toISOString():null,flash_sale_ends_at:flashDiscount>0?new Date(flashEnd).toISOString():null,stock:variants.length?null:stock,image_url:rawImage||null,images:galleryImages,description:$("pDescription").value.trim()||null,is_active:$("pActive").checked,variants};
   const result=id?await supabase.from("products").update(payload).eq("id",id):await supabase.from("products").insert(payload);
   if(result.error){message("formNotice",result.error.code==="23505"?"Cette référence SKU existe déjà.":"Enregistrement impossible. Vérifiez les champs et les autorisations.");return}
   await loadProducts();
@@ -884,6 +897,62 @@ try{
  verifySession();
 }catch(e){showLogin();message("loginNotice","Le service de connexion est momentanément indisponible.")}
 })();
+
+/* VELTARO ADMIN AUTOMATION: realtime sync with a safe polling fallback */
+let adminRealtimeChannel=null,adminPollTimer=null,adminRefreshTimer=null,adminToastTimer=null;
+function setAdminSyncState(state,label){
+ const el=$("adminSyncStatus");if(!el)return;
+ el.dataset.state=state;el.textContent="● "+label;
+}
+function showAdminToast(title,detail){
+ const el=$("adminAutomationToast");if(!el)return;
+ el.innerHTML="<strong>"+escapeHTML(title)+"</strong>"+escapeHTML(detail||"");
+ el.classList.add("is-visible");
+ clearTimeout(adminToastTimer);
+ adminToastTimer=setTimeout(()=>el.classList.remove("is-visible"),5200);
+}
+function scheduleAdminRefresh(){
+ clearTimeout(adminRefreshTimer);
+ adminRefreshTimer=setTimeout(async()=>{
+  if(document.hidden||$("dashboard").classList.contains("hidden"))return;
+  await Promise.allSettled([loadProducts(),loadOrders(),loadShippingZonesAdmin(),loadReviewsAdmin()]);
+ },850);
+}
+function setupAdminAutomation(){
+ if(adminRealtimeChannel)return;
+ const watched=["orders","products","shipping_zones","product_reviews"];
+ try{
+  adminRealtimeChannel=supabase.channel("veltaro-admin-live-sync")
+   .on("postgres_changes",{event:"*",schema:"public",table:"orders"},payload=>{
+    if(payload.eventType==="INSERT"){
+     const order=payload.new||{};
+     showAdminToast("Nouvelle commande reçue",String(order.order_number||"Commande à consulter"));
+    }
+    scheduleAdminRefresh();
+   })
+   .on("postgres_changes",{event:"*",schema:"public",table:"products"},scheduleAdminRefresh)
+   .on("postgres_changes",{event:"*",schema:"public",table:"shipping_zones"},scheduleAdminRefresh)
+   .on("postgres_changes",{event:"*",schema:"public",table:"product_reviews"},scheduleAdminRefresh)
+   .subscribe(status=>{
+    if(status==="SUBSCRIBED")setAdminSyncState("live","LIVE SYNC");
+    else if(status==="CHANNEL_ERROR"||status==="TIMED_OUT"||status==="CLOSED")setAdminSyncState(navigator.onLine?"poll":"offline",navigator.onLine?"AUTO REFRESH":"HORS LIGNE");
+   });
+ }catch(error){
+  console.warn("VELTARO admin realtime unavailable; polling fallback active:",error);
+  setAdminSyncState("poll","AUTO REFRESH");
+ }
+ if(!adminPollTimer){
+  adminPollTimer=setInterval(()=>{
+   if(!navigator.onLine){setAdminSyncState("offline","HORS LIGNE");return;}
+   if(!adminRealtimeChannel)setAdminSyncState("poll","AUTO REFRESH");
+   scheduleAdminRefresh();
+  },45000);
+ }
+}
+window.addEventListener("online",()=>{setAdminSyncState("poll","RECONNEXION…");scheduleAdminRefresh()});
+window.addEventListener("offline",()=>setAdminSyncState("offline","HORS LIGNE"));
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&!$("dashboard").classList.contains("hidden"))scheduleAdminRefresh()});
+
 </script>
 
 
@@ -916,5 +985,6 @@ try{
 @media(hover:none){:where(button,a):hover{filter:none}}
 @media(prefers-reduced-motion:reduce){:where(button,a){transition:none!important}}
 </style>
+<div id="adminAutomationToast" class="admin-automation-toast" role="status" aria-live="polite"></div>
 </body>
 </html>
