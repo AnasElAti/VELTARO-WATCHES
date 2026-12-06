@@ -167,7 +167,7 @@ Actions:
 2. Review admin user allowlist, recovery email, MFA, session expiry and account recovery.
 3. Keep RLS enabled on every exposed table. Never put service-role / secret keys in HTML, GitHub or browser storage.
 4. Review the two anonymous RPCs and implement rate limiting / abuse controls without breaking tracking/reviews. Do not revoke permissions until the public flows are migrated and tested.
-5. Verify Realtime publication membership for orders/products/shipping_zones/product_reviews; keep polling fallback if Realtime is unavailable.
+5. [x] Realtime publication membership enabled and verified for orders/products/shipping_zones/product_reviews. RLS was verified enabled on each table; retain polling fallback.
 6. Configure database backups / point-in-time recovery according to plan and test restore procedures.
 7. Rotate any credential only if exposure is established; do not rotate production keys blindly.
 8. Review Supabase Security, Performance and Health advisors after changes.
