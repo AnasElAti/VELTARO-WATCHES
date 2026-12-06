@@ -646,6 +646,8 @@ async function loadOrders(){
   const {data,error}=await supabase.from("orders").select("*").order("created_at",{ascending:false}).limit(200);
   if(error)throw error;
   orders=Array.isArray(data)?data:[];
+  if(adminOrdersInitialized){const fresh=orders.filter(order=>order.id&&!adminKnownOrderIds.has(order.id));if(fresh.length){const latest=fresh[0];showAdminToast(fresh.length===1?"Nouvelle commande reçue":fresh.length+" nouvelles commandes",String(latest.order_number||"Commande à consulter"));}}
+  adminKnownOrderIds=new Set(orders.map(order=>order.id).filter(Boolean));adminOrdersInitialized=true;
   renderOrders();renderStats();
  }catch(error){
   console.error("VELTARO admin orders:",error);
@@ -898,7 +900,7 @@ try{
 }catch(e){showLogin();message("loginNotice","Le service de connexion est momentanément indisponible.")}
 
 /* VELTARO ADMIN AUTOMATION: realtime sync with a safe polling fallback */
-let adminRealtimeChannel=null,adminPollTimer=null,adminRefreshTimer=null,adminToastTimer=null;
+let adminRealtimeChannel=null,adminPollTimer=null,adminRefreshTimer=null,adminToastTimer=null,adminKnownOrderIds=new Set(),adminOrdersInitialized=false;
 function setAdminSyncState(state,label){
  const el=$("adminSyncStatus");if(!el)return;
  el.dataset.state=state;el.textContent="● "+label;
@@ -922,13 +924,7 @@ function setupAdminAutomation(){
  const watched=["orders","products","shipping_zones","product_reviews"];
  try{
   adminRealtimeChannel=supabase.channel("veltaro-admin-live-sync")
-   .on("postgres_changes",{event:"*",schema:"public",table:"orders"},payload=>{
-    if(payload.eventType==="INSERT"){
-     const order=payload.new||{};
-     showAdminToast("Nouvelle commande reçue",String(order.order_number||"Commande à consulter"));
-    }
-    scheduleAdminRefresh();
-   })
+   .on("postgres_changes",{event:"*",schema:"public",table:"orders"},scheduleAdminRefresh)
    .on("postgres_changes",{event:"*",schema:"public",table:"products"},scheduleAdminRefresh)
    .on("postgres_changes",{event:"*",schema:"public",table:"shipping_zones"},scheduleAdminRefresh)
    .on("postgres_changes",{event:"*",schema:"public",table:"product_reviews"},scheduleAdminRefresh)
