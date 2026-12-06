@@ -347,3 +347,13 @@ This section supersedes older security-status statements in sections 7 and 14 wh
 - [ ] Live end-to-end POST through the deployed endpoint remains unverified; do not use real customer records or create test orders/reviews in production. Verify only in a staging project.
 - [ ] Supabase leaked-password protection still requires an owner dashboard change. Informational private-table RLS and unused-index findings remain intentionally unchanged.
 - [ ] Authenticated mobile admin, backup restore, and legal/CNDP/courier owner actions remain outstanding as documented above.
+
+
+## 22. Final read-only recheck — 2026-12-06
+
+- [x] Rechecked the live Supabase Security Advisor: leaked-password protection remains disabled (WARN); the private rate-limit table's RLS-without-policy finding is INFO and intentional because browser roles have no table privileges; no public policy was added merely to silence the linter.
+- [x] Rechecked the Performance Advisor: `orders_delivered_at_idx` remains an unused-index INFO finding. It was retained because usage evidence is insufficient to justify a production schema change.
+- [x] Rechecked Edge Function `customer-public`: ACTIVE, version 3. Source review confirms server-side service-role use, allowed-origin CORS, POST-only operations, 12 KB body cap, operation/input validation, hashed atomic rate limiting and generic failure responses.
+- [x] Rechecked Supabase migration registry: all five customer-public API hardening migrations through `20261206223025` are present.
+- [ ] A live end-to-end customer-public POST remains unverified; no production order, review, stock or customer data was created or modified for this review.
+- [ ] Owner-only Auth dashboard setting, authenticated admin session testing, backup/restore demonstration, staging order lifecycle, and legal/CNDP/courier prerequisites remain outstanding. No supported connector action was available to enable leaked-password protection safely.
