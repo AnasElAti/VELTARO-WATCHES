@@ -20,7 +20,7 @@ Last reviewed: 2026-12-06
 
 ## 2. Seller identity — individual project, not yet registered
 
-Owner's current instruction: the project is individual and is **not registered yet**. The internal project/contact name supplied is **Ayoube**. This is not enough to establish the owner's full legal identity or a tax status. Do not describe the seller as an auto-entrepreneur, individual merchant, individual seller, or registered business until registration is completed and verified.
+Owner's current instruction: the project is individual and is **not registered yet**. The internal project/contact name supplied is **Ayoube**. This is not enough to establish the owner's full legal identity or a tax status. Do not describe the seller as an auto-entrepreneur, registered individual merchant, company, or registered business until registration is completed and verified.
 
 Customer-facing trade name: **VELTARO WATCHES only**. Do not display Ayoube as the store name or customer-facing seller name. The legally required seller identity must still be completed truthfully before trading; a trade name does not replace the seller's legal identity.
 
@@ -215,7 +215,7 @@ The website code, public sources and current database cannot reliably provide th
 3. Confirm whether Rabat and Salé delivery are genuinely free at 0 MAD.
 4. Courier name, actual delivery time range, coverage cities and rates.
 5. Return address, return pickup process and who bears any return shipping costs, subject to law.
-6. Warranty / after-sales terms actually offered by the supplier/company.
+6. Warranty / after-sales terms actually offered by the supplier or seller.
 7. CNDP filing receipt / authorization and confirmation for international data transfers.
 8. Supplier proof / authenticity and image-use rights for every branded product.
 9. Whether a custom domain and card payments are wanted now or after the initial COD launch.
