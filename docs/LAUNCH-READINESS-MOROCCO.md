@@ -166,7 +166,7 @@ Actions:
 1. Enable leaked-password protection in Supabase Dashboard → Authentication → Settings / Password Security, if available on the current plan. Set a strong password policy and require MFA for administrator accounts where supported.
 2. Review admin user allowlist, recovery email, MFA, session expiry and account recovery.
 3. Keep RLS enabled on every exposed table. Never put service-role / secret keys in HTML, GitHub or browser storage.
-4. Review the two anonymous RPCs and implement rate limiting / abuse controls without breaking tracking/reviews. Do not revoke permissions until the public flows are migrated and tested.
+4. Review the two anonymous RPCs and implement rate limiting / abuse controls without breaking tracking/reviews. The current function definitions validate order number + phone and return limited tracking fields, but no database-level rate limiter is present in the definitions inspected. Do not revoke permissions until the public flows are migrated and tested.
 5. [x] Realtime publication membership enabled and verified for orders/products/shipping_zones/product_reviews. RLS was verified enabled on each table; retain polling fallback.
 6. Configure database backups / point-in-time recovery according to plan and test restore procedures.
 7. Rotate any credential only if exposure is established; do not rotate production keys blindly.
@@ -222,7 +222,7 @@ The website code, public sources and current database cannot reliably provide th
 
 ## 12. Reliable primary references consulted
 
-- Ministry of Justice — Law 31-08, consolidated 21 December 2020: https://adala.justice.gov.ma/api/uploads/2024/10/29/ظھير%20شريف%20رقم%20%20بتحديد%20تدابير%20لحماية%20المستهلك-1730189983480.pdf
+- Ministry of Justice — Law 31-08, consolidated 21 December 2020: https://adala.justice.gov.ma/api/uploads/2024/10/29/%D8%B8%D9%87%D9%8A%D8%B1%20%D8%B4%D8%B1%D9%8A%D9%81%20%D8%B1%D9%82%D9%85%20%20%D8%A8%D8%AA%D8%AD%D8%AF%D9%8A%D8%AF%20%D8%AA%D8%AF%D8%A7%D8%A8%D9%8A%D8%B1%20%D9%84%D8%AD%D9%85%D8%A7%D9%8A%D8%A9%20%D8%A7%D9%84%D9%85%D8%B3%D8%AA%D9%87%D9%84%D9%83-1730189983480.pdf
 - Ministry of Industry and Trade — consumer protection: https://www.mcinet.gov.ma/fr/content/protection-du-consommateur
 - CNDP — Law 09-08 and procedures: https://www.cndp.ma/wp-content/uploads/2023/12/Loi-09-08-Ar.pdf
 - DGI — General Tax Code: https://www.tax.gov.ma/wps/portal/DGI/Documentation-fiscale/Code-general-des-impots
