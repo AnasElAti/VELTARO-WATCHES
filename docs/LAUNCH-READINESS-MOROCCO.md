@@ -335,3 +335,15 @@ This section supersedes older security-status statements in sections 7 and 14 wh
 - [x] Admin login page checked at mobile width: email/password fields and login button fit without reported clipping or horizontal overflow.
 - [x] No browser console or page errors were reported in this run.
 - [ ] The authenticated admin dashboard remains untested on a real signed-in iPhone Safari session; this smoke test covered only the public storefront and unauthenticated admin login screen.
+
+
+## 21. Latest independent review — 2026-12-06
+
+- [x] Confirmed GitHub Actions Storefront checks run #116 for commit `6a214a1816ff8c9d4cd2b7bed74105090670a6dd` completed with conclusion `success`.
+- [x] Rechecked the Supabase migration registry: all five customer-public API hardening migrations through `20261206223025` are present.
+- [x] Rechecked Edge Function `customer-public`: ACTIVE, version 3, JWT verification disabled by design; the service-role key is read only from server-side environment variables.
+- [x] Read-only source review confirmed the storefront calls the Edge Function for tracking and verified reviews rather than invoking the privileged RPCs directly. The endpoint validates operation and payload shape, caps request size, restricts browser CORS to the GitHub Pages origin, uses hashed atomic rate-limit keys, and returns no-store responses.
+- [x] No production order, review, inventory, product, customer, or shipping data was changed during this review.
+- [ ] Live end-to-end POST through the deployed endpoint remains unverified; do not use real customer records or create test orders/reviews in production. Verify only in a staging project.
+- [ ] Supabase leaked-password protection still requires an owner dashboard change. Informational private-table RLS and unused-index findings remain intentionally unchanged.
+- [ ] Authenticated mobile admin, backup restore, and legal/CNDP/courier owner actions remain outstanding as documented above.
