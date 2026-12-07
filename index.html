@@ -3129,7 +3129,7 @@ function showProductDetails(product, preferredVariantId = null) {
     ? variantGalleryImages(selectedVariant)
     : [...new Set([...(Array.isArray(product.images)?product.images:[]),product.image_url,product.image,product.imageUR].map(safeImageUrl).filter(Boolean))];
   let image = selectedVariant
-    ? (galleryImages[0] || safeImageUrl(product.image_url || product.image || product.imageUR))
+    ? (galleryImages[0] || "")
     : (galleryImages[0] || productImage(product));
   let unavailable = selectedVariant
     ? (selectedVariant.stock !== null && selectedVariant.stock !== undefined && selectedVariant.stock !== "" && Number(selectedVariant.stock) <= 0)
