@@ -4683,7 +4683,7 @@ body.light-theme .about-values article p{color:#6f5b54}
   position:relative;isolation:isolate;overflow:hidden;
   display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;
   gap:clamp(18px,3vw,38px);
-  width:min(calc(100% - 2*var(--veltaro-gutter,24px)),var(--veltaro-content,1400px));
+  width:calc(100% - 48px);max-width:1400px;
   margin:clamp(22px,3.5vw,44px) auto;
   padding:clamp(24px,4vw,48px);
   border:1px solid rgba(213,173,104,.48);border-radius:12px;
@@ -4707,7 +4707,7 @@ body.light-theme .about-values article p{color:#6f5b54}
 html[dir="rtl"] .veltaro-new-year{text-align:right}
 html[dir="rtl"] .veltaro-new-year-orbit{right:auto;left:26%}
 @media(max-width:760px){
-  .veltaro-new-year{grid-template-columns:1fr;gap:19px;margin:20px auto;padding:23px 20px;border-radius:9px}
+  .veltaro-new-year{width:calc(100% - 24px);grid-template-columns:1fr;gap:19px;margin:20px auto;padding:23px 20px;border-radius:9px}
   .veltaro-new-year h2{font-size:clamp(25px,7vw,34px)}
   .veltaro-new-year p{font-size:14px;line-height:1.65}
   .veltaro-new-year-signature{font-size:9px;letter-spacing:1.7px}
