@@ -2334,6 +2334,30 @@ body *{
   }
 }
 </style>
+
+<style id="veltaro-3d-metallic-navigation">
+/* VELTARO 3D METALLIC — navigation and close controls only */
+:where(.detail-close,.image-viewer-close,.cart-close,.checkout-close,.order-confirm-close,button[aria-label*="close" i],button[aria-label*="fermer" i],.nav-back,.nav-return,.nav-previous,.nav-next,.back-button,.return-button,.previous-button,.next-button){
+  box-sizing:border-box;position:relative;isolation:isolate;display:inline-flex;align-items:center;justify-content:center;gap:9px;
+  min-height:42px;padding:10px 17px;border:1px solid #b99a62!important;border-radius:9px;
+  background:linear-gradient(155deg,#424044 0%,#252226 42%,#111013 100%)!important;
+  color:#ead39e!important;font-weight:600;letter-spacing:.045em;
+  box-shadow:0 4px 0 #09080a,0 7px 14px #0008,inset 0 1px 0 #ffffff30,inset 0 -1px 0 #b99a6240;
+  text-shadow:0 1px 2px #000;transform:translateY(0);
+  transition:transform .18s cubic-bezier(.2,.8,.2,1),box-shadow .18s ease,border-color .18s ease,filter .18s ease,background .18s ease;
+  -webkit-tap-highlight-color:transparent;touch-action:manipulation
+}
+:where(.detail-close,.image-viewer-close,.cart-close,.checkout-close,.order-confirm-close,button[aria-label*="close" i],button[aria-label*="fermer" i],.nav-back,.nav-return,.nav-previous,.nav-next,.back-button,.return-button,.previous-button,.next-button):hover:not(:disabled){
+  border-color:#f0d18e!important;filter:brightness(1.12);transform:translateY(-2px);
+  box-shadow:0 6px 0 #09080a,0 11px 20px #0009,0 0 13px #c6a45a24,inset 0 1px 0 #ffffff45
+}
+:where(.detail-close,.image-viewer-close,.cart-close,.checkout-close,.order-confirm-close,button[aria-label*="close" i],button[aria-label*="fermer" i],.nav-back,.nav-return,.nav-previous,.nav-next,.back-button,.return-button,.previous-button,.next-button):active:not(:disabled){transform:translateY(3px);filter:brightness(.96);box-shadow:0 1px 0 #09080a,0 2px 5px #0008,inset 0 2px 5px #0008}
+:where(.detail-close,.image-viewer-close,.cart-close,.checkout-close,.order-confirm-close,button[aria-label*="close" i],button[aria-label*="fermer" i],.nav-back,.nav-return,.nav-previous,.nav-next,.back-button,.return-button,.previous-button,.next-button):focus-visible{outline:2px solid #f0d18e;outline-offset:3px}
+:where(.detail-close,.image-viewer-close,.cart-close,.checkout-close,.order-confirm-close,button[aria-label*="close" i],button[aria-label*="fermer" i],.nav-back,.nav-return,.nav-previous,.nav-next,.back-button,.return-button,.previous-button,.next-button):disabled{opacity:.48;cursor:not-allowed;transform:none;box-shadow:none}
+@media(max-width:720px){:where(.detail-close,.image-viewer-close,.cart-close,.checkout-close,.order-confirm-close,button[aria-label*="close" i],button[aria-label*="fermer" i],.nav-back,.nav-return,.nav-previous,.nav-next,.back-button,.return-button,.previous-button,.next-button){min-height:40px;padding:9px 13px;font-size:12px;border-radius:8px}}
+@media(hover:none){:where(.detail-close,.image-viewer-close,.cart-close,.checkout-close,.order-confirm-close,button[aria-label*="close" i],button[aria-label*="fermer" i],.nav-back,.nav-return,.nav-previous,.nav-next,.back-button,.return-button,.previous-button,.next-button):hover:not(:disabled){transform:none;filter:none}}
+@media(prefers-reduced-motion:reduce){:where(.detail-close,.image-viewer-close,.cart-close,.checkout-close,.order-confirm-close,button[aria-label*="close" i],button[aria-label*="fermer" i],.nav-back,.nav-return,.nav-previous,.nav-next,.back-button,.return-button,.previous-button,.next-button){transition:none!important}}
+</style>
 </head>
 <body>
 <a class="skip-to-collection" href="#collection">Skip to collection</a>
