@@ -4963,5 +4963,31 @@ button,a,[role="button"]{-webkit-tap-highlight-color:transparent}
 }
 </style>
 
+
+<!-- VELTARO NEW YEAR 2027 VISIBLE LAYER FIX -->
+<style id="veltaro-new-year-2027-visible-layer-fix">
+/* Keep celebration layers above the banner background and below its copy. */
+.veltaro-new-year{position:relative;isolation:isolate;overflow:hidden}
+.veltaro-new-year:after{z-index:1!important;opacity:1!important}
+.veltaro-new-year-copy,.veltaro-new-year-cta{position:relative;z-index:3!important}
+.veltaro-new-year-orbit{
+  z-index:2!important;
+  color:rgba(213,173,104,.22)!important;
+  text-shadow:0 0 22px rgba(213,173,104,.42),0 0 52px rgba(213,173,104,.24)!important;
+}
+.veltaro-new-year-cta{isolation:isolate;overflow:hidden}
+.veltaro-new-year-cta:before{
+  z-index:1!important;
+  pointer-events:none;
+  width:55%;
+  background:linear-gradient(90deg,transparent,rgba(255,249,223,.95),transparent)!important;
+}
+.veltaro-new-year-cta span{position:relative;z-index:2}
+@media(prefers-reduced-motion:reduce){
+ .veltaro-new-year:after,.veltaro-new-year-kicker,.veltaro-new-year h2,
+ .veltaro-new-year-orbit,.veltaro-new-year-cta:before{animation:none!important}
+}
+</style>
+
 </body>
 </html>
