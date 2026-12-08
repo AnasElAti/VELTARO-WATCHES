@@ -2569,6 +2569,13 @@ body{background:#080607}
     <span class="veltaro-new-year-kicker">NEW YEAR 2027</span>
     <h2>A NEW YEAR. A NEW ERA OF ELEGANCE.</h2>
     <p>Discover our special offers and curated watch bundles.</p>
+    <div class="veltaro-countdown" role="timer" aria-label="Countdown to New Year 2027">
+      <div class="veltaro-countdown-unit"><strong id="veltaro-count-days">00</strong><span>DAYS</span></div>
+      <div class="veltaro-countdown-unit"><strong id="veltaro-count-hours">00</strong><span>HOURS</span></div>
+      <div class="veltaro-countdown-unit"><strong id="veltaro-count-minutes">00</strong><span>MINUTES</span></div>
+      <div class="veltaro-countdown-unit"><strong id="veltaro-count-seconds">00</strong><span>SECONDS</span></div>
+    </div>
+    <p class="veltaro-countdown-ended" id="veltaro-countdown-ended" hidden>WELCOME TO 2027 — TIMELESS ELEGANCE.</p>
     <span class="veltaro-new-year-signature">VELTARO WATCHES <i aria-hidden="true">·</i> TIMELESS ELEGANCE</span>
   </div>
   <a class="veltaro-new-year-cta" href="#collection">EXPLORE THE COLLECTION <span aria-hidden="true">→</span></a>
@@ -4961,6 +4968,14 @@ button,a,[role="button"]{-webkit-tap-highlight-color:transparent}
   html{scroll-behavior:auto}
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+
+.veltaro-countdown{display:flex;align-items:center;gap:clamp(10px,2vw,22px);margin-top:25px}
+.veltaro-countdown-unit{min-width:66px;padding:10px 12px 9px;border:1px solid rgba(210,173,104,.48);background:linear-gradient(145deg,rgba(210,173,104,.12),rgba(128,0,32,.16));text-align:center;box-shadow:inset 0 1px rgba(255,255,255,.06),0 8px 20px rgba(0,0,0,.18)}
+.veltaro-countdown-unit strong{display:block;color:#f0d69a;font:clamp(24px,3vw,34px)/1 Georgia,serif;font-variant-numeric:tabular-nums;text-shadow:0 0 16px rgba(210,173,104,.3)}
+.veltaro-countdown-unit span{display:block;margin-top:7px;color:#c9b7a6;font-size:8px;letter-spacing:2px}
+.veltaro-countdown-ended{color:#f0d69a!important;letter-spacing:2px;font-size:11px!important}
+@media(max-width:600px){.veltaro-countdown{gap:7px;margin-top:20px}.veltaro-countdown-unit{min-width:0;flex:1;padding:9px 5px}.veltaro-countdown-unit strong{font-size:25px}.veltaro-countdown-unit span{font-size:7px;letter-spacing:1px}}
+@media(prefers-reduced-motion:reduce){.veltaro-countdown-unit{box-shadow:none}}
 </style>
 
 
@@ -4988,6 +5003,35 @@ button,a,[role="button"]{-webkit-tap-highlight-color:transparent}
  .veltaro-new-year-orbit,.veltaro-new-year-cta:before{animation:none!important}
 }
 </style>
+
+
+<script id="veltaro-new-year-2027-countdown">
+(function(){
+  var target=new Date(2027,0,1,0,0,0).getTime();
+  var ids={days:"veltaro-count-days",hours:"veltaro-count-hours",minutes:"veltaro-count-minutes",seconds:"veltaro-count-seconds"};
+  var ended=document.getElementById("veltaro-countdown-ended");
+  function tick(){
+    var remaining=Math.max(0,target-Date.now());
+    var values={
+      days:Math.floor(remaining/86400000),
+      hours:Math.floor(remaining%86400000/3600000),
+      minutes:Math.floor(remaining%3600000/60000),
+      seconds:Math.floor(remaining%60000/1000)
+    };
+    Object.keys(ids).forEach(function(key){
+      var node=document.getElementById(ids[key]);
+      if(node) node.textContent=String(values[key]).padStart(2,"0");
+    });
+    if(remaining===0){
+      if(ended) ended.hidden=false;
+      var timer=document.querySelector(".veltaro-countdown");
+      if(timer) timer.hidden=true;
+    }
+  }
+  tick();
+  window.setInterval(tick,1000);
+})();
+</script>
 
 </body>
 </html>
