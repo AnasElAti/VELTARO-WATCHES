@@ -40,3 +40,10 @@ test("checkout accepts multiple color variants of the same product", () => {
   assert.match(checkout, /cartItems\.some\(item=>!String\(item\.id\|\|\"\"\)\.trim\(\)\)/);
   assert.doesNotMatch(checkout, /productIds\.length!==cartItems\.length/);
 });
+
+
+test("checkout backdrop cannot dismiss the form while an order is being saved", () => {
+  assert.match(checkout, /event\.target === overlay && overlay\.querySelector\("#veltaro-checkout-form"\)\?\.dataset\.submitting !== "true"/);
+  assert.match(checkout, /form\.dataset\.submitting = "true"/);
+  assert.match(checkout, /close\(\);\s*closeCart\(\);/);
+});
