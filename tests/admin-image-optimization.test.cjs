@@ -10,7 +10,7 @@ test("new product, variant and gallery uploads pass through WebP optimization", 
   assert.match(source, /canvas\.toBlob\(resolve,"image\/webp",\.82\)/);
   assert.match(source, /1400\/longest/);
   assert.match(source, /selectedImageFile=await optimizeProductImage\(selectedImageFile\)/);
-  assert.match(source, /await optimizeProductImage\(variant\.image_file\)/);
+  assert.match(source, /for\(let n=0;n<3;n\+\+\)\{let file=variant\.image_files\[n\];if\(file\)\{file=await optimizeProductImage\(file\)/);
   assert.match(source, /await optimizeProductImage\(item\.file\)/);
 });
 
