@@ -5085,5 +5085,35 @@ button,a,[role="button"]{-webkit-tap-highlight-color:transparent}
 }
 </style>
 
+
+<style id="veltaro-luxury-interaction-motion-dec-2026">
+/* Lightweight interaction motion: no scroll listeners, canvas, or continuous JS. */
+@keyframes veltaroGoldSweep{0%{transform:translateX(-145%) skewX(-18deg);opacity:0}18%{opacity:.72}68%,100%{transform:translateX(245%) skewX(-18deg);opacity:0}}
+@keyframes veltaroHeroFloat{0%,100%{transform:translate3d(0,0,0) rotate(-.35deg)}50%{transform:translate3d(0,-8px,0) rotate(.35deg)}}
+@keyframes veltaroDrawerIn{from{opacity:0;transform:translate3d(0,14px,0) scale(.99)}to{opacity:1;transform:translate3d(0,0,0) scale(1)}}
+@media(prefers-reduced-motion:no-preference){
+ .site-header nav a,.site-header .nav-link{position:relative;text-decoration:none}
+ .site-header nav a::after,.site-header .nav-link::after{content:"";position:absolute;left:0;right:0;bottom:-5px;height:1px;transform:scaleX(0);transform-origin:left center;background:linear-gradient(90deg,transparent,#d5ad68,transparent);transition:transform .32s ease}
+ .site-header nav a:hover::after,.site-header nav a:focus-visible::after,.site-header .nav-link:hover::after,.site-header .nav-link:focus-visible::after{transform:scaleX(1)}
+ .veltaro-new-year-cta,.hero .shop-now,.contact-cta,.product-actions button,.cart-panel button,.detail-overlay button{position:relative;isolation:isolate;overflow:hidden}
+ .veltaro-new-year-cta::after,.hero .shop-now::after,.contact-cta::after,.product-actions button::after,.cart-panel button::after,.detail-overlay button::after{content:"";position:absolute;top:-35%;bottom:-35%;left:0;width:34%;pointer-events:none;z-index:0;opacity:0;background:linear-gradient(90deg,transparent,rgba(255,248,220,.42),transparent);transform:translateX(-145%) skewX(-18deg)}
+ .veltaro-new-year-cta:hover::after,.hero .shop-now:hover::after,.contact-cta:hover::after,.product-actions button:hover::after,.cart-panel button:hover::after,.detail-overlay button:hover::after{animation:veltaroGoldSweep .85s ease-out}
+ .product:hover,.gender-card:hover{border-color:rgba(213,173,104,.4);box-shadow:0 16px 34px rgba(0,0,0,.22),0 0 18px rgba(213,173,104,.07)}
+ .product-image img,.gender-card img{transition:transform .65s cubic-bezier(.2,.7,.2,1),filter .5s ease}
+ .product:hover .product-image img,.gender-card:hover img{filter:brightness(1.045) saturate(1.035)}
+ .hero-watch{transform-origin:50% 52%}
+ .hero:hover .hero-watch{animation:veltaroHeroFloat 4.8s ease-in-out infinite}
+ .cart-overlay.open .cart-panel,.detail-overlay[style*="display: flex"],.detail-overlay[style*="display:flex"]{animation:veltaroDrawerIn .32s cubic-bezier(.2,.7,.2,1) both}
+ .veltaro-new-year:hover{animation-duration:4.5s}
+}
+@media(hover:none){.hero:hover .hero-watch{animation:none}.site-header nav a::after,.site-header .nav-link::after{display:none}}
+@media(prefers-reduced-motion:reduce){
+ .site-header nav a::after,.site-header .nav-link::after{transition:none!important}
+ .veltaro-new-year-cta::after,.hero .shop-now::after,.contact-cta::after,.product-actions button::after,.cart-panel button::after,.detail-overlay button::after{animation:none!important;display:none!important}
+ .hero:hover .hero-watch{animation:none!important}
+ .cart-overlay.open .cart-panel,.detail-overlay[style*="display: flex"],.detail-overlay[style*="display:flex"]{animation:none!important}
+}
+</style>
+
 </body>
 </html>
