@@ -33,3 +33,10 @@ test("order confirmation keeps a user-clickable WhatsApp fallback in a new tab",
   assert.match(source, /class="order-confirm-wa"[^>]*target="_blank"/);
   assert.match(source, /class="order-confirm-wa"[^>]*rel="noopener noreferrer"/);
 });
+
+
+test("checkout accepts multiple color variants of the same product", () => {
+  assert.match(checkout, /const productIds=\[\.\.\.new Set\(cartItems\.map\(item=>String\(item\.id\|\|\"\"\)\)\.filter\(Boolean\)\)\]/);
+  assert.match(checkout, /cartItems\.some\(item=>!String\(item\.id\|\|\"\"\)\.trim\(\)\)/);
+  assert.doesNotMatch(checkout, /productIds\.length!==cartItems\.length/);
+});
