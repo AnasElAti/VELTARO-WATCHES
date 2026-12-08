@@ -6,7 +6,7 @@ const assert = require("node:assert/strict");
 const source = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
 
 test("cinematic motion polish covers product, cart, detail and campaign moments", () => {
-  assert.match(source, /id="veltaro-cinematic-motion-dec-2026"/);
+  assert.ok(source.includes('id="veltaro-cinematic-motion-dec-2026"'));
   for (const selector of [
     ".product.reveal-on-scroll.is-visible",
     ".cart-overlay.open .cart-item",
@@ -17,8 +17,10 @@ test("cinematic motion polish covers product, cart, detail and campaign moments"
 });
 
 test("cinematic motion polish respects reduced-motion preferences", () => {
-  const block = source.match(/<style id="veltaro-cinematic-motion-dec-2026">([\\s\\S]*?)<\\/style>/);
-  assert.ok(block, "motion style block exists");
-  assert.match(block[1], /@media \\(prefers-reduced-motion:reduce\\)/);
-  assert.match(block[1], /animation:none!important/);
+  const start = source.indexOf('<style id="veltaro-cinematic-motion-dec-2026">');
+  const end = source.indexOf("</style>", start);
+  assert.ok(start >= 0 && end > start, "motion style block exists");
+  const block = source.slice(start, end);
+  assert.ok(block.includes("@media (prefers-reduced-motion:reduce)"));
+  assert.ok(block.includes("animation:none!important"));
 });
