@@ -11,7 +11,7 @@ test("New Year countdown labels are translated in English, French and Arabic", (
   const dictionaries = source.slice(dictionaryStart, dictionaryEnd);
   for (const language of ["en:", "fr:", "ar:"]) assert.ok(dictionaries.includes(language));
   for (const key of ["DAYS", "HOURS", "MINUTES", "SECONDS", "WELCOME TO 2027 — TIMELESS ELEGANCE."]) {
-    assert.equal((dictionaries.match(new RegExp('"'+key.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")+'"\\s*:/g')) || []).length, 3, key+" must exist in all three dictionaries");
+    assert.equal(dictionaries.split('"'+key+'":').length - 1, 3, key+" must exist in all three dictionaries");
   }
   assert.match(source, /id="veltaro-count-days"/);
   assert.match(source, /id="veltaro-count-hours"/);
