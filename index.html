@@ -3026,7 +3026,7 @@ async function checkoutWhatsApp() {
   };
   citySelect.addEventListener("change",updateDeliverySummary);updateDeliverySummary();
   overlay.addEventListener("click", event => {
-    if (event.target === overlay) close();
+    if (event.target === overlay && overlay.querySelector("#veltaro-checkout-form")?.dataset.submitting !== "true") close();
   });
   overlay.querySelector("form").addEventListener("submit", async event => {
     event.preventDefault();
