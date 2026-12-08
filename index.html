@@ -2479,6 +2479,63 @@ body{background:#080607}
  .hero-watch,.product,.product-image img,.gender-card,.gender-photo{animation:none!important;transition:none!important}
 }
 </style>
+
+<style id="veltaro-new-year-2027-celebration-animations">
+/* Happy New Year 2027 — celebration motion limited to the campaign banner. */
+.veltaro-new-year{isolation:isolate}
+.veltaro-new-year:after{
+ content:"";position:absolute;inset:-35% -8%;z-index:0;pointer-events:none;opacity:.72;
+ background:
+ radial-gradient(circle at 12% 24%,#f0d69a 0 1.5px,transparent 2.5px),
+ radial-gradient(circle at 22% 76%,#d2ad68 0 1px,transparent 2px),
+ radial-gradient(circle at 38% 18%,#fff0c2 0 1px,transparent 2px),
+ radial-gradient(circle at 53% 82%,#d2ad68 0 1.5px,transparent 2.5px),
+ radial-gradient(circle at 69% 22%,#f0d69a 0 1px,transparent 2px),
+ radial-gradient(circle at 83% 68%,#fff0c2 0 1.5px,transparent 2.5px),
+ radial-gradient(circle at 94% 30%,#d2ad68 0 1px,transparent 2px);
+ background-size:100% 100%;
+ animation:veltaroNewYearSparkle 8s ease-in-out infinite alternate;
+}
+.veltaro-new-year-copy,.veltaro-new-year-cta{position:relative;z-index:2}
+.veltaro-new-year-kicker{animation:veltaroNewYearGlow 2.8s ease-in-out infinite}
+.veltaro-new-year h2{text-shadow:0 0 18px #d2ad6820;animation:veltaroNewYearTitle 5s ease-in-out infinite}
+.veltaro-new-year-orbit{
+ animation:veltaroNewYearOrbit 18s ease-in-out infinite;
+ transform-origin:center;
+ text-shadow:0 0 45px #d2ad6810;
+}
+.veltaro-new-year-cta{overflow:hidden;isolation:isolate}
+.veltaro-new-year-cta:before{
+ content:"";position:absolute;z-index:-1;top:-80%;bottom:-80%;left:-55%;width:35%;
+ transform:rotate(22deg);background:linear-gradient(90deg,transparent,#fff7d766,transparent);
+ animation:veltaroNewYearShine 5s ease-in-out infinite;
+}
+@keyframes veltaroNewYearSparkle{
+ 0%{transform:translate3d(-1%,1%,0);opacity:.35}
+ 50%{opacity:.8}
+ 100%{transform:translate3d(1%,-1%,0);opacity:.5}
+}
+@keyframes veltaroNewYearGlow{
+ 0%,100%{text-shadow:0 0 0 #d2ad6800;opacity:.88}
+ 50%{text-shadow:0 0 15px #f0d69a99,0 0 28px #d2ad6844;opacity:1}
+}
+@keyframes veltaroNewYearTitle{
+ 0%,100%{text-shadow:0 0 12px #d2ad6810}
+ 50%{text-shadow:0 0 22px #d2ad6840}
+}
+@keyframes veltaroNewYearOrbit{
+ 0%,100%{transform:translateY(-50%) rotate(-5deg) scale(1)}
+ 50%{transform:translateY(calc(-50% - 8px)) rotate(3deg) scale(1.035)}
+}
+@keyframes veltaroNewYearShine{
+ 0%,68%{left:-55%;opacity:0}
+ 76%{opacity:1}
+ 92%,100%{left:130%;opacity:0}
+}
+@media(prefers-reduced-motion:reduce){
+ .veltaro-new-year:after,.veltaro-new-year-kicker,.veltaro-new-year h2,.veltaro-new-year-orbit,.veltaro-new-year-cta:before{animation:none!important}
+}
+</style>
 </head>
 <body>
 <a class="skip-to-collection" href="#collection">Skip to collection</a>
