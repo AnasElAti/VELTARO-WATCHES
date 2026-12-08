@@ -12,7 +12,11 @@ test("cinematic motion polish covers product, cart, detail and campaign moments"
     ".cart-overlay.open .cart-item",
     ".detail-photo img",
     ".veltaro-new-year",
-    ".veltaro-countdown-unit strong"
+    ".veltaro-countdown-unit strong",
+    ".site-header nav a::after",
+    ".veltaro-new-year-cta:hover::after",
+    ".hero:hover .hero-watch",
+    ".cart-overlay.open .cart-panel"
   ]) assert.ok(source.includes(selector), selector + " motion hook is present");
 });
 
