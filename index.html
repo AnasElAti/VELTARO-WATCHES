@@ -2632,6 +2632,10 @@ function variantGalleryImages(variant) {
   const images = [...stored, variant?.image_url].map(safeImageUrl).filter(Boolean);
   return [...new Set(images)].slice(0,3);
 }
+function productGalleryImages(product) {
+  const stored = Array.isArray(product?.images) ? product.images : [];
+  return [...new Set([...stored, product?.image_url, product?.image, product?.imageUR].map(safeImageUrl).filter(Boolean))].slice(0,3);
+}
 function productHasVariants(product) { return activeVariants(product).length > 0; }
 function productImage(product) {
   const variants = activeVariants(product);
@@ -2639,7 +2643,7 @@ function productImage(product) {
     v.stock === null || v.stock === undefined || v.stock === "" || Number(v.stock) > 0
   );
   const firstVariant = firstAvailableVariant || variants[0];
-  return safeImageUrl(variantGalleryImages(firstVariant)[0] || product?.image_url || product?.image || product?.imageUR);
+  return safeImageUrl(variantGalleryImages(firstVariant)[0] || productGalleryImages(product)[0]);
 }
 function productStockSummary(product) {
   const variants = activeVariants(product);
@@ -3125,12 +3129,10 @@ function showProductDetails(product, preferredVariantId = null) {
 
   const variants = activeVariants(product);
   let selectedVariant = variants.find(v => v.id === preferredVariantId) || variants.find(v => v.stock === null || v.stock === undefined || v.stock === "" || Number(v.stock) > 0) || variants[0] || null;
-  let galleryImages = selectedVariant
-    ? variantGalleryImages(selectedVariant)
-    : [...new Set([...(Array.isArray(product.images)?product.images:[]),product.image_url,product.image,product.imageUR].map(safeImageUrl).filter(Boolean))];
-  let image = selectedVariant
-    ? (galleryImages[0] || "")
-    : (galleryImages[0] || productImage(product));
+  const selectedVariantImages = selectedVariant ? variantGalleryImages(selectedVariant) : [];
+  // Keep color galleries isolated: use product-level photos only when this color has no photos of its own.
+  let galleryImages = selectedVariantImages.length ? selectedVariantImages : productGalleryImages(product);
+  let image = galleryImages[0] || productImage(product);
   let unavailable = selectedVariant
     ? (selectedVariant.stock !== null && selectedVariant.stock !== undefined && selectedVariant.stock !== "" && Number(selectedVariant.stock) <= 0)
     : isOutOfStock(product);
@@ -3380,7 +3382,7 @@ function showProductDetails(product, preferredVariantId = null) {
         return;
       }
       selectedVariant = nextVariant;
-      const requestedVariantImage = variantGalleryImages(selectedVariant)[0] || safeImageUrl(selectedVariant.image_url);
+      const requestedVariantImage = variantGalleryImages(selectedVariant)[0] || productGalleryImages(product)[0];
       setGalleryImage(requestedVariantImage);
       overlay.querySelectorAll(".variant-option").forEach(option => {
         const active = option.dataset.variantId === String(selectedVariant.id);
