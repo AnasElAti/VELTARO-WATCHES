@@ -2815,11 +2815,11 @@ function activeVariants(product) { return Array.isArray(product?.variants) ? pro
 function variantGalleryImages(variant) {
   const stored = Array.isArray(variant?.images) ? variant.images : [];
   const images = [...stored, variant?.image_url].map(safeImageUrl).filter(Boolean);
-  return [...new Set(images)].slice(0,3);
+  return [...new Set(images)];
 }
 function productGalleryImages(product) {
   const stored = Array.isArray(product?.images) ? product.images : [];
-  return [...new Set([...stored, product?.image_url, product?.image, product?.imageUR].map(safeImageUrl).filter(Boolean))].slice(0,3);
+  return [...new Set([...stored, product?.image_url, product?.image, product?.imageUR].map(safeImageUrl).filter(Boolean))];
 }
 function productHasVariants(product) { return activeVariants(product).length > 0; }
 function productImage(product) {
