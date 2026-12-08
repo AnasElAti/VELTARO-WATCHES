@@ -5036,5 +5036,54 @@ button,a,[role="button"]{-webkit-tap-highlight-color:transparent}
 })();
 </script>
 
+
+<style id="veltaro-cinematic-motion-dec-2026">
+/* A refined motion pass: reveal, soft gold light and tactile transitions. */
+@keyframes veltaroSoftReveal {
+  from { opacity:0; transform:translate3d(0,16px,0) scale(.985); }
+  to { opacity:1; transform:translate3d(0,0,0) scale(1); }
+}
+@keyframes veltaroCartItemIn {
+  from { opacity:0; transform:translate3d(18px,0,0); }
+  to { opacity:1; transform:translate3d(0,0,0); }
+}
+@keyframes veltaroDetailImageIn {
+  from { opacity:0; transform:translate3d(0,14px,0) scale(.965); filter:brightness(.82); }
+  to { opacity:1; transform:translate3d(0,0,0) scale(1); filter:brightness(1); }
+}
+@keyframes veltaroCampaignAura {
+  0%,100% { box-shadow:0 14px 34px rgba(0,0,0,.22),inset 0 1px rgba(255,255,255,.06),0 0 0 rgba(213,173,104,0); }
+  50% { box-shadow:0 18px 42px rgba(0,0,0,.28),inset 0 1px rgba(255,255,255,.08),0 0 22px rgba(213,173,104,.11); }
+}
+@keyframes veltaroCountdownPulse {
+  0%,100% { text-shadow:0 0 10px rgba(210,173,104,.18); }
+  50% { text-shadow:0 0 20px rgba(210,173,104,.52),0 0 34px rgba(128,0,32,.24); }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .product.reveal-on-scroll.is-visible { animation:veltaroSoftReveal .62s cubic-bezier(.2,.7,.2,1) both; }
+  .product.reveal-on-scroll.is-visible:nth-child(3n+2) { animation-delay:.07s; }
+  .product.reveal-on-scroll.is-visible:nth-child(3n) { animation-delay:.14s; }
+  .cart-overlay.open .cart-item { animation:veltaroCartItemIn .38s cubic-bezier(.2,.7,.2,1) both; }
+  .cart-overlay.open .cart-item:nth-child(2) { animation-delay:.045s; }
+  .cart-overlay.open .cart-item:nth-child(3) { animation-delay:.09s; }
+  .cart-overlay.open .cart-item:nth-child(4) { animation-delay:.135s; }
+  .detail-photo img { animation:veltaroDetailImageIn .58s cubic-bezier(.2,.7,.2,1) both; }
+  .veltaro-new-year { animation:veltaroCampaignAura 8s ease-in-out 1s infinite; }
+  .veltaro-countdown-unit strong { animation:veltaroCountdownPulse 3.8s ease-in-out infinite; }
+  .veltaro-countdown-unit:nth-child(2) strong { animation-delay:.35s; }
+  .veltaro-countdown-unit:nth-child(3) strong { animation-delay:.7s; }
+  .veltaro-countdown-unit:nth-child(4) strong { animation-delay:1.05s; }
+}
+@media (max-width:760px) and (prefers-reduced-motion:no-preference) {
+  .product.reveal-on-scroll.is-visible { animation-duration:.42s; }
+  .veltaro-new-year { animation-duration:10s; }
+  .cart-overlay.open .cart-item { animation-duration:.28s; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .product.reveal-on-scroll.is-visible,.cart-overlay.open .cart-item,
+  .detail-photo img,.veltaro-new-year,.veltaro-countdown-unit strong { animation:none!important; }
+}
+</style>
+
 </body>
 </html>
