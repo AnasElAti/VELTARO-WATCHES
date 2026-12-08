@@ -498,8 +498,8 @@ table{min-width:620px}
    <section class="editor-group">
     <div class="editor-group-title"><span class="editor-icon">▧</span><div><h3>Photos et description</h3><p>Présentez clairement le produit à vos clients.</p></div></div>
     <div class="editor-grid">
-     <div class="editor-field wide"><label for="pImageFile">Photo depuis le téléphone</label><input class="field" id="pImageFile" type="file" accept="image/jpeg,image/png,image/webp,image/avif"><small>Choisissez une photo dans votre galerie (5 Mo maximum). Elle sera envoyée automatiquement.</small><div id="imageUploadPreview" class="hidden" style="margin-top:10px"><img id="pImagePreview" alt="Aperçu de la photo" style="width:104px;height:104px;object-fit:contain;background:#eee5d8;border-radius:9px;padding:5px"></div><label for="pImage" style="margin-top:13px">Ou coller un lien d’image</label><input class="field" id="pImage" type="url" placeholder="https://…"><small>Si vous choisissez une photo depuis la galerie, elle sera prioritaire sur le lien.</small></div>
-     <div class="editor-field wide"><label for="productGalleryFiles">Photos supplémentaires du produit (8 maximum)</label><input class="field" id="productGalleryFiles" type="file" accept="image/jpeg,image/png,image/webp,image/avif" multiple><small>Ajoutez plusieurs angles de la montre. Chaque photo peut faire jusqu’à 5 Mo.</small><div id="productGalleryPreview" class="product-gallery-preview"></div></div>
+     <div class="editor-field wide"><label for="pImageFile">Photo depuis le téléphone</label><input class="field" id="pImageFile" type="file" accept="image/jpeg,image/png,image/webp,image/avif"><small>Choisissez une photo dans votre galerie (10 Mo maximum). Elle sera envoyée automatiquement.</small><div id="imageUploadPreview" class="hidden" style="margin-top:10px"><img id="pImagePreview" alt="Aperçu de la photo" style="width:104px;height:104px;object-fit:contain;background:#eee5d8;border-radius:9px;padding:5px"></div><label for="pImage" style="margin-top:13px">Ou coller un lien d’image</label><input class="field" id="pImage" type="url" placeholder="https://…"><small>Si vous choisissez une photo depuis la galerie, elle sera prioritaire sur le lien.</small></div>
+     <div class="editor-field wide"><label for="productGalleryFiles">Photos supplémentaires du produit (sans limite fixe)</label><input class="field" id="productGalleryFiles" type="file" accept="image/jpeg,image/png,image/webp,image/avif" multiple><small>Ajoutez plusieurs angles de la montre. Chaque photo peut faire jusqu’à 5 Mo.</small><div id="productGalleryPreview" class="product-gallery-preview"></div></div>
      <div class="editor-field wide"><label for="pDescription">Description</label><textarea class="field" id="pDescription" rows="3" style="width:100%;resize:vertical" placeholder="Matière, dimensions, mouvement, détails…"></textarea></div>
     </div>
    </section>
@@ -662,65 +662,57 @@ function renderProductGalleryDraft(){
  wrap.innerHTML=productGalleryDraft.map((item,i)=>'<div class="product-gallery-item"><img src="'+escapeHTML(item.url||item.preview||"")+'" alt="Photo supplémentaire '+(i+1)+'" loading="lazy" decoding="async"><button type="button" data-gallery-remove="'+i+'" aria-label="Supprimer la photo">×</button></div>').join("");
 }
 function renderVariantRows(){
- $("pStock").disabled=variantDraft.length>0;
  $("baseStockField").querySelector("label").textContent=variantDraft.length?"Stock général (désactivé avec les couleurs)":"Stock (unités) — produit sans variantes";
  const wrap=$("variantRows");
  if(!variantDraft.length){wrap.innerHTML='<p class="muted" style="padding:12px 0">Aucun choix de couleur. Le produit utilisera son stock général.</p>';return;}
- wrap.innerHTML=variantDraft.map((v,i)=>'<div class="variant-row" data-variant-row="'+i+'" data-variant-id="'+escapeHTML(v.id||"")+'">'+
-  '<div><label>Nom de couleur *</label><input class="field" data-vname value="'+escapeHTML(v.color_name||"")+'" maxlength="40" placeholder="Noir"></div>'+
-  '<div><label>Code couleur</label><input class="field" data-vcode value="'+escapeHTML(v.color_code||"#171717")+'" maxlength="7" placeholder="#171717"><div class="variant-color-preview" style="background:'+(/^#[0-9a-fA-F]{6}$/.test(v.color_code||"")?v.color_code:"#171717")+'"></div></div>'+
-  '<div class="variant-image-field"><label>3 photos de cette couleur *</label>'+[0,1,2].map(n=>'<div class="variant-photo-slot"><small>Photo '+(n+1)+'</small><input class="field" data-vfile="'+n+'" type="file" accept="image/jpeg,image/png,image/webp,image/avif"><small class="muted" data-vfilename="'+n+'">'+escapeHTML(v.image_files?.[n]?.name||((v.images||[])[n]?'Photo enregistrée':'Choisir une photo · max 5 Mo'))+'</small></div>').join('')+'</div>'+
-  '<div><label>Stock *</label><input class="field" data-vstock type="number" min="0" step="1" value="'+escapeHTML(v.stock??0)+'"></div>'+
-  '<button type="button" class="variant-remove" data-vremove="'+i+'" aria-label="Supprimer cette couleur">×</button></div>').join("");
+ wrap.innerHTML=variantDraft.map((v,i)=>{
+  const saved=(v.images||[]).filter(Boolean).map((url,n)=>'<div class="variant-photo-slot"><img src="'+escapeHTML(url)+'" alt="Photo couleur" style="width:64px;height:64px;object-fit:contain;background:#eee5d8;border-radius:7px"><button type="button" class="small-btn" data-vremove-image="'+n+'">Supprimer</button></div>').join('');
+  const pending=(v.image_files||[]).map((file,n)=>file?'<div class="variant-photo-slot"><small>'+escapeHTML(file.name||('Photo '+(n+1)))+'</small><button type="button" class="small-btn" data-vremove-file="'+n+'">Retirer</button></div>':'').join('');
+  return '<div class="variant-row" data-variant-row="'+i+'" data-variant-id="'+escapeHTML(v.id||'')+'">'+
+   '<div><label>Nom de couleur *</label><input class="field" data-vname value="'+escapeHTML(v.color_name||'')+'" maxlength="40" placeholder="Noir"></div>'+
+   '<div><label>Code couleur</label><input class="field" data-vcode value="'+escapeHTML(v.color_code||'#171717')+'" maxlength="7" placeholder="#171717"><div class="variant-color-preview" style="background:'+( /^#[0-9a-fA-F]{6}$/.test(v.color_code||'')?v.color_code:'#171717')+'"></div></div>'+
+   '<div class="variant-image-field"><label>Photos de cette couleur</label><div class="variant-photo-list">'+saved+pending+'</div><input class="field" data-vfiles type="file" accept=".jpg,.jpeg,.png,.webp,.avif,image/jpeg,image/png,image/webp,image/avif" multiple><small class="muted">Ajoutez autant de photos que nécessaire · 10 Mo maximum par photo</small></div>'+
+   '<div><label>Stock *</label><input class="field" data-vstock type="number" min="0" step="1" value="'+escapeHTML(v.stock??0)+'"></div>'+
+   '<button type="button" class="variant-remove" data-vremove="'+i+'" aria-label="Supprimer cette couleur">×</button></div>';
+ }).join('');
 }
 function readVariantRows(){
- const rows=[...$("variantRows").querySelectorAll(".variant-row")];
- const variants=[];
- for(const [i,row] of rows.entries()){
-  const color_name=row.querySelector("[data-vname]").value.trim();
-  const color_code=row.querySelector("[data-vcode]").value.trim()||"#171717";
-  const image_files=[0,1,2].map(n=>row.querySelector('[data-vfile="'+n+'"]')?.files?.[0]||variantDraft[i]?.image_files?.[n]||null);
-  const images=[0,1,2].map(n=>image_files[n]?null:imageURL(variantDraft[i]?.images?.[n])||"");
-  const image_url=images[0]||variantDraft[i]?.image_url||"";
-  const stock=Number(row.querySelector("[data-vstock]").value);
+ syncVariantDraftFromRows();
+ const variants=variantDraft.map(v=>{
+  const color_name=String(v.color_name||'').trim(),color_code=String(v.color_code||'#171717').trim()||'#171717';
+  const images=(v.images||[]).filter(url=>imageURL(url));
+  const image_files=(v.image_files||[]).filter(Boolean);
+  const stock=Number(v.stock);
   if(!color_name)throw new Error("Donnez un nom à chaque couleur.");
   if(!/^#[0-9a-fA-F]{6}$/.test(color_code))throw new Error("Le code couleur doit être au format #RRGGBB.");
-  if(image_files.some((file,n)=>!file&&!images[n]))throw new Error("Ajoutez exactement 3 photos indépendantes pour chaque couleur.");
-  if(image_files.some(file=>file&&(!["image/jpeg","image/png","image/webp","image/avif"].includes(file.type)||file.size>5*1024*1024)))throw new Error("Chaque photo doit être JPG, PNG, WebP ou AVIF et faire 5 Mo maximum.");
+  if(!images.length&&!image_files.length)throw new Error("Ajoutez au moins une photo pour chaque couleur.");
+  if(image_files.some(file=>!["image/jpeg","image/png","image/webp","image/avif"].includes(file.type)||file.size>10*1024*1024))throw new Error("Chaque photo doit être JPG, PNG, WebP ou AVIF et faire 10 Mo maximum.");
   if(!Number.isInteger(stock)||stock<0)throw new Error("Le stock de chaque couleur doit être un entier positif ou zéro.");
-  variants.push({id:row.dataset.variantId||crypto.randomUUID(),color_name,color_code,image_url,images,image_files,stock,is_active:true});
- }
- if(variants.length>12)throw new Error("Vous pouvez ajouter jusqu'à 12 couleurs par produit.");
+  return {...v,color_name,color_code,images,image_files,image_url:images[0]||v.image_url||"",stock,is_active:true};
+ });
  if(new Set(variants.map(v=>v.color_name.toLowerCase())).size!==variants.length)throw new Error("Chaque couleur doit avoir un nom différent.");
  return variants;
 }
 function syncVariantDraftFromRows(){
- variantDraft=[...$("variantRows").querySelectorAll(".variant-row")].map((row,i)=>({
-  id:row.dataset.variantId||crypto.randomUUID(),
-  color_name:row.querySelector("[data-vname]").value,
-  color_code:row.querySelector("[data-vcode]").value,
-  images:[0,1,2].map(n=>variantDraft[i]?.images?.[n]||""),
-  image_files:[0,1,2].map(n=>row.querySelector('[data-vfile="'+n+'"]')?.files?.[0]||variantDraft[i]?.image_files?.[n]||null),
-  image_url:variantDraft[i]?.image_url||"",
-  stock:row.querySelector("[data-vstock]").value,
-  is_active:true
- }));
+ const rows=[...$("variantRows").querySelectorAll(".variant-row")];
+ variantDraft=rows.map((row,i)=>({...variantDraft[i],id:row.dataset.variantId||variantDraft[i]?.id||crypto.randomUUID(),color_name:row.querySelector("[data-vname]").value,color_code:row.querySelector("[data-vcode]").value,images:[...(variantDraft[i]?.images||[])],image_files:[...(variantDraft[i]?.image_files||[])],stock:row.querySelector("[data-vstock]").value,is_active:true}));
 }
 const openImageZoom=()=>{const src=$("pImagePreview").src;if(!src||src===location.href)return;$("imageZoomFull").src=src;$("imageZoomOverlay").classList.add("is-open");document.body.style.overflow="hidden"};const closeImageZoom=()=>{$("imageZoomOverlay").classList.remove("is-open");document.body.style.overflow=""};$("pImagePreview").addEventListener("click",openImageZoom);$("closeImageZoom").addEventListener("click",closeImageZoom);$("imageZoomOverlay").addEventListener("click",e=>{if(e.target===$("imageZoomOverlay"))closeImageZoom()});document.addEventListener("keydown",e=>{if(e.key==="Escape")closeImageZoom()});
 $("productGalleryFiles").addEventListener("change",e=>{
  const files=[...(e.target.files||[])];e.target.value="";
  for(const file of files){
-  if(!["image/jpeg","image/png","image/webp","image/avif"].includes(file.type)||file.size>5*1024*1024){message("formNotice","Chaque photo doit être JPG, PNG, WebP ou AVIF et faire 5 Mo maximum.");continue;}
-  if(productGalleryDraft.length>=8){message("formNotice","Vous pouvez ajouter jusqu'à 8 photos supplémentaires par produit.");break;}
+  if(!["image/jpeg","image/png","image/webp","image/avif"].includes(file.type)||file.size>10*1024*1024){message("formNotice","Chaque photo doit être JPG, PNG, WebP ou AVIF et faire 10 Mo maximum.");continue;}
+  
   productGalleryDraft.push({file,name:file.name,preview:URL.createObjectURL(file)});
  }
  renderProductGalleryDraft();
 });
 $("productGalleryPreview").addEventListener("click",e=>{const btn=e.target.closest("[data-gallery-remove]");if(!btn)return;const removed=productGalleryDraft.splice(Number(btn.dataset.galleryRemove),1)[0];if(removed?.preview)URL.revokeObjectURL(removed.preview);renderProductGalleryDraft();});
-$("pImageFile").addEventListener("change",()=>{const file=$("pImageFile").files?.[0];if(!file){$("imageUploadPreview").classList.add("hidden");return}if(!["image/jpeg","image/png","image/webp","image/avif"].includes(file.type)||file.size>5*1024*1024){$("pImageFile").value="";message("formNotice","Choisissez une image JPG, PNG, WebP ou AVIF de 5 Mo maximum.");$("imageUploadPreview").classList.add("hidden");return}$("pImagePreview").src=URL.createObjectURL(file);$("imageUploadPreview").classList.remove("hidden");message("formNotice","");});
-$("addVariantBtn").addEventListener("click",()=>{syncVariantDraftFromRows();variantDraft.push({id:crypto.randomUUID(),color_name:"",color_code:"#171717",image_url:"",images:["","",""],image_files:[null,null,null],stock:0});renderVariantRows();});
+$("pImageFile").addEventListener("change",()=>{const file=$("pImageFile").files?.[0];if(!file){$("imageUploadPreview").classList.add("hidden");return}if(!["image/jpeg","image/png","image/webp","image/avif"].includes(file.type)||file.size>10*1024*1024){$("pImageFile").value="";message("formNotice","Choisissez une image JPG, PNG, WebP ou AVIF de 10 Mo maximum.");$("imageUploadPreview").classList.add("hidden");return}$("pImagePreview").src=URL.createObjectURL(file);$("imageUploadPreview").classList.remove("hidden");message("formNotice","");});
+$("addVariantBtn").addEventListener("click",()=>{syncVariantDraftFromRows();variantDraft.push({id:crypto.randomUUID(),color_name:"",color_code:"#171717",image_url:"",images:[],image_files:[],stock:0});renderVariantRows();});
 $("variantRows").addEventListener("click",e=>{const btn=e.target.closest("[data-vremove]");if(!btn)return;syncVariantDraftFromRows();variantDraft.splice(Number(btn.dataset.vremove),1);renderVariantRows();});
-$("variantRows").addEventListener("change",e=>{const input=e.target.closest("[data-vfile]");if(!input)return;const row=input.closest(".variant-row");const i=Number(row.dataset.variantRow),n=Number(input.dataset.vfile);variantDraft[i]={...(variantDraft[i]||{}),image_files:[...(variantDraft[i]?.image_files||[null,null,null])]};variantDraft[i].image_files[n]=input.files?.[0]||null;const label=row.querySelector('[data-vfilename="'+n+'"]');if(label)label.textContent=input.files?.[0]?.name||"Choisir une photo · max 5 Mo";});
+$("variantRows").addEventListener("change",e=>{const input=e.target.closest("[data-vfiles]");if(!input)return;const row=input.closest(".variant-row"),i=Number(row.dataset.variantRow);syncVariantDraftFromRows();for(const file of [...(input.files||[])]){if(!["image/jpeg","image/png","image/webp","image/avif"].includes(file.type)||file.size>10*1024*1024){message("formNotice","Chaque photo doit être JPG, PNG, WebP ou AVIF et faire 10 Mo maximum.");continue;}variantDraft[i].image_files.push(file);}renderVariantRows();});
+$("variantRows").addEventListener("click",e=>{const c=e.target.closest("[data-vremove]");if(c){syncVariantDraftFromRows();variantDraft.splice(Number(c.dataset.vremove),1);renderVariantRows();return;}const im=e.target.closest("[data-vremove-image]");if(im){syncVariantDraftFromRows();const row=im.closest(".variant-row");variantDraft[Number(row.dataset.variantRow)].images.splice(Number(im.dataset.vremoveImage),1);renderVariantRows();return;}const f=e.target.closest("[data-vremove-file]");if(f){syncVariantDraftFromRows();const row=f.closest(".variant-row");variantDraft[Number(row.dataset.variantRow)].image_files.splice(Number(f.dataset.vremoveFile),1);renderVariantRows();}});
 $("variantRows").addEventListener("input",e=>{const row=e.target.closest(".variant-row");if(!row)return;const color=row.querySelector("[data-vcode]");if(color){const preview=row.querySelector(".variant-color-preview");preview.style.background=/^#[0-9a-fA-F]{6}$/.test(color.value)?color.value:"#171717";}});
 function renderProducts(){
  const term=$("searchProducts").value.trim().toLowerCase();
@@ -855,7 +847,7 @@ function openModal(product){
  $("pStock").value=product?.stock??0;updatePricePreview();
  $("pImage").value=product?.image_url||product?.imageUR||"";$("pImageFile").value="";$("imageUploadPreview").classList.toggle("hidden",!$("pImage").value);$("pImagePreview").src=$("pImage").value||"";
  $("pDescription").value=product?.description||"";productGalleryDraft=Array.isArray(product?.images)?product.images.filter(x=>typeof x==="string"&&imageURL(x)).map(url=>({url})):[];$("productGalleryFiles").value="";renderProductGalleryDraft();$("pActive").checked=product?product.is_active!==false:true;
- variantDraft=Array.isArray(product?.variants)?product.variants.map(v=>({...v,id:v.id||crypto.randomUUID(),images:Array.isArray(v.images)?v.images.slice(0,3):[v.image_url||"","",""],image_files:[null,null,null]})):[];
+ variantDraft=Array.isArray(product?.variants)?product.variants.map(v=>({...v,id:v.id||crypto.randomUUID(),images:Array.isArray(v.images)?v.images:(v.image_url?[v.image_url]:[]),image_files:[]})):[];
  $("pStock").disabled=variantDraft.length>0;
  $("pStock").value=variantDraft.length?0:(product?.stock??0);
  $("baseStockField").querySelector("label").textContent=variantDraft.length?"Stock général (désactivé avec les couleurs)":"Stock (unités) — produit sans variantes";
@@ -1039,8 +1031,8 @@ $("productForm").addEventListener("submit",async e=>{
  if(blockedRemoval){message("formNotice","Impossible de supprimer une couleur utilisée par une commande en cours. Terminez ou annulez cette commande avant de retirer la couleur.");return}
  $("saveProductBtn").disabled=true;$("saveAndAddBtn").disabled=true;$("saveProductBtn").textContent="Enregistrement…";message("formNotice","");
  try {
-  if(selectedImageFile){selectedImageFile=await optimizeProductImage(selectedImageFile);const ext=({"image/jpeg":"jpg","image/png":"png","image/webp":"webp","image/avif":"avif"})[selectedImageFile.type];if(!ext||selectedImageFile.size>5*1024*1024)throw new Error("Choisissez une image JPG, PNG, WebP ou AVIF de 5 Mo maximum.");const imagePath="products/"+Date.now()+"-"+crypto.randomUUID()+"."+ext;const upload=await supabase.storage.from("product-images").upload(imagePath,selectedImageFile,{cacheControl:"31536000",upsert:false,contentType:selectedImageFile.type});if(upload.error)throw upload.error;rawImage=supabase.storage.from("product-images").getPublicUrl(imagePath).data.publicUrl;}
-  for(const variant of variants){const savedImages=[];for(let n=0;n<3;n++){let file=variant.image_files[n];if(file){file=await optimizeProductImage(file);const ext=({"image/jpeg":"jpg","image/png":"png","image/webp":"webp","image/avif":"avif"})[file.type];if(!ext||file.size>5*1024*1024)throw new Error("Chaque photo doit faire 5 Mo maximum.");const imagePath="products/variants/"+variant.id+"-"+(n+1)+"-"+crypto.randomUUID()+"."+ext;const upload=await supabase.storage.from("product-images").upload(imagePath,file,{cacheControl:"31536000",upsert:false,contentType:file.type});if(upload.error)throw upload.error;savedImages.push(supabase.storage.from("product-images").getPublicUrl(imagePath).data.publicUrl);}else savedImages.push(variant.images[n]);}variant.images=savedImages;variant.image_url=savedImages[0];delete variant.image_files;}
+  if(selectedImageFile){selectedImageFile=await optimizeProductImage(selectedImageFile);const ext=({"image/jpeg":"jpg","image/png":"png","image/webp":"webp","image/avif":"avif"})[selectedImageFile.type];if(!ext||selectedImageFile.size>5*1024*1024)throw new Error("Choisissez une image JPG, PNG, WebP ou AVIF de 10 Mo maximum.");const imagePath="products/"+Date.now()+"-"+crypto.randomUUID()+"."+ext;const upload=await supabase.storage.from("product-images").upload(imagePath,selectedImageFile,{cacheControl:"31536000",upsert:false,contentType:selectedImageFile.type});if(upload.error)throw upload.error;rawImage=supabase.storage.from("product-images").getPublicUrl(imagePath).data.publicUrl;}
+  for(const variant of variants){const savedImages=[...(variant.images||[])];for(const rawFile of (variant.image_files||[])){const file=await optimizeProductImage(rawFile);const ext=({"image/jpeg":"jpg","image/png":"png","image/webp":"webp","image/avif":"avif"})[file.type];if(!ext||file.size>10*1024*1024)throw new Error("Chaque photo doit faire 10 Mo maximum.");const imagePath="products/variants/"+variant.id+"-"+crypto.randomUUID()+"."+ext;const upload=await supabase.storage.from("product-images").upload(imagePath,file,{cacheControl:"31536000",upsert:false,contentType:file.type});if(upload.error)throw upload.error;savedImages.push(supabase.storage.from("product-images").getPublicUrl(imagePath).data.publicUrl);}variant.images=savedImages;variant.image_url=savedImages[0]||variant.image_url||null;delete variant.image_files;}
   const galleryImages=[];
   for(const item of productGalleryDraft){if(item.file){const file=await optimizeProductImage(item.file);const ext=({"image/jpeg":"jpg","image/png":"png","image/webp":"webp","image/avif":"avif"})[file.type];const imagePath="products/gallery/"+Date.now()+"-"+crypto.randomUUID()+"."+ext;const upload=await supabase.storage.from("product-images").upload(imagePath,file,{cacheControl:"31536000",upsert:false,contentType:file.type});if(upload.error)throw upload.error;galleryImages.push(supabase.storage.from("product-images").getPublicUrl(imagePath).data.publicUrl);}else if(imageURL(item.url))galleryImages.push(item.url);}
   const generatedSku="VLT-"+crypto.randomUUID().replace(/-/g,"").slice(0,8).toUpperCase();const payload={name:productName,sku:$("pSku").value.trim()||generatedSku,category:$("pCategory").value.trim()||null,gender:$("pGender").value,price,discount,flash_sale_discount:flashDiscount>0?flashDiscount:null,flash_sale_starts_at:flashDiscount>0?new Date(flashStart).toISOString():null,flash_sale_ends_at:flashDiscount>0?new Date(flashEnd).toISOString():null,stock:variants.length?null:stock,image_url:rawImage||null,images:galleryImages,description:$("pDescription").value.trim()||null,is_active:$("pActive").checked,variants};
