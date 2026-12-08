@@ -336,6 +336,40 @@ body{min-width:0}
 @media(hover:none){:where(.close,#cancelModal,#cancelOrderModal,#cancelZoneEdit,#closeImageZoom,button[aria-label*="close" i],button[aria-label*="fermer" i],.nav-back,.nav-return,.nav-previous,.nav-next,.back-button,.return-button,.previous-button,.next-button):hover:not(:disabled){transform:none;filter:none}}
 @media(prefers-reduced-motion:reduce){:where(.close,#cancelModal,#cancelOrderModal,#cancelZoneEdit,#closeImageZoom,button[aria-label*="close" i],button[aria-label*="fermer" i],.nav-back,.nav-return,.nav-previous,.nav-next,.back-button,.return-button,.previous-button,.next-button){transition:none!important}}
 </style>
+
+<style id="veltaro-admin-final-viewport-pass">
+/* Keep admin forms, tables and controls usable on narrow phones */
+*,*::before,*::after{box-sizing:border-box}
+html,body{width:100%;max-width:100%;overflow-x:hidden}
+input,select,textarea{max-width:100%;min-width:0}
+button,.btn,.small-btn{touch-action:manipulation}
+.table-wrap{width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{min-width:620px}
+@media(max-width:600px){
+  .topbar{position:sticky;top:0;z-index:30;padding:8px 12px}
+  .topbar>*{min-width:0}
+  .wrap,#dashboard{width:100%;max-width:100%;padding-left:10px;padding-right:10px}
+  .panel{width:100%;min-width:0;padding:12px;border-radius:12px}
+  .panel-head{display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:10px}
+  .panel-head>*{max-width:100%;min-width:0}
+  .toolbar{display:flex;flex-wrap:wrap;gap:8px}
+  .toolbar>*{flex:1 1 130px;min-width:0}
+  .stat-grid,.stats-grid,.dashboard-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .form-grid,.editor-grid{grid-template-columns:minmax(0,1fr)!important}
+  .form-grid input,.form-grid select,.form-grid textarea,.editor-grid input,.editor-grid select,.editor-grid textarea{width:100%;min-width:0}
+  .modal{padding:8px;align-items:flex-end}
+  .modal-card,.product-modal-card{width:100%;max-width:100%;max-height:92svh;border-radius:16px 16px 10px 10px;overflow:auto}
+  .modal-actions{display:flex;flex-wrap:wrap;gap:8px}
+  .modal-actions>*{flex:1 1 120px;min-width:0}
+  .row-actions{display:flex;flex-wrap:wrap;gap:6px}
+  .row-actions button{min-height:38px}
+}
+@media(max-width:360px){
+  .stat-grid,.stats-grid,.dashboard-stats{grid-template-columns:minmax(0,1fr)}
+  .panel h2{font-size:18px}
+}
+</style>
+
 </head>
 <body>
 <header class="topbar">
