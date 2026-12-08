@@ -2358,6 +2358,127 @@ body *{
 @media(hover:none){:where(.detail-close,.image-viewer-close,.cart-close,.checkout-close,.order-confirm-close,button[aria-label*="close" i],button[aria-label*="fermer" i],.nav-back,.nav-return,.nav-previous,.nav-next,.back-button,.return-button,.previous-button,.next-button):hover:not(:disabled){transform:none;filter:none}}
 @media(prefers-reduced-motion:reduce){:where(.detail-close,.image-viewer-close,.cart-close,.checkout-close,.order-confirm-close,button[aria-label*="close" i],button[aria-label*="fermer" i],.nav-back,.nav-return,.nav-previous,.nav-next,.back-button,.return-button,.previous-button,.next-button){transition:none!important}}
 </style>
+
+<style id="veltaro-visible-luxury-redesign-dec-2026">
+/* VELTARO visible luxury refresh — preserves the approved black, gold and burgundy identity. */
+:root{--gold:#d2ad68;--gold2:#f0d69a;--wine:#800020;--wine2:#800020;--line:rgba(210,173,104,.34)}
+body{background:#080607}
+.site-header{background:linear-gradient(100deg,#070607 0%,#18090e 48%,#070607 100%);box-shadow:0 12px 34px #0008;backdrop-filter:blur(14px)}
+.brand-logo{box-shadow:0 0 0 5px #80002022,0 0 28px #c6a15b20,0 8px 25px #000b}
+.brand-word{letter-spacing:4px;text-shadow:0 2px 18px #c6a15b35}
+.nav-link{font-size:14px;letter-spacing:1.2px;text-transform:uppercase}
+.nav-link.active,.nav-link:hover{background:linear-gradient(120deg,#800020,#3b0716);border-color:#c6a15b88;box-shadow:0 8px 24px #80002045,inset 0 1px #ffffff18}
+.hero{min-height:min(820px,calc(100svh - 100px));padding-top:90px;padding-bottom:125px;background:radial-gradient(ellipse at 72% 44%,#4a1c24 0%,#211016 25%,transparent 57%),linear-gradient(115deg,#070607 0%,#16090e 54%,#090607 100%)}
+.hero:after{content:"";position:absolute;inset:24px;z-index:-1;border:1px solid #d2ad6828;pointer-events:none}
+.hero-copy{padding-left:clamp(0px,2vw,34px)}
+.eyebrow{font-size:14px;letter-spacing:7px;text-transform:uppercase}
+.hero h1{font-size:clamp(64px,7.4vw,112px);letter-spacing:3px;text-shadow:0 8px 35px #000b}
+.hero h1 span{letter-spacing:5px;text-shadow:0 0 30px #d2ad6826}
+.hero-copy p{font-size:clamp(23px,2.1vw,32px);color:#e9d9c7}
+.shop-now,.veltaro-new-year-cta{border-radius:3px;text-transform:uppercase;letter-spacing:2px;font-size:12px;font-weight:700;background:linear-gradient(115deg,#800020,#4a071b);border:1px solid #d2ad68;box-shadow:0 10px 28px #0007,inset 0 1px #ffffff20}
+.shop-now{padding:19px 31px}
+.shop-now:hover,.veltaro-new-year-cta:hover{transform:translateY(-4px);box-shadow:0 15px 36px #80002055,0 0 22px #d2ad6822}
+.hero-visual{min-height:540px}
+.hero-watch{filter:drop-shadow(0 32px 35px #000e) drop-shadow(0 0 30px #d2ad6830);animation:veltaroWatchFloat 7s ease-in-out infinite}
+@keyframes veltaroWatchFloat{0%,100%{transform:translateY(0) rotate(-5deg)}50%{transform:translateY(-13px) rotate(-2deg)}}
+.hero-glow{background:#80002033;filter:blur(80px)}
+.hero-benefits{gap:clamp(16px,3vw,42px);font-size:12px;letter-spacing:.6px;text-transform:uppercase}
+.hero-benefits .benefit svg{color:var(--gold2);filter:drop-shadow(0 0 8px #d2ad6840)}
+.veltaro-new-year{position:relative;isolation:isolate;overflow:hidden;min-height:280px;padding:56px clamp(24px,7vw,110px);display:flex;align-items:center;justify-content:space-between;gap:35px;border-top:1px solid #d2ad6855;border-bottom:1px solid #d2ad6855;background:radial-gradient(ellipse at 80% 45%,#80002066,transparent 42%),linear-gradient(105deg,#080607,#1b0a10 58%,#080607)}
+.veltaro-new-year:before{content:"";position:absolute;inset:14px;border:1px solid #d2ad6833;pointer-events:none}
+.veltaro-new-year-copy{position:relative;z-index:1;max-width:650px}
+.veltaro-new-year-kicker{display:block;color:var(--gold2);font-size:12px;letter-spacing:6px;margin-bottom:18px}
+.veltaro-new-year h2{font:clamp(26px,3.2vw,42px)/1.15 Georgia,serif;color:#f4e8d7;letter-spacing:1.4px}
+.veltaro-new-year p{margin-top:15px;color:#c9b7a6;font-size:15px;line-height:1.7}
+.veltaro-new-year-signature{display:block;margin-top:22px;color:#d2ad68;font:11px Georgia,serif;letter-spacing:3px}
+.veltaro-new-year-orbit{position:absolute;right:12%;top:50%;transform:translateY(-50%);font:clamp(110px,19vw,230px)/1 Georgia,serif;color:#d2ad680d;letter-spacing:-10px;z-index:-1}
+.veltaro-new-year-cta{white-space:nowrap;padding:19px 24px}
+.section{padding:100px clamp(20px,5vw,78px);background:radial-gradient(ellipse at 50% 0%,#240d15 0%,#0b0708 38%)}
+.section-heading p{font-size:12px;letter-spacing:6px}
+.section-heading h2{font-size:clamp(30px,4vw,48px);letter-spacing:2px}
+.gold-rule{width:92px;height:1px;box-shadow:0 0 12px #d2ad6866}
+.gender-selector{gap:22px}
+.gender-card{min-height:320px;border:1px solid #d2ad6855;border-radius:2px;background:linear-gradient(120deg,#1b0a10,#080607);box-shadow:0 18px 42px #0008;transition:transform .35s,border-color .35s,box-shadow .35s}
+.gender-card:hover{transform:translateY(-7px);border-color:#f0d69a;box-shadow:0 24px 50px #000b,0 0 28px #80002033}
+.gender-card:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#080607e8 0%,#080607a8 48%,transparent 100%);pointer-events:none}
+.gender-card strong,.gender-card .gender-kicker,.gender-card .gender-cta{position:relative;z-index:2}
+.gender-card strong{font:clamp(30px,4vw,46px) Georgia,serif;letter-spacing:2px;color:#f3e6d7}
+.gender-card .gender-kicker{color:#d2ad68;letter-spacing:4px;text-transform:uppercase;font-size:10px}
+.gender-card .gender-cta{display:inline-flex;gap:14px;align-items:center;color:#f0d69a;font-size:12px;letter-spacing:2px;text-transform:uppercase}
+.gender-photo{filter:saturate(.78) contrast(1.08);transition:transform .7s}
+.gender-card:hover .gender-photo{transform:scale(1.055)}
+.collection-benefits{margin:36px auto 30px;padding:23px 10px;border-top:1px solid #d2ad6833;border-bottom:1px solid #d2ad6833;max-width:1200px}
+.collection-benefit b{font-size:10px;letter-spacing:2px;color:#d2ad68}
+.collection-benefit span:last-child{font-size:12px;color:#c8b9aa}
+.search-filter-line{max-width:1050px;margin:30px auto 24px}
+.search-wrap input,.filter-control{border:1px solid #654b3b;border-radius:2px;background:#100a0c;color:#f5e9da}
+.filter-toggle{border:1px solid #d2ad68;border-radius:2px;background:#800020;color:#fff;letter-spacing:2px}
+#products{grid-template-columns:repeat(auto-fit,minmax(min(100%,255px),1fr));gap:24px;max-width:1500px}
+.product{position:relative;border:1px solid #48302c;border-radius:2px;background:linear-gradient(160deg,#1b1013,#0b0809);box-shadow:0 12px 30px #0005;transition:transform .35s,border-color .35s,box-shadow .35s}
+.product:hover{transform:translateY(-8px);border-color:#d2ad68;box-shadow:0 22px 48px #000b,0 0 25px #80002026}
+.product-image{height:clamp(245px,26vw,340px);background:radial-gradient(ellipse at 50% 42%,#fff 0%,#eee9e1 62%,#d6c9bb 100%)}
+.product-image img{transition:transform .55s cubic-bezier(.2,.7,.2,1);padding:12px}
+.product:hover .product-image img{transform:scale(1.055)}
+.product-info{padding:22px}
+.category{font-size:10px;letter-spacing:2.5px;color:#e0bd7b}
+.product-info h3{font-size:20px;line-height:1.35;color:#f3e7d9}
+.price{color:#e2bd77;font: bold 20px Georgia,serif}
+.product-actions button{border-radius:2px;background:linear-gradient(120deg,#800020,#4a071b);border-color:#d2ad68;letter-spacing:1.1px;transition:transform .2s,box-shadow .2s}
+.product-actions button:hover{transform:translateY(-2px);box-shadow:0 7px 18px #80002055}
+.product-actions .wa-card{background:transparent;color:#e2bd77}
+.about-contact{background:radial-gradient(ellipse at 10% 20%,#80002030,transparent 40%),linear-gradient(120deg,#17090d,#090606);padding:85px 7%}
+.about-contact h2{font-size:clamp(28px,3vw,40px)}
+.site-footer{border-top:1px solid #d2ad6844}
+@media(max-width:900px){
+ .hero{min-height:unset;grid-template-columns:1fr 1fr;padding:65px 5% 110px}
+ .hero-visual{height:480px;min-height:0}
+ .hero-benefits{left:5%;right:5%;bottom:26px;justify-content:space-between}
+ .veltaro-new-year{padding:42px 5%;min-height:240px}
+}
+@media(max-width:640px){
+ .site-header{box-shadow:0 8px 24px #0009}
+ .hero{display:flex;flex-direction:column;align-items:stretch;gap:0;padding:58px 7% 125px;min-height:0}
+ .hero-copy{max-width:none;padding:0}
+ .eyebrow{font-size:11px;letter-spacing:5px;margin-bottom:18px}
+ .hero h1{font-size:clamp(53px,13vw,76px);margin-bottom:19px;letter-spacing:1px}
+ .hero h1 span{letter-spacing:2px}
+ .hero-copy p{font-size:22px;margin-bottom:23px}
+ .shop-now{padding:15px 23px;font-size:10px}
+ .hero-visual{height:clamp(260px,78vw,390px);margin-top:8px}
+ .hero-benefits{left:6%;right:6%;bottom:23px;gap:8px;font-size:9px}
+ .hero-benefits .benefit{gap:6px}
+ .hero-benefits .benefit svg{width:27px;height:27px}
+ .hero-dots{display:none}
+ .veltaro-new-year{min-height:0;padding:40px 7%;display:block}
+ .veltaro-new-year:before{inset:8px}
+ .veltaro-new-year-kicker{font-size:10px;letter-spacing:4px}
+ .veltaro-new-year h2{font-size:27px;max-width:390px}
+ .veltaro-new-year p{font-size:13px}
+ .veltaro-new-year-cta{display:inline-flex;margin-top:24px;padding:15px 17px;font-size:9px}
+ .veltaro-new-year-orbit{right:5%;font-size:105px}
+ .section{padding:68px 5%}
+ .section-heading{margin-bottom:30px}
+ .section-heading h2{font-size:30px}
+ .gender-selector{gap:13px}
+ .gender-card{min-height:230px}
+ .gender-card strong{font-size:27px}
+ .gender-card .gender-kicker{font-size:8px;letter-spacing:2px}
+ .gender-card .gender-cta{font-size:9px}
+ .collection-benefits{display:grid;grid-template-columns:1fr;gap:16px;text-align:center;padding:20px 5px}
+ .collection-benefit{display:flex;justify-content:center;align-items:center;gap:9px;flex-wrap:wrap}
+ #products{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+ .product-image{height:clamp(155px,48vw,235px)}
+ .product-info{padding:13px}
+ .product-info h3{font-size:15px}
+ .price{font-size:16px}
+ .product-actions{grid-template-columns:1fr;gap:7px}
+ .product-actions button{padding:11px 5px;font-size:10px}
+ .about-contact{grid-template-columns:1fr;gap:30px;padding:60px 7%}
+}
+@media(prefers-reduced-motion:reduce){
+ .hero-watch,.product,.product-image img,.gender-card,.gender-photo{animation:none!important;transition:none!important}
+}
+</style>
 </head>
 <body>
 <a class="skip-to-collection" href="#collection">Skip to collection</a>
