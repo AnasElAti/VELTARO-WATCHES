@@ -92,5 +92,8 @@ test("storefront inline JavaScript remains syntactically valid", () => {
 test("dynamic stock labels retain source keys when the visitor changes language", () => {
   assert.ok(source.includes('root.querySelectorAll("[data-i18n]")'));
   assert.ok(source.includes("data-i18n-count"));
-  assert.ok(source.includes('translateText("Only {count} left"'));
+  assert.ok(source.includes('root.querySelectorAll("[data-i18n]")'));
+  assert.ok(source.includes("data-i18n-count"));
+  assert.ok(source.includes("stockTextEl.dataset.i18n=stockKey"));
+  assert.ok(source.includes("translateText(stockKey,stockParams)"));
 });
