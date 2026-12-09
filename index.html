@@ -2273,6 +2273,15 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 }
 @media(prefers-reduced-motion:reduce){.main-nav .tracking-nav-link{transition:none}}
 
+
+/* Storefront hierarchy refresh: make the two main collections visible immediately. */
+.gender-showcase{width:min(1240px,calc(100% - 48px));margin:clamp(28px,4vw,54px) auto clamp(34px,5vw,64px);scroll-margin-top:110px}
+.gender-showcase .section-heading{margin-bottom:22px}
+.gender-showcase .section-heading h2{margin:7px 0 0;font-size:clamp(20px,2.5vw,30px);letter-spacing:.14em}
+.gender-showcase .gender-selector{margin-top:0}
+#collection{scroll-margin-top:110px}
+@media(max-width:640px){.gender-showcase{width:calc(100% - 28px);margin:24px auto 34px}.gender-showcase .section-heading{margin-bottom:15px}.gender-showcase .gender-selector{gap:12px}}
+
 </style>
 <style id="veltaro-button-polish">
 :where(button,a,input,select,textarea):focus-visible{outline:2px solid #f0d18e!important;outline-offset:3px!important}
@@ -2291,6 +2300,13 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 @media(hover:none){:where(button:hover:not(:disabled)){transform:none;filter:none}}
 @media(prefers-reduced-motion:reduce){:where(button,a){transition:none!important}}
 </style>
+<link rel="preconnect" href="https://rulvukfpyxwvsfjfbhve.supabase.co" crossorigin>
+<link rel="dns-prefetch" href="//rulvukfpyxwvsfjfbhve.supabase.co">
+<link rel="preconnect" href="https://i.postimg.cc" crossorigin>
+<link rel="dns-prefetch" href="//i.postimg.cc">
+<link rel="preconnect" href="https://images.pexels.com" crossorigin>
+<link rel="dns-prefetch" href="//images.pexels.com">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 
 <style id="veltaro-performance-refinement">
 /* Keep the luxury look while avoiding expensive full-screen compositing. */
@@ -2541,6 +2557,57 @@ body{background:#080607}
   #products > .product{content-visibility:visible}
 }
 </style>
+
+<style id="veltaro-layout-refresh-2026">
+/* VELTARO 2027 storefront refresh: clearer hierarchy, shorter mobile journey */
+:root{--veltaro-burgundy:#800020;--veltaro-gold:#d5ad68}
+.site-header{position:sticky;top:0;z-index:800;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);background:rgba(8,7,8,.94);border-bottom:1px solid rgba(213,173,104,.22)}
+.gender-showcase{padding-top:clamp(34px,5vw,68px);padding-bottom:clamp(30px,4vw,54px);background:linear-gradient(180deg,#10090d 0%,#0b080a 100%)}
+.gender-showcase>.section-heading{margin-bottom:clamp(20px,3vw,34px)}
+.gender-showcase>.section-heading h2{font-size:clamp(25px,3.2vw,39px);letter-spacing:clamp(1px,.2vw,3px)}
+.gender-selector{margin-bottom:0}
+.gender-card{box-shadow:0 12px 30px rgba(0,0,0,.22)}
+.veltaro-new-year{margin-top:0}
+#collection{scroll-margin-top:90px}
+#shop-by-style{scroll-margin-top:90px}
+.site-header:after{content:"";position:absolute;left:5%;right:5%;bottom:-1px;height:1px;background:linear-gradient(90deg,transparent,#d5ad6866,transparent);pointer-events:none}
+@media(max-width:720px){
+ .site-header{backdrop-filter:none;-webkit-backdrop-filter:none}
+ .hero{min-height:0;height:auto;padding:34px 5% 78px;grid-template-columns:1fr;align-content:center;gap:0}
+ .hero-copy{width:100%;max-width:560px}
+ .eyebrow{margin-bottom:16px}
+ .hero h1{font-size:clamp(43px,12vw,64px);line-height:.96;margin-bottom:13px}
+ .hero-copy p{font-size:19px;line-height:1.25;margin-bottom:17px}
+ .shop-now{padding:13px 24px;font-size:15px}
+ .hero-visual{height:clamp(190px,54vw,270px);grid-row:auto;margin-top:4px}
+ .hero-watch{max-height:100%;width:100%;object-fit:contain}
+ .hero-benefits{bottom:13px;left:5%;right:5%;font-size:9px;gap:4px}
+ .benefit svg{width:21px;height:21px}
+ .gender-showcase{padding:30px 4% 28px}
+ .gender-showcase>.section-heading{margin-bottom:17px}
+ .gender-showcase>.section-heading p{font-size:11px;letter-spacing:2px;margin-bottom:7px}
+ .gender-showcase>.section-heading h2{font-size:22px;letter-spacing:1px}
+ .gender-showcase .gold-rule{margin:11px auto;width:48px}
+ .gender-selector{gap:10px}
+ .gender-card{min-height:156px;padding:17px 12px;border-radius:14px}
+ .gender-card .gender-kicker{font-size:11px;letter-spacing:.4px}
+ .gender-card strong{font-size:23px}
+ .gender-card .gender-cta{margin-top:8px;padding:9px 11px;font-size:12px;gap:7px}
+ .gender-photo{width:58%;opacity:.82}
+ .veltaro-new-year{padding-top:34px;padding-bottom:34px}
+ #collection{scroll-margin-top:82px}
+}
+@media(max-width:390px){
+ .hero{padding-top:27px;padding-bottom:72px}
+ .hero-visual{height:190px}
+ .gender-card{min-height:145px;padding:14px 9px}
+ .gender-card strong{font-size:20px}
+ .gender-card .gender-cta{font-size:11px;padding:8px 9px}
+ .gender-photo{width:56%}
+}
+@media(prefers-reduced-motion:reduce){.gender-card,.gender-card .gender-cta{transition:none!important}}
+</style>
+
 </head>
 <body>
 <a class="skip-to-collection" href="#collection">Skip to collection</a>
@@ -2569,9 +2636,6 @@ body{background:#080607}
   <div class="hero-benefits"><div class="benefit"><svg viewBox="0 0 32 32"><path d="M16 3 27 7v8c0 7-5 11-11 14C10 26 5 22 5 15V7Z"/><path d="m10 16 4 4 8-9"/></svg><span>Cash on<br>Delivery</span></div><div class="benefit"><svg viewBox="0 0 32 32"><path d="M2 9h18v15H2zM20 14h6l5 6v4H20z"/><circle cx="9" cy="25" r="3"/><circle cx="25" cy="25" r="3"/></svg><span>Rabat &amp; Salé Delivery</span></div><div class="benefit"><svg viewBox="0 0 32 32"><path d="M5 18v-4a11 11 0 0 1 22 0v4M5 17H3v7h5v-7ZM27 17h2v7h-5v-7ZM24 25c-1 3-4 4-8 4"/></svg><span>WhatsApp Support</span></div></div>
   <div class="hero-dots" id="hero-dots" aria-label="Featured watches"></div>
 </section>
-<div class="gender-selector" aria-label="Choose a collection">
-<button class="gender-card" type="button" data-gender="homme" onclick="selectGender('homme')" aria-label="Discover the men's collection"><span class="gender-kicker">Collection</span><strong>Hommes</strong><span class="gender-cta">Découvrir <span aria-hidden="true">→</span></span><img class="gender-photo" src="https://images.pexels.com/photos/7519019/pexels-photo-7519019.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=900" loading="lazy" decoding="async" fetchpriority="low" width="900" height="1100" alt="Men’s luxury fashion collection"></button>
-<button class="gender-card" type="button" data-gender="femme" onclick="selectGender('femme')" aria-label="Discover the women's collection"><span class="gender-kicker">Collection</span><strong>Femmes</strong><span class="gender-cta">Découvrir <span aria-hidden="true">→</span></span><img class="gender-photo" src="assets/femme-editorial.jpg" decoding="async" fetchpriority="low" width="900" height="1100" alt="Women’s luxury fashion collection" loading="lazy"></button></div>
 <section class="veltaro-new-year" id="veltaro-new-year-2027" aria-label="New Year 2027 campaign">
   <div class="veltaro-new-year-copy">
     <span class="veltaro-new-year-kicker">NEW YEAR 2027</span>
@@ -2589,17 +2653,21 @@ body{background:#080607}
   <a class="veltaro-new-year-cta" href="#collection">EXPLORE THE COLLECTION <span aria-hidden="true">→</span></a>
   <span class="veltaro-new-year-orbit" aria-hidden="true">2027</span>
 </section>
-<section class="special-offers" id="special-offers" aria-labelledby="special-offers-title" hidden>
-  <div class="special-offers-heading"><div><span class="special-offers-kicker">THE VELTARO PRIVILEGE</span><h2 id="special-offers-title">SPECIAL OFFERS</h2><p>Exceptional pieces. Special prices. A little more VELTARO.</p></div><a href="#collection" class="special-offers-link">EXPLORE ALL WATCHES <span aria-hidden="true">→</span></a></div>
-  <div class="special-offers-grid" id="special-offers-grid" aria-live="polite"></div>
+<section class="gender-showcase" id="shop-by-style" aria-label="Shop by collection">
+  <div class="section-heading"><p>DISCOVER YOUR STYLE</p><h2>CHOOSE YOUR COLLECTION</h2><div class="gold-rule"></div></div>
+  <div class="gender-selector" aria-label="Choose a collection">
+    <button class="gender-card" type="button" data-gender="homme" onclick="selectGender('homme')" aria-label="Discover the men's collection"><span class="gender-kicker">Collection</span><strong>Hommes</strong><span class="gender-cta">Découvrir <span aria-hidden="true">→</span></span><img class="gender-photo" src="https://images.pexels.com/photos/7519019/pexels-photo-7519019.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=900" loading="lazy" decoding="async" fetchpriority="low" width="900" height="1100" alt="Men’s luxury fashion collection"></button>
+    <button class="gender-card" type="button" data-gender="femme" onclick="selectGender('femme')" aria-label="Discover the women's collection"><span class="gender-kicker">Collection</span><strong>Femmes</strong><span class="gender-cta">Découvrir <span aria-hidden="true">→</span></span><img class="gender-photo" src="assets/femme-editorial.jpg" loading="lazy" decoding="async" fetchpriority="low" width="900" height="1100" alt="Women’s luxury fashion collection"></button>
+  </div>
 </section>
-<section class="section" id="collection"><div class="section-heading collection-heading"><p>THE VELTARO SELECTION</p><div class="gold-rule"></div></div>
 
+
+<section class="section" id="collection"><div class="section-heading collection-heading"><p>THE VELTARO SELECTION</p><h2>THE COLLECTION</h2><div class="gold-rule"></div></div>
 <div class="collection-benefits" aria-label="Store benefits"><div class="collection-benefit"><span class="benefit-mark" aria-hidden="true">✦</span><b>SECURE ORDERING</b><span>Simple WhatsApp checkout</span></div><div class="collection-benefit"><span class="benefit-mark" aria-hidden="true">◈</span><b>CASH ON DELIVERY</b><span>Pay when your order arrives</span></div><div class="collection-benefit"><span class="benefit-mark" aria-hidden="true">✧</span><b>PERSONAL SELECTION</b><span>Watches &amp; accessories</span></div></div>
 <div class="collection-tools locked">
 <div class="collection-subnav" id="collection-subnav" aria-label="Collection categories"></div>
 <div class="search-filter-line">
-<div class="search-wrap"><input id="product-search" type="search" placeholder="Search watches..." aria-label="Search watches" oninput="scheduleProductSearch()"></div>
+<div class="search-wrap"><input id="product-search" type="search" placeholder="Search watches..." aria-label="Search watches" oninput="filterProducts()"></div>
 <button class="filter-toggle" id="filter-toggle" type="button" aria-expanded="false" aria-controls="collection-filter-panel" onclick="toggleCollectionFilters()"><span aria-hidden="true">☷</span> <span class="filter-toggle-label">FILTER</span></button>
 </div>
 <div class="filter-panel" id="collection-filter-panel" hidden>
@@ -2719,7 +2787,6 @@ document.addEventListener("click", event => {
 
 const statusText = document.getElementById("status");
 let allProducts = [];
-let hasLoadedProductCatalog = false;
 let shippingZones = [];
 let cartItems = [];
 try {
@@ -2949,7 +3016,7 @@ function renderCart() {
   }
   wrap.innerHTML = cartItems.map((item, index) => `
     <div class="cart-item">
-      <img class="cart-item-image" src="${escapeHTML(item.image)}" alt="${escapeHTML(item.name)}" width="130" height="140" loading="lazy" fetchpriority="low" decoding="async">
+      <img class="cart-item-image" src="${escapeHTML(item.image)}" alt="${escapeHTML(item.name)}" loading="lazy" decoding="async">
       <div><div class="cart-item-name">${escapeHTML(item.name)}</div>${item.color_name ? '<div class="cart-item-price">Color: '+escapeHTML(item.color_name)+'</div>' : ''}<div class="cart-item-price">${formatMoney(item.price)}</div></div>
       <div class="quantity"><button aria-label="Decrease quantity" onclick="changeQuantity(${index},-1)">−</button><span>${item.quantity}</span><button aria-label="${hasStockLimit(item)&&item.quantity>=Number(item.stock)?"Maximum stock reached":"Increase quantity"}" title="${hasStockLimit(item)&&item.quantity>=Number(item.stock)?"Maximum stock reached":"Increase quantity"}" ${hasStockLimit(item)&&item.quantity>=Number(item.stock)?"disabled":""} onclick="changeQuantity(${index},1)">+</button></div>
       <button class="remove-item" aria-label="Remove item" onclick="removeItem(${index})">×</button>
@@ -3006,7 +3073,7 @@ async function checkoutWhatsApp() {
       <select id="checkout-city" name="city" autocomplete="address-level2" required><option value="">Choose your city</option>${shippingZones.filter(zone=>zone.is_active).map(zone=>`<option value="${escapeHTML(zone.city)}">${escapeHTML(zone.city.toLowerCase()==="sale" ? "Salé" : zone.city)}</option>`).join("")}</select><div class="checkout-delivery-summary" id="checkout-delivery-summary" aria-live="polite">Choose a city to calculate delivery.</div>
       <label for="checkout-address">Full delivery address</label>
       <textarea id="checkout-address" name="address" autocomplete="street-address" minlength="8" maxlength="240" rows="3" required placeholder="Street, neighborhood, building..."></textarea>
-      <div class="checkout-price-breakdown"><div><span>Subtotal</span><strong id="checkout-subtotal">—</strong></div><div><span>Delivery</span><strong id="checkout-delivery-fee">Choose a city</strong></div><div class="checkout-grand-total"><span>Total</span><strong id="checkout-total">—</strong></div></div><div class="checkout-cod-note"><span>✦</span> Cash on Delivery — pay when your order arrives.</div>
+      <div class="checkout-price-breakdown" aria-live="polite" aria-atomic="true"><div><span>Subtotal</span><strong id="checkout-subtotal">—</strong></div><div><span>Delivery</span><strong id="checkout-delivery-fee">Choose a city</strong></div><div class="checkout-grand-total"><span>Total</span><strong id="checkout-total">—</strong></div></div><div class="checkout-cod-note"><span>✦</span> Cash on Delivery — pay when your order arrives.</div>
       <button class="checkout-submit" type="submit">CONFIRM ORDER <span>→</span></button>
       <p class="checkout-privacy-note">Your details will be included in the WhatsApp message to VELTARO WATCHES.</p>
     </form>`;
@@ -3014,9 +3081,12 @@ async function checkoutWhatsApp() {
   document.body.appendChild(overlay);
   syncPageScroll();
 
+  const checkoutReturnFocus = document.querySelector(".cart-overlay.open .checkout-btn") || document.querySelector(".checkout-btn");
   const close = () => {
+    if (overlay.querySelector("#veltaro-checkout-form")?.dataset.submitting === "true") return;
     overlay.remove();
     syncPageScroll();
+    checkoutReturnFocus?.focus?.();
   };
   overlay.querySelector(".checkout-close").addEventListener("click", close);
   const citySelect=overlay.querySelector("#checkout-city");
@@ -3070,10 +3140,6 @@ async function checkoutWhatsApp() {
     });
     if (firstInvalid) { firstInvalid.reportValidity(); firstInvalid.focus(); return; }
 
-    // Lock checkout while authoritative prices, stock and delivery are refreshed.
-    if (form.dataset.refreshing === "true" || form.dataset.submitting === "true") return;
-    form.dataset.refreshing = "true";
-
     // Refresh authoritative catalog prices, stock and delivery fee immediately before saving.
     try {
       const client=getSupabaseClient();
@@ -3100,9 +3166,6 @@ async function checkoutWhatsApp() {
       }
       if(!freshZone) throw new Error("Delivery is no longer available for this city. Please choose another city.");
       deliveryFee=Number(freshZone.delivery_fee);
-      if (!Number.isFinite(deliveryFee) || deliveryFee < 0) {
-        throw new Error("The delivery fee is temporarily unavailable. Please contact VELTARO WATCHES.");
-      }
       updateCartCount();
       renderCart();
       overlay.querySelector("#checkout-subtotal").textContent=formatMoney(cartItems.reduce((sum,item)=>sum+item.price*item.quantity,0));
@@ -3110,12 +3173,10 @@ async function checkoutWhatsApp() {
       overlay.querySelector("#checkout-total").textContent=formatMoney(cartItems.reduce((sum,item)=>sum+item.price*item.quantity,0)+deliveryFee);
       renderCheckoutItems();
     } catch(refreshError) {
-      form.dataset.refreshing = "false";
       console.error("VELTARO checkout refresh:",refreshError);
-      alert("We could not confirm the latest prices, stock and delivery fee. Your cart is safe. Please try again in a moment.");
+      alert(refreshError.message||"We could not refresh prices and stock. Please try again.");
       return;
     }
-    form.dataset.refreshing = "false";
 
     const subtotal=Math.round(cartItems.reduce((sum,item)=>sum+Number(item.price)*item.quantity,0)*100)/100;
     const total=Math.round((subtotal+deliveryFee)*100)/100;
@@ -3153,6 +3214,7 @@ async function checkoutWhatsApp() {
     submitButton.disabled = true;
     closeButton.disabled = true;
     form.querySelectorAll("input, textarea").forEach(input => { input.readOnly = true; });
+    citySelect.disabled = true;
     submitButton.textContent = "SAVING YOUR ORDER…";
     try {
       const client = getSupabaseClient();
@@ -3171,8 +3233,6 @@ async function checkoutWhatsApp() {
       });
       if (error) throw error;
 
-      // Refresh this visitor's catalog immediately after the database reserves stock.
-      void loadProducts();
       const details = orderItems.map(item => `• ${item.name}${item.color_name ? " ("+item.color_name+")" : ""} — ${item.quantity} × ${formatMoney(item.unit_price)}`).join("\n");
       const message = `Hello VELTARO WATCHES!\nOrder reference: ${orderNumber}\n\nMy order has been submitted through your website:\n${details}\n\nSubtotal: ${formatMoney(subtotal)}\nDelivery: ${formatMoney(deliveryFee)}\nTotal: ${formatMoney(total)}\nPayment: Cash on Delivery\n\nDELIVERY DETAILS\nFull name: ${name}\nPhone: ${phone}\nCity: ${city}\nAddress: ${address}\n\nPlease confirm my order and delivery details.`;
       cartItems = [];
@@ -3191,9 +3251,11 @@ async function checkoutWhatsApp() {
       form.dataset.submitting = "false";
       submitButton.disabled = false;
       closeButton.disabled = false;
+      citySelect.disabled = false;
       form.querySelectorAll("input, textarea").forEach(input => { input.readOnly = false; });
       submitButton.textContent = "TRY AGAIN";
-      alert("Your order could not be saved. Your cart is safe and no confirmation was sent. Please try again in a moment.");
+      const reason = String(error?.message || error?.details || error?.hint || "Unknown error").slice(0, 260);
+      alert("Your order was not saved. Your cart is safe.\n\nReason: " + reason);
     }
   });
 
@@ -3203,7 +3265,7 @@ async function loadShippingZones(){
  try{
   const {data,error}=await getSupabaseClient().from("shipping_zones").select("id,city,delivery_fee,is_active").eq("is_active",true).order("city");
   if(error)throw error;
-  shippingZones=Array.isArray(data)?data.filter(zone=>zone&&zone.is_active&&String(zone.city||"").trim()&&Number.isFinite(Number(zone.delivery_fee))&&Number(zone.delivery_fee)>=0):[];
+  shippingZones=Array.isArray(data)?data:[];
  }catch(error){shippingZones=[];console.error("VELTARO shipping zones:",error);}
 }
 async function loadProductReviews(productId,overlay){
@@ -3528,8 +3590,6 @@ function showProductDetails(product, preferredVariantId = null) {
       }
       const candidate = candidates[index];
       const preload = new Image();
-      preload.decoding = "async";
-      preload.fetchPriority = "high";
       preload.onload = () => {
         if (token !== galleryRequestToken || !photo.isConnected) return;
         image = candidate;
@@ -3751,12 +3811,15 @@ function renderProducts(products) {
            image.src = nextImage;
            return;
          }
-         // The next variant is already preloaded; swap immediately instead of
-         // waiting through a separate 170 ms fade-out timer.
-         image.classList.remove("variant-image-leave", "variant-image-enter");
-         image.src = nextImage;
-         image.classList.add("variant-image-enter");
-         image.addEventListener("animationend", () => image.classList.remove("variant-image-enter"), { once: true });
+         image.classList.remove("variant-image-enter");
+         image.classList.add("variant-image-leave");
+         window.setTimeout(() => {
+           if (!image.isConnected || image.dataset.variantChangeId !== changeId) return;
+           image.src = nextImage;
+           image.classList.remove("variant-image-leave");
+           image.classList.add("variant-image-enter");
+           image.addEventListener("animationend", () => image.classList.remove("variant-image-enter"), { once: true });
+         }, 170);
        };
        const preload = new Image();
        preload.onload = applyImage;
@@ -3912,14 +3975,6 @@ function toggleFavoritesView() {
   button.textContent = favoritesOnly ? "♥ Favorites" : "♡ Favorites";
   filterProducts();
 }
-let productSearchTimer = null;
-function scheduleProductSearch() {
-  if (productSearchTimer) window.clearTimeout(productSearchTimer);
-  productSearchTimer = window.setTimeout(() => {
-    productSearchTimer = null;
-    filterProducts();
-  }, 140);
-}
 function filterProducts() {
  if(!selectedGender){productsContainer.innerHTML="";statusText.textContent="Choose Homme or Femme above to discover the collection.";return;}
  const query=document.getElementById("product-search").value.trim().toLowerCase();
@@ -3963,14 +4018,12 @@ function initHeroWatchCarousel(products) {
   dots.replaceChildren();
   if (!featured.length) return;
   let activeIndex = 0;
-  let heroImageRequestId = 0;
   const prefersReducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
   const showWatch = (index, animate = true) => {
     const product = featured[index];
     const imageUrl = productImage(product);
     if (!imageUrl) return;
     activeIndex = index;
-    const requestId = ++heroImageRequestId;
     hero.setAttribute("aria-label", "View details for " + (product.name || "featured watch"));
     dots.querySelectorAll("button").forEach((dot, dotIndex) => {
       dot.setAttribute("aria-current", dotIndex === index ? "true" : "false");
@@ -3978,26 +4031,25 @@ function initHeroWatchCarousel(products) {
     });
     const preload = new Image();
     preload.onload = () => {
-      // Ignore an older image request if the visitor selected another slide.
-      if (requestId !== heroImageRequestId) return;
       if (animate && !prefersReducedMotion) hero.classList.add("is-changing");
-      hero.onload = () => {
-        hero.classList.remove("placeholder");
-        hero.parentElement.classList.add("image-loaded");
-        hero.classList.remove("is-changing");
-      };
-      hero.onerror = () => {
-        hero.classList.add("placeholder");
-        hero.parentElement.classList.remove("image-loaded");
-        hero.classList.remove("is-changing");
-      };
-      hero.alt = product.name ? product.name + " — VELTARO WATCHES" : "Featured VELTARO luxury watch";
-      hero.decoding = "async";
-      hero.fetchPriority = index === 0 ? "high" : "auto";
-      hero.src = imageUrl;
+      window.setTimeout(() => {
+        hero.onload = () => {
+          hero.classList.remove("placeholder");
+          hero.parentElement.classList.add("image-loaded");
+          hero.classList.remove("is-changing");
+        };
+        hero.onerror = () => {
+          hero.classList.add("placeholder");
+          hero.parentElement.classList.remove("image-loaded");
+          hero.classList.remove("is-changing");
+        };
+        hero.alt = product.name ? product.name + " — VELTARO WATCHES" : "Featured VELTARO luxury watch";
+        hero.decoding = "async";
+        hero.fetchPriority = index === 0 ? "high" : "auto";
+        hero.src = imageUrl;
+      }, animate && !prefersReducedMotion ? 220 : 0);
     };
     preload.onerror = () => {
-      if (requestId !== heroImageRequestId) return;
       const dot = dots.children[index];
       if (dot) dot.disabled = true;
     };
@@ -4056,31 +4108,6 @@ function initHeroWatchCarousel(products) {
   }
 }
 
-
-function renderSpecialOffers() {
-  const section = document.getElementById("special-offers");
-  const grid = document.getElementById("special-offers-grid");
-  if (!section || !grid) return;
-  const offers = allProducts
-    .filter(product => getDiscount(product) > 0 && !(productStockSummary(product) !== null && productStockSummary(product) !== undefined && productStockSummary(product) !== "" && Number(productStockSummary(product)) <= 0) && productImage(product))
-    .sort((a, b) => getDiscount(b) - getDiscount(a))
-    .slice(0, 4);
-  section.hidden = offers.length === 0;
-  if (!offers.length) { grid.replaceChildren(); return; }
-  grid.innerHTML = offers.map((product, index) => {
-    const discount = getDiscount(product);
-    const image = productImage(product);
-    return `<article class="special-offer-card">
-      <button class="special-offer-image" type="button" data-offer-view="${index}" aria-label="View ${escapeHTML(product.name)}"><img src="${escapeHTML(image)}" alt="${escapeHTML(product.name)}" width="520" height="520" loading="lazy" fetchpriority="low" decoding="async"><span class="special-offer-ribbon">SAVE ${discount}%</span></button>
-      <div class="special-offer-info"><span class="special-offer-label">SPECIAL PRICE</span><h3>${escapeHTML(product.name)}</h3><div class="special-offer-prices"><strong>${formatMoney(getFinalPrice(product))}</strong><del>${formatMoney(product.price)}</del></div><button class="special-offer-cta" type="button" data-offer-view="${index}">DISCOVER THIS OFFER <span aria-hidden="true">→</span></button></div>
-    </article>`;
-  }).join("");
-  grid.querySelectorAll("[data-offer-view]").forEach(button => button.addEventListener("click", () => {
-    const product = offers[Number(button.dataset.offerView)];
-    if (product) showProductDetails(product);
-  }));
-}
-
 async function loadProducts() {
   const loaderFailsafe = window.setTimeout(() => {
     const loader = document.getElementById("veltaro-loader");
@@ -4097,8 +4124,6 @@ async function loadProducts() {
     const { data, error } = await client.from("products").select("id,name,description,price,imageUR,stock,category,image_url,created_at,is_active,discount,sku,gender,variants,images,flash_sale_discount,flash_sale_starts_at,flash_sale_ends_at").eq("is_active", true).order("created_at", { ascending: false });
     if (error) throw error;
     allProducts = Array.isArray(data) ? data : [];
-    hasLoadedProductCatalog = true;
-    renderSpecialOffers();
     initHeroWatchCarousel(allProducts);
     renderRecentlyViewed();
     if (selectedGender) buildCollectionFilters();
@@ -4119,7 +4144,11 @@ async function loadProducts() {
 document.addEventListener("keydown", event => {
   if (event.key !== "Escape") return;
   const checkout = document.querySelector(".checkout-overlay");
-  if (checkout) { checkout.remove(); syncPageScroll(); return; }
+  if (checkout) {
+    if (checkout.querySelector("#veltaro-checkout-form")?.dataset.submitting === "true") return;
+    checkout.querySelector(".checkout-close")?.click();
+    return;
+  }
   const viewerClose = document.querySelector(".image-viewer .image-viewer-close");
   if (viewerClose) { viewerClose.click(); return; }
   const detail = document.querySelector(".detail-overlay");
@@ -4418,9 +4447,7 @@ function initStorefrontLanguage() {
 function initVeltaroMotion(){
   const selectors=".section-heading,.gender-card,.collection-benefit,.product,.about-contact > div,.hero-benefits .benefit,.collection-subnav button,.site-footer nav,.recent-card";
   const reduced=window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const touchDevice=window.matchMedia && window.matchMedia("(hover: none), (pointer: coarse)").matches;
-  // Skip scroll-reveal observers on touch devices; cards remain visible and responsive.
-  if(reduced || touchDevice){document.querySelectorAll(selectors).forEach(el=>el.classList.add("is-visible"));return;}
+  if(reduced){document.querySelectorAll(selectors).forEach(el=>el.classList.add("is-visible"));return;}
   if(!("IntersectionObserver" in window)){document.querySelectorAll(selectors).forEach(el=>el.classList.add("is-visible"));return;}
   const observer=new IntersectionObserver(entries=>{
     entries.forEach(entry=>{
@@ -4446,9 +4473,6 @@ initVeltaroMotion();
 initializeVisualFeatures();
 loadShippingZones();
 loadProducts();
-document.addEventListener("visibilitychange", () => {
-  if (document.visibilityState === "visible" && hasLoadedProductCatalog) void loadProducts();
-});
 document.querySelectorAll("#track-order-link, #track-order-nav-link").forEach(link=>link.addEventListener("click",event=>{event.preventDefault();openOrderTracking();}));
 </script>
 
@@ -4904,9 +4928,7 @@ body.light-theme .about-values article p{color:#6f5b54}
 <script id="veltaro-3d-auto">
 (()=> {
   const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const finePointer = window.matchMedia && window.matchMedia("(hover:hover) and (pointer:fine)").matches;
-  // The interactive 3D pointer layer is desktop-only; avoid observers/listeners on phones and tablets.
-  if (reduce || !finePointer) return;
+  if (reduce) return;
   const targets = ".product,.gender-card,.about-values article,.contact-brand,.faq-item,.detail-photo,.cart-panel,.checkout-card,.hero-copy";
   const apply = root => {
     if (!root || root.nodeType !== 1) return;
@@ -4916,6 +4938,7 @@ body.light-theme .about-values article p{color:#6f5b54}
   apply(document.documentElement);
   const observer = new MutationObserver(records => records.forEach(record => record.addedNodes.forEach(node => apply(node))));
   observer.observe(document.documentElement,{childList:true,subtree:true});
+  if (!window.matchMedia("(hover:hover) and (pointer:fine)").matches) return;
   let frame = 0, active = null, pointer = null;
   const reset = el => {el.style.setProperty("--v3d-x","0deg");el.style.setProperty("--v3d-y","0deg");el.style.setProperty("--v3d-lift","0px");el.classList.remove("v3d-active");};
   document.addEventListener("pointerover",event=>{const el=event.target.closest?.(".v3d-surface");if(!el||el===active)return;if(active)reset(active);active=el;active.classList.add("v3d-active");});
@@ -5045,6 +5068,19 @@ button,a,[role="button"]{-webkit-tap-highlight-color:transparent}
 @media(prefers-reduced-motion:reduce){.veltaro-countdown-unit{box-shadow:none}}
 </style>
 
+
+<!-- Homepage campaign placement: directly below the main hero and above collection shortcuts. -->
+<style id="veltaro-homepage-new-year-integration">
+#veltaro-new-year-2027{width:100%;margin:0;scroll-margin-top:96px}
+#veltaro-new-year-2027 .veltaro-new-year-copy{max-width:720px}
+#veltaro-new-year-2027 .veltaro-countdown{max-width:520px}
+@media(max-width:720px){
+ #veltaro-new-year-2027{padding:34px 7% 38px}
+ #veltaro-new-year-2027 .veltaro-new-year-copy{max-width:100%}
+ #veltaro-new-year-2027 .veltaro-countdown{width:100%;max-width:430px;margin-left:auto;margin-right:auto}
+ #veltaro-new-year-2027 .veltaro-new-year-cta{margin-top:22px}
+}
+</style>
 
 <!-- VELTARO NEW YEAR 2027 VISIBLE LAYER FIX -->
 <style id="veltaro-new-year-2027-visible-layer-fix">
@@ -5215,17 +5251,36 @@ button,a,[role="button"]{-webkit-tap-highlight-color:transparent}
   .veltaro-countdown-unit strong { animation: none !important; }
 }
 </style>
-
-<style id="veltaro-special-offers">
-.special-offers{position:relative;overflow:hidden;padding:76px clamp(18px,5vw,72px) 82px;background:radial-gradient(ellipse at 12% 0%,rgba(128,0,32,.25),transparent 48%),linear-gradient(145deg,#100d0d,#171012 58%,#0c0b0b);border-top:1px solid rgba(213,173,104,.3);border-bottom:1px solid rgba(213,173,104,.22)}
-.special-offers[hidden]{display:none!important}.special-offers-heading{max-width:1320px;margin:0 auto 30px;display:flex;align-items:end;justify-content:space-between;gap:24px}.special-offers-kicker{color:#d5ad68;font-size:11px;letter-spacing:3px;font-weight:700}.special-offers-heading h2{margin:9px 0 8px;color:#f4e8d7;font:clamp(27px,4vw,42px) Georgia,serif;letter-spacing:2px}.special-offers-heading p{margin:0;color:#c7b7a9;font-size:14px}.special-offers-link{color:#e5c17d;text-decoration:none;font-size:11px;letter-spacing:1.3px;white-space:nowrap;padding-bottom:5px}.special-offers-grid{max-width:1320px;margin:auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}.special-offer-card{min-width:0;overflow:hidden;background:linear-gradient(155deg,rgba(255,255,255,.055),rgba(255,255,255,.012));border:1px solid rgba(213,173,104,.24);border-radius:13px;transition:border-color .25s ease,transform .25s ease}.special-offer-image{position:relative;display:block;width:100%;padding:0;border:0;background:#100d0e;aspect-ratio:1/1;overflow:hidden;cursor:pointer}.special-offer-image img{display:block;width:100%;height:100%;object-fit:contain;mix-blend-mode:normal;transition:transform .45s ease}.special-offer-ribbon{position:absolute;top:13px;left:13px;padding:7px 10px;background:#800020;color:#fff1dc;border:1px solid rgba(240,209,142,.55);font-size:10px;letter-spacing:1px;font-weight:800}.special-offer-info{padding:17px}.special-offer-label{color:#d5ad68;font-size:9px;letter-spacing:2px;font-weight:700}.special-offer-info h3{min-height:42px;margin:8px 0 12px;color:#f2e7d9;font-size:15px;font-weight:600;line-height:1.4}.special-offer-prices{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.special-offer-prices strong{color:#f0d18e;font-size:18px}.special-offer-prices del{color:#9f8f85;font-size:12px}.special-offer-cta{display:flex;align-items:center;justify-content:space-between;width:100%;margin-top:16px;padding:12px 13px;border:1px solid rgba(213,173,104,.5);background:rgba(128,0,32,.23);color:#f0d9ad;font-size:10px;letter-spacing:1px;cursor:pointer;transition:background .2s ease,border-color .2s ease}.special-offer-cta:hover{background:#800020;border-color:#d5ad68}.special-offer-card:hover{border-color:rgba(213,173,104,.65);transform:translateY(-3px)}.special-offer-card:hover .special-offer-image img{transform:scale(1.035)}
-@media(max-width:900px){.special-offers-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.special-offers{padding:55px 18px 60px}}
-@media(max-width:520px){.special-offers-heading{align-items:start;flex-direction:column;gap:13px}.special-offers-heading h2{font-size:29px}.special-offer-info{padding:12px}.special-offer-info h3{font-size:13px;min-height:36px}.special-offer-prices strong{font-size:15px}.special-offer-cta{font-size:9px;padding:11px 9px}.special-offer-ribbon{top:8px;left:8px;padding:6px 7px;font-size:9px}}
-@media(hover:none),(prefers-reduced-motion:reduce){.special-offer-card,.special-offer-image img,.special-offer-cta{transition:none!important}.special-offer-card:hover{transform:none}.special-offer-card:hover .special-offer-image img{transform:none}}
-
-/* Tighten the Homme / Femme pairing */
-.gender-selector{max-width:860px;gap:14px}
-@media(max-width:650px){.gender-selector{max-width:100%;gap:8px}}
-</style>
 </body>
 </html>
+
+<style id="veltaro-product-experience-v2">
+/* Product cards: clearer hierarchy, calmer motion and consistent tap targets. */
+#products{align-items:stretch}
+#products .product{overflow:hidden;border:1px solid rgba(213,173,104,.2);background:linear-gradient(180deg,rgba(27,13,19,.96),rgba(10,8,10,.99));box-shadow:0 10px 28px rgba(0,0,0,.2);transition:border-color .22s ease,box-shadow .22s ease,transform .22s ease}
+#products .product:hover{border-color:rgba(213,173,104,.62);box-shadow:0 16px 34px rgba(0,0,0,.34),0 0 22px rgba(128,0,32,.12)}
+#products .product-image{overflow:hidden;border-bottom-color:rgba(213,173,104,.28)}
+#products .product-image img{transition:transform .35s ease,opacity .2s ease}
+#products .product-image img.is-loaded{opacity:1}
+#products .product:hover .product-image img{transform:scale(1.035)}
+#products .product-info{gap:0}
+#products .product-info h3{color:#f4e9dc;text-wrap:balance}
+#products .price-row .price{color:#f0d18e;font-weight:700}
+#products .product-badge{top:13px;left:13px;padding:7px 10px;border:1px solid rgba(240,209,142,.65);background:linear-gradient(120deg,#800020,#4c1024);color:#f7dfaa;font-size:9px;letter-spacing:1.15px;box-shadow:0 5px 14px #0007}
+#products .favorite-btn,#products .compare-btn{width:36px;height:36px;display:grid;place-items:center;border:1px solid rgba(213,173,104,.48);background:rgba(10,8,10,.86);color:#f0d18e;border-radius:50%;backdrop-filter:none}
+#products .favorite-btn.active{color:#ff9eae;border-color:#a94c60}
+#products .card-variant-swatches{min-height:30px}
+#products .product-actions{padding-top:4px}
+#products .product-actions .add-card{min-height:46px;border-radius:3px;letter-spacing:1px}
+#products .product-actions .add-card:disabled{filter:grayscale(.55)}
+@media(max-width:720px){
+ #products .product{box-shadow:0 6px 17px rgba(0,0,0,.18)}
+ #products .product-image{min-height:0}
+ #products .product-info h3{min-height:40px}
+ #products .product-badge{top:8px;left:8px;padding:5px 6px;font-size:8px;letter-spacing:.55px}
+ #products .favorite-btn,#products .compare-btn{width:31px;height:31px}
+ #products .product-actions .add-card{min-height:42px;padding:8px 4px}
+}
+@media(hover:none){#products .product:hover{transform:none}#products .product:hover .product-image img{transform:none}}
+@media(prefers-reduced-motion:reduce){#products .product,#products .product-image img{transition:none!important}#products .product:hover .product-image img{transform:none}}
+</style>

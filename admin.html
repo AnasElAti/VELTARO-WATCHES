@@ -419,13 +419,13 @@ table{min-width:620px}
     <div id="oldImagesProgress" class="muted" style="margin-top:8px" aria-live="polite"></div>
   </section>
   <section class="panel" id="productsPanel">
-    <div class="panel-head"><h2>Gestion des produits</h2><div class="toolbar"><input id="searchProducts" class="field" placeholder="Rechercher un produit…"><button id="exportProductsBtn" class="btn secondary" type="button">Exporter CSV</button><button id="refreshBtn" class="btn secondary">Actualiser</button></div></div>
+    <div class="panel-head"><h2>Gestion des produits</h2><div class="toolbar"><input id="searchProducts" class="field" placeholder="Rechercher un produit…" aria-label="Rechercher un produit"><select id="productStockFilter" class="field" aria-label="Filtrer les produits par stock"><option value="all">Tous les stocks</option><option value="available">En stock</option><option value="low">Stock faible (1–5)</option><option value="out">Rupture de stock</option><option value="untracked">Stock non suivi</option></select><button id="exportProductsBtn" class="btn secondary" type="button">Exporter CSV</button><button id="exportInventoryBtn" class="btn secondary" type="button">Exporter inventaire</button><button id="refreshBtn" class="btn secondary" type="button">Actualiser</button></div></div>
     <div id="tableStatus" class="loading">Chargement des produits…</div>
     <div class="table-wrap"><table id="productsTable" class="hidden"><thead><tr><th>Produit</th><th>Catégorie</th><th>Genre</th><th>Prix</th><th>Stock</th><th>Statut</th><th>Actions</th></tr></thead><tbody id="productsBody"></tbody></table></div>
   </section>
   <section class="panel" id="ordersPanel">
     <div class="panel-head">
-      <div><h2>Gestion des commandes</h2><div class="muted" id="ordersCount">Commandes enregistrées</div><div class="muted">Le stock est réservé dès l'enregistrement de la commande et restitué si une commande non expédiée est annulée.</div></div>
+      <div><h2>Gestion des commandes</h2><div class="muted" id="ordersCount">Commandes enregistrées</div><div class="muted">Le stock est déduit à la confirmation et restitué si une commande confirmée est annulée.</div></div>
       <div class="toolbar">
         <input id="searchOrders" class="field" placeholder="Rechercher une commande…">
         <select id="orderStatusFilter" class="field" aria-label="Filtrer par statut">
@@ -718,12 +718,24 @@ $("productGalleryFiles").addEventListener("change",e=>{
 $("productGalleryPreview").addEventListener("click",e=>{const btn=e.target.closest("[data-gallery-remove]");if(!btn)return;const removed=productGalleryDraft.splice(Number(btn.dataset.galleryRemove),1)[0];if(removed?.preview)URL.revokeObjectURL(removed.preview);renderProductGalleryDraft();});
 $("pImageFile").addEventListener("change",()=>{const file=$("pImageFile").files?.[0];if(!file){$("imageUploadPreview").classList.add("hidden");return}if(!["image/jpeg","image/png","image/webp","image/avif"].includes(file.type)||file.size>10*1024*1024){$("pImageFile").value="";message("formNotice","Choisissez une image JPG, PNG, WebP ou AVIF de 10 Mo maximum.");$("imageUploadPreview").classList.add("hidden");return}$("pImagePreview").src=URL.createObjectURL(file);$("imageUploadPreview").classList.remove("hidden");message("formNotice","");});
 $("addVariantBtn").addEventListener("click",()=>{syncVariantDraftFromRows();variantDraft.push({id:crypto.randomUUID(),color_name:"",color_code:"#171717",image_url:"",images:[],image_files:[],stock:0});renderVariantRows();});
+$("variantRows").addEventListener("click",e=>{const btn=e.target.closest("[data-vremove]");if(!btn)return;syncVariantDraftFromRows();variantDraft.splice(Number(btn.dataset.vremove),1);renderVariantRows();});
 $("variantRows").addEventListener("change",e=>{const input=e.target.closest("[data-vfiles]");if(!input)return;const row=input.closest(".variant-row"),i=Number(row.dataset.variantRow);syncVariantDraftFromRows();for(const file of [...(input.files||[])]){if(!["image/jpeg","image/png","image/webp","image/avif"].includes(file.type)||file.size>10*1024*1024){message("formNotice","Chaque photo doit être JPG, PNG, WebP ou AVIF et faire 10 Mo maximum.");continue;}variantDraft[i].image_files.push(file);}renderVariantRows();});
 $("variantRows").addEventListener("click",e=>{const c=e.target.closest("[data-vremove]");if(c){syncVariantDraftFromRows();variantDraft.splice(Number(c.dataset.vremove),1);renderVariantRows();return;}const im=e.target.closest("[data-vremove-image]");if(im){syncVariantDraftFromRows();const row=im.closest(".variant-row");variantDraft[Number(row.dataset.variantRow)].images.splice(Number(im.dataset.vremoveImage),1);renderVariantRows();return;}const f=e.target.closest("[data-vremove-file]");if(f){syncVariantDraftFromRows();const row=f.closest(".variant-row");variantDraft[Number(row.dataset.variantRow)].image_files.splice(Number(f.dataset.vremoveFile),1);renderVariantRows();}});
 $("variantRows").addEventListener("input",e=>{const row=e.target.closest(".variant-row");if(!row)return;const color=row.querySelector("[data-vcode]");if(color){const preview=row.querySelector(".variant-color-preview");preview.style.background=/^#[0-9a-fA-F]{6}$/.test(color.value)?color.value:"#171717";}});
+function productStockInfo(p){
+ const variants=Array.isArray(p.variants)?p.variants.filter(v=>v&&v.is_active!==false):[];
+ const tracked=variants.length?variants.reduce((sum,v)=>sum+Number(v.stock||0),0):p.stock;
+ const untracked=tracked===null||tracked===undefined||tracked==="";
+ const quantity=untracked?null:Number(tracked);
+ return {variants,quantity,state:untracked?"untracked":quantity<=0?"out":quantity<=5?"low":"available"};
+}
 function renderProducts(){
  const term=$("searchProducts").value.trim().toLowerCase();
- const list=products.filter(p=>[p.name,p.sku,p.category,p.gender].some(v=>String(v||"").toLowerCase().includes(term)));
+ const stockFilter=$("productStockFilter")?.value||"all";
+ const list=products.filter(p=>{
+  const matchesTerm=[p.name,p.sku,p.category,p.gender].some(v=>String(v||"").toLowerCase().includes(term));
+  return matchesTerm&&(stockFilter==="all"||productStockInfo(p).state===stockFilter);
+ });
  $("tableStatus").classList.toggle("hidden",list.length>0);
  $("tableStatus").textContent=list.length?"":(products.length?"Aucun résultat pour cette recherche.":"Aucun produit enregistré.");
  $("productsTable").classList.toggle("hidden",list.length===0);
@@ -900,6 +912,19 @@ function exportProductsCSV(){
  ["Nom","SKU","Catégorie","Genre","Prix MAD","Ancien prix MAD","Stock","Actif","Images"],
  list.map(p=>[p.name,p.sku,p.category,p.gender,p.price,p.old_price,p.stock,p.is_active?"Oui":"Non",[p.image_url,...(Array.isArray(p.images)?p.images:[])].filter(Boolean).join(" | ")]));
 }
+function exportInventoryCSV(){
+ const rows=[];
+ for(const p of products){
+  const variants=Array.isArray(p.variants)?p.variants.filter(v=>v&&v.is_active!==false):[];
+  if(variants.length){
+   for(const v of variants)rows.push([p.name,p.sku,v.color_name||"",v.color_code||"",p.price,v.stock??"",Number(v.stock||0)<=0?"Rupture":Number(v.stock)<=5?"Stock faible":"En stock",p.is_active?"Oui":"Non",(v.images||[]).join(" | ")||v.image_url||""]);
+  }else{
+   const info=productStockInfo(p);
+   rows.push([p.name,p.sku,"","",p.price,info.quantity??"",info.state==="untracked"?"Non suivi":info.state==="out"?"Rupture":info.state==="low"?"Stock faible":"En stock",p.is_active?"Oui":"Non",[p.image_url,...(Array.isArray(p.images)?p.images:[])].filter(Boolean).join(" | ")]);
+  }
+ }
+ downloadAdminCSV("veltaro-inventaire-par-couleur.csv",["Produit","SKU","Couleur","Code couleur","Prix MAD","Quantité","État du stock","Actif","Photos"],rows);
+}
 function exportOrdersCSV(){
  const term=$("searchOrders").value.trim().toLowerCase(),status=$("orderStatusFilter").value;
  const list=orders.filter(o=>{
@@ -954,22 +979,7 @@ function openOrderDetails(order){
   '<div class="order-detail-box full"><div class="order-detail-label">Adresse de livraison</div><div class="order-detail-value">'+escapeHTML(order.address)+'</div></div>'+
   '</div><div class="order-detail-label">Articles commandés</div><table class="order-lines"><tbody>'+lines+'</tbody></table><div class="order-lines-total"><span>Sous-total</span><strong>'+money(order.subtotal)+'</strong></div><div class="order-lines-total"><span>Livraison</span><strong>'+money(order.delivery_fee||0)+'</strong></div><div class="order-lines-total"><span>Total · Paiement à la livraison</span><strong>'+money(order.total)+'</strong></div>';
  $("orderId").value=order.id;
- const allowedStatusTransitions={
-  new:["new","confirmed","cancelled"],
-  confirmed:["confirmed","shipped","cancelled"],
-  shipped:["shipped","delivered"],
-  delivered:["delivered"],
-  cancelled:["cancelled"]
- };
- const statusSelect=$("orderStatus");
- const selectableStatuses=allowedStatusTransitions[order.status]||[order.status];
- statusSelect.replaceChildren(...selectableStatuses.map(status=>{
-  const option=document.createElement("option");
-  option.value=status;
-  option.textContent=ORDER_STATUSES[status]||status;
-  return option;
- }));
- statusSelect.value=order.status;
+ $("orderStatus").value=order.status;
  $("orderNotes").value=order.admin_notes||"";
  message("orderNotice","");
  $("orderModal").classList.remove("hidden");
@@ -1016,6 +1026,7 @@ $("orderStatusFilter").addEventListener("change",renderOrders);
 $("refreshOrdersBtn").addEventListener("click",loadOrders);
 $("exportOrdersBtn").addEventListener("click",exportOrdersCSV);
 $("exportProductsBtn").addEventListener("click",exportProductsCSV);
+$("exportInventoryBtn").addEventListener("click",exportInventoryCSV);
 $("ordersBody").addEventListener("click",e=>{
  const btn=e.target.closest("[data-order-details]");
  if(!btn)return;
@@ -1092,6 +1103,7 @@ $("closeModal").addEventListener("click",closeModal);$("cancelModal").addEventLi
 $("productModal").addEventListener("click",e=>{if(e.target===$("productModal"))closeModal()});
 $("refreshBtn").addEventListener("click",loadProducts);
 $("searchProducts").addEventListener("input",renderProducts);
+$("productStockFilter").addEventListener("change",renderProducts);
 $("productsBody").addEventListener("click",async e=>{
  const edit=e.target.closest("[data-edit]");const duplicate=e.target.closest("[data-duplicate]");const toggle=e.target.closest("[data-toggle]");const del=e.target.closest("[data-delete]");
  if(edit){const p=products.find(x=>x.id===edit.dataset.edit);if(p)openModal(p)}
@@ -1198,7 +1210,7 @@ $("productForm").addEventListener("submit",async e=>{
  if(blockedRemoval){message("formNotice","Impossible de supprimer une couleur utilisée par une commande en cours. Terminez ou annulez cette commande avant de retirer la couleur.");return}
  $("saveProductBtn").disabled=true;$("saveAndAddBtn").disabled=true;$("saveProductBtn").textContent="Enregistrement…";message("formNotice","");
  try {
-  if(selectedImageFile){selectedImageFile=await optimizeProductImage(selectedImageFile);const ext=({"image/jpeg":"jpg","image/png":"png","image/webp":"webp","image/avif":"avif"})[selectedImageFile.type];if(!ext||selectedImageFile.size>5*1024*1024)throw new Error("Après optimisation, la photo doit faire 5 Mo maximum. Essayez une image plus légère.");const imagePath="products/"+Date.now()+"-"+crypto.randomUUID()+"."+ext;const upload=await supabase.storage.from("product-images").upload(imagePath,selectedImageFile,{cacheControl:"31536000",upsert:false,contentType:selectedImageFile.type});if(upload.error)throw upload.error;rawImage=supabase.storage.from("product-images").getPublicUrl(imagePath).data.publicUrl;}
+  if(selectedImageFile){selectedImageFile=await optimizeProductImage(selectedImageFile);const ext=({"image/jpeg":"jpg","image/png":"png","image/webp":"webp","image/avif":"avif"})[selectedImageFile.type];if(!ext||selectedImageFile.size>10*1024*1024)throw new Error("Choisissez une image JPG, PNG, WebP ou AVIF de 10 Mo maximum.");const imagePath="products/"+Date.now()+"-"+crypto.randomUUID()+"."+ext;const upload=await supabase.storage.from("product-images").upload(imagePath,selectedImageFile,{cacheControl:"31536000",upsert:false,contentType:selectedImageFile.type});if(upload.error)throw upload.error;rawImage=supabase.storage.from("product-images").getPublicUrl(imagePath).data.publicUrl;}
   message("formNotice","Optimisation et envoi des photos en cours…");
   for(const variant of variants){const savedImages=[...(variant.images||[])];const uploaded=await uploadOptimizedImageBatch(variant.image_files||[],"products/variants/"+variant.id);variant.images=[...savedImages,...uploaded];variant.image_url=variant.images[0]||variant.image_url||null;delete variant.image_files;}
   const pendingGallery=productGalleryDraft.filter(item=>item.file).map(item=>item.file);

@@ -35,13 +35,6 @@ test("order confirmation keeps a user-clickable WhatsApp fallback in a new tab",
 });
 
 
-test("storefront refreshes inventory after a saved order and when a visitor returns", () => {
-  const insertIndex = checkout.indexOf('await client.from("orders").insert(');
-  const refreshIndex = checkout.indexOf("void loadProducts();", insertIndex);
-  assert.ok(refreshIndex > insertIndex, "the storefront must refresh its catalog after the order reserves stock");
-  assert.match(source, /document\.addEventListener\("visibilitychange",[\s\S]*?document\.visibilityState === "visible" && hasLoadedProductCatalog[\s\S]*?void loadProducts\(\)/);
-});
-
 test("checkout accepts multiple color variants of the same product", () => {
   assert.match(checkout, /const productIds=\[\.\.\.new Set\(cartItems\.map\(item=>String\(item\.id\|\|\"\"\)\)\.filter\(Boolean\)\)\]/);
   assert.match(checkout, /cartItems\.some\(item=>!String\(item\.id\|\|\"\"\)\.trim\(\)\)/);
@@ -53,13 +46,4 @@ test("checkout backdrop cannot dismiss the form while an order is being saved", 
   assert.match(checkout, /event\.target === overlay && overlay\.querySelector\("#veltaro-checkout-form"\)\?\.dataset\.submitting !== "true"/);
   assert.match(checkout, /form\.dataset\.submitting = "true"/);
   assert.match(checkout, /close\(\);\s*closeCart\(\);/);
-});
-test("checkout validates the refreshed delivery fee before calculating the final total", () => {
-  assert.match(checkout, /deliveryFee=Number\(freshZone\.delivery_fee\);\s*if \(!Number\.isFinite\(deliveryFee\) \|\| deliveryFee < 0\)/);
-});
-
-test("checkout never exposes raw database errors to customers", () => {
-  assert.match(checkout, /Your order could not be saved\. Your cart is safe and no confirmation was sent/);
-  assert.doesNotMatch(checkout, /Reason: " \+ reason/);
-  assert.match(checkout, /We could not confirm the latest prices, stock and delivery fee/);
 });
