@@ -2714,6 +2714,7 @@ document.addEventListener("click", event => {
 
 const statusText = document.getElementById("status");
 let allProducts = [];
+let hasLoadedProductCatalog = false;
 let shippingZones = [];
 let cartItems = [];
 try {
@@ -3165,6 +3166,8 @@ async function checkoutWhatsApp() {
       });
       if (error) throw error;
 
+      // Refresh this visitor's catalog immediately after the database reserves stock.
+      void loadProducts();
       const details = orderItems.map(item => `• ${item.name}${item.color_name ? " ("+item.color_name+")" : ""} — ${item.quantity} × ${formatMoney(item.unit_price)}`).join("\n");
       const message = `Hello VELTARO WATCHES!\nOrder reference: ${orderNumber}\n\nMy order has been submitted through your website:\n${details}\n\nSubtotal: ${formatMoney(subtotal)}\nDelivery: ${formatMoney(deliveryFee)}\nTotal: ${formatMoney(total)}\nPayment: Cash on Delivery\n\nDELIVERY DETAILS\nFull name: ${name}\nPhone: ${phone}\nCity: ${city}\nAddress: ${address}\n\nPlease confirm my order and delivery details.`;
       cartItems = [];
@@ -4064,6 +4067,7 @@ async function loadProducts() {
     const { data, error } = await client.from("products").select("id,name,description,price,imageUR,stock,category,image_url,created_at,is_active,discount,sku,gender,variants,images,flash_sale_discount,flash_sale_starts_at,flash_sale_ends_at").eq("is_active", true).order("created_at", { ascending: false });
     if (error) throw error;
     allProducts = Array.isArray(data) ? data : [];
+    hasLoadedProductCatalog = true;
     initHeroWatchCarousel(allProducts);
     renderRecentlyViewed();
     if (selectedGender) buildCollectionFilters();
@@ -4411,6 +4415,9 @@ initVeltaroMotion();
 initializeVisualFeatures();
 loadShippingZones();
 loadProducts();
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible" && hasLoadedProductCatalog) void loadProducts();
+});
 document.querySelectorAll("#track-order-link, #track-order-nav-link").forEach(link=>link.addEventListener("click",event=>{event.preventDefault();openOrderTracking();}));
 </script>
 
