@@ -41,6 +41,12 @@ test("touch devices skip scroll-reveal observers and automatic 3D pointer effect
   assert.match(source, /if \(reduce \|\| !finePointer\) return;/);
 });
 
+test("detail gallery prioritizes the selected image and decodes it asynchronously", () => {
+  assert.match(source, /width="600" height="600" loading="eager" fetchpriority="high" decoding="async"/);
+  assert.match(source, /preload\.decoding = "async";\s*preload\.fetchPriority = "high";/);
+  assert.match(source, /loading="lazy" fetchpriority="low" decoding="async" width="96" height="96"/);
+});
+
 test("preloaded color variant images swap without an extra fade-out wait", () => {
   assert.match(source, /The next variant is already preloaded/);
   assert.match(source, /image\.src = nextImage;\s*image\.classList\.add\("variant-image-enter"\)/);
