@@ -2609,38 +2609,48 @@ body{background:#080607}
 </style>
 
 <style id="veltaro-new-year-hero-merge">
-/* New Year 2027 is integrated into the main storefront hero. */
-.hero{min-height:min(860px,calc(100svh - 92px))}
-.hero-copy{max-width:620px!important;width:100%;text-align:left!important}
-.hero-copy .veltaro-new-year-integrated{position:relative;display:block;min-height:0;width:100%;max-width:560px;margin:22px 0 16px;padding:18px 20px 17px;overflow:hidden;border:1px solid rgba(210,173,104,.48);border-left:3px solid #800020;border-radius:3px;background:linear-gradient(112deg,rgba(35,10,19,.94),rgba(12,8,10,.78));box-shadow:0 12px 30px rgba(0,0,0,.22),inset 0 1px rgba(255,255,255,.035)}
-.hero-copy .veltaro-new-year-integrated:before{content:"2027";position:absolute;right:10px;bottom:-28px;z-index:0;color:rgba(210,173,104,.075);font:700 clamp(72px,9vw,118px)/1 Georgia,serif;pointer-events:none}
-.hero-copy .veltaro-new-year-copy{position:relative;z-index:1;max-width:none}
-.hero-copy .veltaro-new-year-kicker{font-size:10px;letter-spacing:4px;margin:0 0 8px;color:#e2bd79}
-.hero-copy .veltaro-new-year-integrated h2{margin:0 0 7px;color:#f4e7d5;font:700 clamp(17px,1.8vw,23px)/1.2 Georgia,serif;letter-spacing:.5px;text-wrap:balance}
-.hero-copy .veltaro-new-year-integrated p{font:13px/1.45 Arial,sans-serif;color:#d9c9bc;margin:0 0 11px;max-width:44ch}
-.hero-copy .veltaro-countdown{display:flex;justify-content:flex-start;gap:9px;margin:10px 0 9px}
-.hero-copy .veltaro-countdown-unit{min-width:57px;padding:7px 8px;border:1px solid rgba(210,173,104,.27);background:rgba(0,0,0,.22);text-align:center}
-.hero-copy .veltaro-countdown-unit strong{display:block;color:#f0d18e;font:700 20px/1.1 Georgia,serif}
-.hero-copy .veltaro-countdown-unit span{display:block;margin-top:4px;color:#cdbb9f;font:8px/1 Arial,sans-serif;letter-spacing:1.2px}
-.hero-copy .veltaro-new-year-signature{display:block;margin-top:8px;color:#bfa77e;font:9px/1.4 Arial,sans-serif;letter-spacing:1.5px}
-.hero-copy .veltaro-new-year-cta{display:inline-flex;align-items:center;gap:12px;position:relative;z-index:2;padding:12px 16px;font-size:10px}
-.hero-copy .shop-now{display:inline-flex;margin-top:2px;padding:11px 16px;font-size:10px}
+/* Elegant campaign integration: keep the watch as the hero visual. */
+.hero{min-height:clamp(650px,calc(100svh - 92px),820px);grid-template-columns:minmax(0,44%) minmax(0,56%);column-gap:0}
+.hero-copy{max-width:590px!important;width:100%;text-align:left!important}
+.hero-copy .eyebrow{font-size:clamp(14px,1.25vw,18px);letter-spacing:4px;margin-bottom:17px}
+.hero-copy h1{font-size:clamp(46px,5vw,76px);line-height:.96;margin-bottom:17px}
+.hero-copy>p{font-size:clamp(18px,1.55vw,23px);line-height:1.35;margin:0 0 19px}
+.hero-copy .veltaro-new-year-integrated{position:relative;display:flex;align-items:center;justify-content:space-between;gap:16px;width:min(100%,560px);min-height:0;margin:18px 0 15px;padding:17px 18px;overflow:hidden;border:1px solid rgba(210,173,104,.38);border-left:3px solid #800020;border-radius:4px;background:linear-gradient(112deg,rgba(39,12,22,.96),rgba(13,9,11,.94));box-shadow:0 10px 26px rgba(0,0,0,.2),inset 0 1px rgba(255,255,255,.035)}
+.hero-copy .veltaro-new-year-integrated:before{content:"2027";position:absolute;right:12px;bottom:-27px;z-index:0;color:rgba(210,173,104,.065);font:700 clamp(68px,7vw,100px)/1 Georgia,serif;pointer-events:none}
+.hero-copy .veltaro-new-year-copy{position:relative;z-index:1;max-width:none;min-width:0}
+.hero-copy .veltaro-new-year-kicker{font-size:9px;letter-spacing:3.5px;margin:0 0 7px;color:#e2bd79}
+.hero-copy .veltaro-new-year-integrated h2{margin:0 0 6px;color:#f4e7d5;font:700 clamp(16px,1.45vw,20px)/1.2 Georgia,serif;letter-spacing:.35px;text-wrap:balance}
+.hero-copy .veltaro-new-year-integrated p{font:12px/1.4 Arial,sans-serif;color:#d9c9bc;margin:0 0 8px;max-width:40ch}
+.hero-copy .veltaro-countdown{display:flex;justify-content:flex-start;gap:6px;margin:8px 0 6px}
+.hero-copy .veltaro-countdown-unit{min-width:43px;padding:6px 6px;border:1px solid rgba(210,173,104,.24);background:rgba(0,0,0,.2);text-align:center}
+.hero-copy .veltaro-countdown-unit strong{display:block;color:#f0d18e;font:700 17px/1.1 Georgia,serif}
+.hero-copy .veltaro-countdown-unit span{display:block;margin-top:3px;color:#cdbb9f;font:7px/1 Arial,sans-serif;letter-spacing:.8px}
+.hero-copy .veltaro-new-year-signature{display:block;margin-top:7px;color:#bfa77e;font:8px/1.4 Arial,sans-serif;letter-spacing:1.2px}
+.hero-copy .veltaro-new-year-cta{position:relative;z-index:2;flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 12px;border:1px solid rgba(210,173,104,.55);border-radius:2px;background:linear-gradient(125deg,#800020,#4b101e);color:#f8ead5;font:700 9px/1.2 Arial,sans-serif;letter-spacing:.7px;white-space:nowrap}
+.hero-copy .veltaro-new-year-cta span{color:#f0d18e;font-size:16px}
+.hero-copy .shop-now{display:inline-flex;margin-top:0;padding:13px 25px;font-size:14px}
+.hero-visual{height:min(650px,68vh);min-height:540px;width:100%}
+.hero-watch{width:min(100%,700px);max-width:100%;height:100%;object-fit:contain}
+@media(max-width:1050px) and (min-width:761px){.hero{grid-template-columns:minmax(0,48%) minmax(0,52%);min-height:690px}.hero-copy .veltaro-new-year-integrated{gap:10px;padding:14px 12px}.hero-copy .veltaro-new-year-cta{padding:10px 9px;font-size:8px}.hero-visual{min-height:500px;height:590px}}
 @media(max-width:760px){
- .hero{min-height:0!important;padding:42px 6% 78px!important;grid-template-columns:1fr!important;gap:15px}
- .hero-copy{order:0;max-width:100%!important;padding:0!important;text-align:center!important}
- .hero-copy .veltaro-new-year-integrated{max-width:100%;margin:17px auto 13px;padding:15px 12px;text-align:center}
- .hero-copy .veltaro-new-year-integrated h2{font-size:18px}
- .hero-copy .veltaro-new-year-integrated p{margin-left:auto;margin-right:auto;font-size:12px}
- .hero-copy .veltaro-countdown{justify-content:center;gap:6px}
- .hero-copy .veltaro-countdown-unit{min-width:0;flex:1;max-width:66px;padding:7px 4px}
- .hero-copy .veltaro-countdown-unit strong{font-size:18px}
- .hero-copy .veltaro-countdown-unit span{font-size:7px;letter-spacing:.7px}
- .hero-copy .veltaro-new-year-kicker{font-size:9px;letter-spacing:3px}
- .hero-copy .veltaro-new-year-cta,.hero-copy .shop-now{justify-content:center;margin:5px 4px 0}
- .hero-visual{order:1;min-height:0!important;height:clamp(180px,52vw,290px)!important}
- .hero-benefits{order:2}
- .hero-dots{order:3}
+.hero{min-height:0!important;grid-template-columns:minmax(0,1fr)!important;gap:12px;padding:29px 16px 91px!important}
+.hero-copy{order:0;max-width:100%!important;padding:0!important;text-align:center!important}
+.hero-copy .eyebrow{font-size:12px;letter-spacing:3px;margin-bottom:12px}.hero-copy .eyebrow:after{width:65px;height:2px;margin:9px auto 0}
+.hero-copy h1{font-size:clamp(39px,10vw,56px);line-height:1;margin:0 0 10px}
+.hero-copy>p{font-size:18px;line-height:1.3;margin:0 auto 14px;max-width:28ch}
+.hero-copy .veltaro-new-year-integrated{display:flex;flex-direction:column;align-items:center;gap:10px;max-width:560px;width:100%;margin:15px auto 10px;padding:14px 13px 13px;text-align:center}
+.hero-copy .veltaro-new-year-integrated h2{font-size:17px}.hero-copy .veltaro-new-year-integrated p{margin:0 auto 7px;font-size:11px}
+.hero-copy .veltaro-countdown{justify-content:center;gap:6px;margin:8px 0 6px}
+.hero-copy .veltaro-countdown-unit{min-width:0;flex:1;max-width:64px;padding:7px 3px}.hero-copy .veltaro-countdown-unit strong{font-size:18px}.hero-copy .veltaro-countdown-unit span{font-size:7px;letter-spacing:.65px}
+.hero-copy .veltaro-new-year-kicker{font-size:9px;letter-spacing:3px}.hero-copy .veltaro-new-year-cta{padding:10px 15px;font-size:9px}
+.hero-copy .shop-now{justify-content:center;margin:3px 0 0;padding:12px 22px;font-size:13px}
+.hero-visual{order:1;width:100%;height:clamp(350px,105vw,455px)!important;min-height:350px!important;max-height:none!important;margin:0 auto}
+.hero-watch{width:100%!important;height:100%!important;max-width:100%;max-height:100%;object-fit:contain}
+.hero-benefits{order:2;left:12px;right:12px;bottom:15px;justify-content:center;gap:clamp(8px,2.8vw,18px);font-size:9px}
+.hero-benefits .benefit{gap:5px}.hero-benefits .benefit svg{width:21px;height:21px}
+.hero-dots{order:3;bottom:55px;left:50%;gap:9px}.hero-dots i{width:9px;height:9px}
 }
+@media(max-width:390px){.hero{padding-inline:12px!important}.hero-copy .veltaro-new-year-integrated{padding:12px 9px}.hero-visual{height:350px!important;min-height:350px!important}.hero-benefits{font-size:8px;gap:7px}}
 @media(prefers-reduced-motion:reduce){.hero-copy .veltaro-new-year-integrated *{animation:none!important}}
 </style>
 </head>
