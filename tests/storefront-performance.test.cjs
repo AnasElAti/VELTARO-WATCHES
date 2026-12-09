@@ -81,7 +81,7 @@ test("preloaded color variant images swap without an extra fade-out wait", () =>
 });
 
 test("document preconnect hints are unique and limited to used critical hosts", () => {
-  const hosts = [...source.matchAll(/<link\\s+rel="preconnect"\\s+href="([^"]+)"/gi)].map(match => match[1]);
+  const hosts = [...source.matchAll(/<link\s+rel="preconnect"\s+href="([^"]+)"/gi)].map(match => match[1]);
   assert.equal(new Set(hosts).size, hosts.length, "duplicate preconnects waste connection work");
   assert.ok(hosts.includes("https://rulvukfpyxwvsfjfbhve.supabase.co"));
   assert.ok(hosts.includes("https://cdn.jsdelivr.net"));
