@@ -25,3 +25,21 @@ for (const file of ['index.html', 'admin.html']) {
     assert.deepEqual(duplicates, [], `${file} contains duplicate IDs: ${duplicates.join(', ')}`);
   });
 }
+
+test("storefront and admin markup do not repeat HTML attributes", () => {
+  for (const file of ["index.html", "admin.html"]) {
+    const html = fs.readFileSync(path.join(root, file), "utf8");
+    const tags = [...html.matchAll(/<([a-z][a-z0-9:-]*)\\b((?:"[^"]*"|'[^']*'|[^'">])*)>/gi)];
+    const duplicates = [];
+    for (const tag of tags) {
+      const names = new Set();
+      const attrs = tag[2].matchAll(/([^\\s"'<>/=]+)(?:\\s*=\\s*(?:"[^"]*"|'[^']*'|[^\\s"'=<>\x60]+))?/g);
+      for (const attr of attrs) {
+        const name = attr[1].toLowerCase();
+        if (names.has(name)) duplicates.push(tag[1] + "." + name);
+        names.add(name);
+      }
+    }
+    assert.deepEqual(duplicates, [], file + " repeats HTML attributes: " + duplicates.join(", "));
+  }
+});
