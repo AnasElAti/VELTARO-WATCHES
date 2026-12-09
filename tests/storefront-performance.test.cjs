@@ -40,3 +40,9 @@ test("touch devices skip scroll-reveal observers and automatic 3D pointer effect
   assert.match(source, /const finePointer = window\.matchMedia && window\.matchMedia\("\(hover:hover\) and \(pointer:fine\)"\)\.matches/);
   assert.match(source, /if \(reduce \|\| !finePointer\) return;/);
 });
+
+test("preloaded color variant images swap without an extra fade-out wait", () => {
+  assert.match(source, /The next variant is already preloaded/);
+  assert.match(source, /image\.src = nextImage;\s*image\.classList\.add\("variant-image-enter"\)/);
+  assert.doesNotMatch(source, /window\.setTimeout\(\(\) => \{[\s\S]{0,500}image\.src = nextImage;[\s\S]{0,180}\}, 170\)/);
+});
