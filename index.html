@@ -2583,8 +2583,8 @@ body{background:#080607}
 </section>
 <section class="section" id="collection"><div class="section-heading collection-heading"><p>THE VELTARO SELECTION</p><div class="gold-rule"></div></div>
 <div class="gender-selector" aria-label="Choose a collection">
-<button class="gender-card" type="button" data-gender="homme" onclick="selectGender('homme')" aria-label="Discover the men's collection"><span class="gender-kicker">Collection</span><strong>Hommes</strong><span class="gender-cta">Découvrir <span aria-hidden="true">→</span></span><img class="gender-photo" src="https://images.pexels.com/photos/7519019/pexels-photo-7519019.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=900" alt="Men’s luxury fashion collection" loading="lazy"></button>
-<button class="gender-card" type="button" data-gender="femme" onclick="selectGender('femme')" aria-label="Discover the women's collection"><span class="gender-kicker">Collection</span><strong>Femmes</strong><span class="gender-cta">Découvrir <span aria-hidden="true">→</span></span><img class="gender-photo" src="assets/femme-editorial.jpg" alt="Women’s luxury fashion collection" loading="lazy"></button></div>
+<button class="gender-card" type="button" data-gender="homme" onclick="selectGender('homme')" aria-label="Discover the men's collection"><span class="gender-kicker">Collection</span><strong>Hommes</strong><span class="gender-cta">Découvrir <span aria-hidden="true">→</span></span><img class="gender-photo" src="https://images.pexels.com/photos/7519019/pexels-photo-7519019.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=900" loading="lazy" decoding="async" fetchpriority="low" width="900" height="1100" alt="Men’s luxury fashion collection" loading="lazy"></button>
+<button class="gender-card" type="button" data-gender="femme" onclick="selectGender('femme')" aria-label="Discover the women's collection"><span class="gender-kicker">Collection</span><strong>Femmes</strong><span class="gender-cta">Découvrir <span aria-hidden="true">→</span></span><img class="gender-photo" src="assets/femme-editorial.jpg" decoding="async" fetchpriority="low" width="900" height="1100" alt="Women’s luxury fashion collection" loading="lazy"></button></div>
 <div class="collection-benefits" aria-label="Store benefits"><div class="collection-benefit"><span class="benefit-mark" aria-hidden="true">✦</span><b>SECURE ORDERING</b><span>Simple WhatsApp checkout</span></div><div class="collection-benefit"><span class="benefit-mark" aria-hidden="true">◈</span><b>CASH ON DELIVERY</b><span>Pay when your order arrives</span></div><div class="collection-benefit"><span class="benefit-mark" aria-hidden="true">✧</span><b>PERSONAL SELECTION</b><span>Watches &amp; accessories</span></div></div>
 <div class="collection-tools locked">
 <div class="collection-subnav" id="collection-subnav" aria-label="Collection categories"></div>
@@ -3284,7 +3284,7 @@ function renderRecentlyViewed() {
   section.classList.add("visible");
   grid.innerHTML = recent.map((product,index) => {
     const src = productImage(product);
-    return '<article class="recent-card" data-recent-index="'+index+'" tabindex="0" role="button" aria-label="View '+escapeHTML(product.name)+'">'+(src ? '<img src="'+escapeHTML(src)+'" alt="'+escapeHTML(product.name)+'" loading="lazy" decoding="async" onerror="this.style.display=\'none\'">' : '<div class="recent-card-image-placeholder">⌚</div>')+'<div class="recent-card-info"><span>'+escapeHTML(product.category || "VELTARO COLLECTION")+'</span><h3>'+escapeHTML(product.name)+'</h3></div></article>';
+    return '<article class="recent-card" data-recent-index="'+index+'" tabindex="0" role="button" aria-label="View '+escapeHTML(product.name)+'">'+(src ? '<img src="'+escapeHTML(src)+'" alt="'+escapeHTML(product.name)+'" loading="lazy" fetchpriority="low" decoding="async" width="320" height="320" onerror="this.style.display=\'none\'">' : '<div class="recent-card-image-placeholder">⌚</div>')+'<div class="recent-card-info"><span>'+escapeHTML(product.category || "VELTARO COLLECTION")+'</span><h3>'+escapeHTML(product.name)+'</h3></div></article>';
   }).join("");
   grid.querySelectorAll(".recent-card").forEach(card => {
     const open = () => { const product = recent[Number(card.dataset.recentIndex)]; if (product) showProductDetails(product); };
@@ -3350,7 +3350,7 @@ function showProductDetails(product, preferredVariantId = null) {
 
   const galleryMarkup = galleryImages.length > 1 ? `
     <div class="detail-thumbnails" role="group" aria-label="Product photos">
-      ${galleryImages.map((src,i) => `<button type="button" class="detail-thumbnail ${src===image?"active":""}" data-gallery-image-index="${i}" aria-label="View product photo ${i+1}" aria-pressed="${src===image}"><img src="${escapeHTML(src)}" alt="" loading="lazy" decoding="async"></button>`).join("")}
+      ${galleryImages.map((src,i) => `<button type="button" class="detail-thumbnail ${src===image?"active":""}" data-gallery-image-index="${i}" aria-label="View product photo ${i+1}" aria-pressed="${src===image}"><img src="${escapeHTML(src)}" alt="" loading="lazy" fetchpriority="low" decoding="async" width="96" height="96"></button>`).join("")}
     </div>` : "";
   const description = escapeHTML(product.description || "A timeless piece selected for distinctive style and everyday elegance.");
   const quantityMax = selectedVariant ? selectedVariant.stock : product.stock;
@@ -4927,7 +4927,7 @@ html{scroll-behavior:smooth}
 img{max-width:100%}
 button,a,[role="button"]{-webkit-tap-highlight-color:transparent}
 :focus-visible{outline:2px solid #f0d18e;outline-offset:3px}
-.product-image img,.hero-watch,.cart-item-image{content-visibility:auto}
+/* Native lazy-loading handles image visibility; avoid content-visibility on replaced img elements for mobile paint reliability. */
 @media(max-width:760px){
   .hero{min-height:620px;min-height:min(760px,calc(100svh - 72px));grid-template-columns:1fr;padding:42px 18px 94px;gap:8px}
   .hero-copy{width:100%;max-width:100%;text-align:center}
