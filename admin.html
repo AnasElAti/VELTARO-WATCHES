@@ -978,6 +978,27 @@ $("productsBody").addEventListener("click",async e=>{
  }
 });
 $("saveAndAddBtn").addEventListener("click",()=>{saveAndAddAnother=true;$("productForm").requestSubmit()});
+async function uploadOptimizedImageBatch(files,folder){
+ const queue=[...(files||[])].filter(Boolean);
+ if(!queue.length)return [];
+ const urls=new Array(queue.length);
+ let next=0;
+ const worker=async()=>{
+  while(true){
+   const index=next++;
+   if(index>=queue.length)return;
+   const file=await optimizeProductImage(queue[index]);
+   const ext=({"image/jpeg":"jpg","image/png":"png","image/webp":"webp","image/avif":"avif"})[file.type];
+   if(!ext||file.size>10*1024*1024)throw new Error("Chaque photo doit être JPG, PNG, WebP ou AVIF et faire 10 Mo maximum.");
+   const path=folder+"/"+Date.now()+"-"+crypto.randomUUID()+"."+ext;
+   const upload=await supabase.storage.from("product-images").upload(path,file,{cacheControl:"31536000",upsert:false,contentType:file.type});
+   if(upload.error)throw upload.error;
+   urls[index]=supabase.storage.from("product-images").getPublicUrl(path).data.publicUrl;
+  }
+ };
+ await Promise.all(Array.from({length:Math.min(3,queue.length)},()=>worker()));
+ return urls;
+}
 async function optimizeProductImage(file){
  if(!file||!window.createImageBitmap||!document.createElement)return file;
  let bitmap;
@@ -1032,9 +1053,12 @@ $("productForm").addEventListener("submit",async e=>{
  $("saveProductBtn").disabled=true;$("saveAndAddBtn").disabled=true;$("saveProductBtn").textContent="Enregistrement…";message("formNotice","");
  try {
   if(selectedImageFile){selectedImageFile=await optimizeProductImage(selectedImageFile);const ext=({"image/jpeg":"jpg","image/png":"png","image/webp":"webp","image/avif":"avif"})[selectedImageFile.type];if(!ext||selectedImageFile.size>5*1024*1024)throw new Error("Choisissez une image JPG, PNG, WebP ou AVIF de 10 Mo maximum.");const imagePath="products/"+Date.now()+"-"+crypto.randomUUID()+"."+ext;const upload=await supabase.storage.from("product-images").upload(imagePath,selectedImageFile,{cacheControl:"31536000",upsert:false,contentType:selectedImageFile.type});if(upload.error)throw upload.error;rawImage=supabase.storage.from("product-images").getPublicUrl(imagePath).data.publicUrl;}
-  for(const variant of variants){const savedImages=[...(variant.images||[])];for(const rawFile of (variant.image_files||[])){const file=await optimizeProductImage(rawFile);const ext=({"image/jpeg":"jpg","image/png":"png","image/webp":"webp","image/avif":"avif"})[file.type];if(!ext||file.size>10*1024*1024)throw new Error("Chaque photo doit faire 10 Mo maximum.");const imagePath="products/variants/"+variant.id+"-"+crypto.randomUUID()+"."+ext;const upload=await supabase.storage.from("product-images").upload(imagePath,file,{cacheControl:"31536000",upsert:false,contentType:file.type});if(upload.error)throw upload.error;savedImages.push(supabase.storage.from("product-images").getPublicUrl(imagePath).data.publicUrl);}variant.images=savedImages;variant.image_url=savedImages[0]||variant.image_url||null;delete variant.image_files;}
-  const galleryImages=[];
-  for(const item of productGalleryDraft){if(item.file){const file=await optimizeProductImage(item.file);const ext=({"image/jpeg":"jpg","image/png":"png","image/webp":"webp","image/avif":"avif"})[file.type];const imagePath="products/gallery/"+Date.now()+"-"+crypto.randomUUID()+"."+ext;const upload=await supabase.storage.from("product-images").upload(imagePath,file,{cacheControl:"31536000",upsert:false,contentType:file.type});if(upload.error)throw upload.error;galleryImages.push(supabase.storage.from("product-images").getPublicUrl(imagePath).data.publicUrl);}else if(imageURL(item.url))galleryImages.push(item.url);}
+  message("formNotice","Optimisation et envoi des photos en cours…");
+  for(const variant of variants){const savedImages=[...(variant.images||[])];const uploaded=await uploadOptimizedImageBatch(variant.image_files||[],"products/variants/"+variant.id);variant.images=[...savedImages,...uploaded];variant.image_url=variant.images[0]||variant.image_url||null;delete variant.image_files;}
+  const pendingGallery=productGalleryDraft.filter(item=>item.file).map(item=>item.file);
+  const uploadedGallery=await uploadOptimizedImageBatch(pendingGallery,"products/gallery");
+  let galleryUploadIndex=0;
+  const galleryImages=productGalleryDraft.map(item=>item.file?uploadedGallery[galleryUploadIndex++]:item.url).filter(imageURL);
   const generatedSku="VLT-"+crypto.randomUUID().replace(/-/g,"").slice(0,8).toUpperCase();const payload={name:productName,sku:$("pSku").value.trim()||generatedSku,category:$("pCategory").value.trim()||null,gender:$("pGender").value,price,discount,flash_sale_discount:flashDiscount>0?flashDiscount:null,flash_sale_starts_at:flashDiscount>0?new Date(flashStart).toISOString():null,flash_sale_ends_at:flashDiscount>0?new Date(flashEnd).toISOString():null,stock:variants.length?null:stock,image_url:rawImage||null,images:galleryImages,description:$("pDescription").value.trim()||null,is_active:$("pActive").checked,variants};
   const result=id?await supabase.from("products").update(payload).eq("id",id):await supabase.from("products").insert(payload);
   if(result.error){message("formNotice",result.error.code==="23505"?"Cette référence SKU existe déjà.":"Enregistrement impossible. Vérifiez les champs et les autorisations.");return}
