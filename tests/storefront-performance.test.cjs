@@ -88,3 +88,17 @@ test("document preconnect hints are unique and limited to used critical hosts", 
   assert.ok(hosts.includes("https://images.pexels.com"));
   assert.ok(!hosts.includes("https://i.postimg.cc"), "unused image hosts should not be preconnected");
 });
+
+test("special offers section shows only active discounted in-stock products and opens product details", () => {
+  assert.match(source, /id="special-offers"[^>]*hidden/);
+  assert.match(source, /function renderSpecialOffers\(\)/);
+  assert.match(source, /getDiscount\(product\) > 0/);
+  assert.match(source, /productStockSummary\(product\)/);
+  assert.match(source, /\.sort\(\(a, b\) => getDiscount\(b\) - getDiscount\(a\)\)/);
+  assert.match(source, /\.slice\(0, 4\)/);
+  assert.match(source, /data-offer-view/);
+  assert.match(source, /showProductDetails\(product\)/);
+  assert.match(source, /renderSpecialOffers\(\);/);
+  assert.match(source, /id="veltaro-special-offers"/);
+  assert.match(source, /special-offers-grid/);
+});
