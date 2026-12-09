@@ -1,0 +1,59 @@
+name: Install VELTARO New Year release
+
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: write
+
+jobs:
+  install-release:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Extract and install uploaded release
+        shell: bash
+        run: |
+          set -euo pipefail
+          archive="VELTARO-WATCHES-NEW-YEAR-2027-INTEGRATED.zip"
+          if [ ! -f "$archive" ]; then
+            echo "Release ZIP is not present; nothing to install."
+            exit 0
+          fi
+
+          mkdir -p "$RUNNER_TEMP/veltaro-release"
+          unzip -q "$archive" -d "$RUNNER_TEMP/veltaro-release"
+
+          index_file="$(find "$RUNNER_TEMP/veltaro-release" -type f -name 'index.html' -print -quit)"
+          if [ -z "$index_file" ]; then
+            echo "Could not find index.html in the release ZIP."
+            exit 1
+          fi
+
+          source_dir="$(dirname "$index_file")"
+          echo "Installing files from: $source_dir"
+          rsync -a "$source_dir/" ./ --exclude='.git/' --exclude='.github/'
+
+          rm -f "$archive"
+
+      - name: Commit installed website files
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No website changes to commit."
+            exit 0
+          fi
+          git commit -m "Install VELTARO New Year 2027 website release [skip ci]"
+          git push origin HEAD:main
