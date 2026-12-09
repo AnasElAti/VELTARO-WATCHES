@@ -97,3 +97,10 @@ test("dynamic stock labels retain source keys when the visitor changes language"
   assert.ok(source.includes("stockTextEl.dataset.i18n=stockKey"));
   assert.ok(source.includes("translateText(stockKey,stockParams)"));
 });
+
+
+test("below-the-fold editorial and gallery images are lazy and low priority", () => {
+  assert.match(source, /class="gender-photo"[^>]*loading="lazy"[^>]*decoding="async"[^>]*fetchpriority="low"/);
+  assert.match(source, /detail-thumbnail[^>]*>[\s\S]*?<img[^>]*loading="lazy" fetchpriority="low" decoding="async"/);
+  assert.ok(!source.includes(".product-image img,.hero-watch,.cart-item-image{content-visibility:auto}"));
+});
