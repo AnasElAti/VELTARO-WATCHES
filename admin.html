@@ -410,6 +410,14 @@ table{min-width:620px}
     <div id="monthlyRevenueChart" class="monthly-revenue-chart"></div>
     <div id="orderStatusSummary" class="order-status-summary"></div>
   </section>
+  <section class="panel" id="imageOptimizationPanel">
+    <div class="panel-head"><div><h2>Optimisation des anciennes photos</h2><div class="muted">Compressez les images déjà enregistrées dans Supabase pour accélérer la boutique. Les originaux restent conservés.</div></div><span class="pill">Sécurisé</span></div>
+    <div class="muted" style="line-height:1.7;margin-bottom:14px">L’outil analyse les photos Supabase des produits et de leurs couleurs, ignore les liens externes (dont Postimg), puis prépare des copies WebP haute qualité. Aucune URL produit ne change avant votre confirmation.</div>
+    <div class="toolbar"><button class="btn secondary" id="scanOldImagesBtn" type="button">Analyser les photos</button><button class="btn" id="startOldImagesBtn" type="button" disabled>Optimiser et appliquer</button></div>
+    <div id="oldImagesNotice" aria-live="polite"></div>
+    <div id="oldImagesReport" class="muted" style="margin-top:12px;line-height:1.7"></div>
+    <div id="oldImagesProgress" class="muted" style="margin-top:8px" aria-live="polite"></div>
+  </section>
   <section class="panel" id="productsPanel">
     <div class="panel-head"><h2>Gestion des produits</h2><div class="toolbar"><input id="searchProducts" class="field" placeholder="Rechercher un produit…"><button id="exportProductsBtn" class="btn secondary" type="button">Exporter CSV</button><button id="refreshBtn" class="btn secondary">Actualiser</button></div></div>
     <div id="tableStatus" class="loading">Chargement des produits…</div>
@@ -733,6 +741,130 @@ function renderProducts(){
   return '<tr><td><div class="prod">'+(src?'<img class="thumb" src="'+escapeHTML(src)+'" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'">':'<div class="thumb"></div>')+'<div><div class="prod-name">'+escapeHTML(p.name)+'</div><div class="muted">'+escapeHTML(p.sku||"Sans SKU")+'</div></div></div></td><td>'+escapeHTML(p.category||"—")+'</td><td><span class="pill">'+escapeHTML(({homme:"Homme",femme:"Femme",unisex:"Unisexe"})[p.gender]||"Unisexe")+'</span></td><td>'+money(p.price)+'</td><td>'+stockLabel+'</td><td><span class="pill '+(p.is_active?"":"off")+'">'+(p.is_active?"Actif":"Désactivé")+'</span></td><td><div class="row-actions"><button class="small-btn" data-edit="'+p.id+'">Modifier</button><button class="small-btn" data-duplicate="'+p.id+'">Dupliquer</button><button class="small-btn" data-toggle="'+p.id+'">'+(p.is_active?"Désactiver":"Activer")+'</button><button class="small-btn danger" type="button" data-delete="'+p.id+'" aria-label="Supprimer '+escapeHTML(p.name)+'">Supprimer</button></div></td></tr>';
  }).join("");
 }
+
+// Safe legacy-image optimizer: scans only this project's public product-images bucket.
+let legacyImagePlan=null,legacyImageBusy=false;
+const LEGACY_BUCKET_PREFIX=SUPABASE_URL+"/storage/v1/object/public/product-images/";
+function collectLegacyImageRefs(rows){
+ const refs=new Map();
+ const add=(url,productId,variantIndex,field,index)=>{
+  if(typeof url!=="string"||!url.startsWith(LEGACY_BUCKET_PREFIX))return;
+  let parsed;try{parsed=new URL(url)}catch{return}
+  if(parsed.origin!==new URL(SUPABASE_URL).origin||!parsed.pathname.startsWith("/storage/v1/object/public/product-images/"))return;
+  const key=url.split("?")[0];
+  if(!refs.has(key))refs.set(key,[]);
+  refs.get(key).push({productId,variantIndex,field,index});
+ };
+ for(const p of rows){
+  add(p.image_url,p.id,null,"image_url",null);
+  if(Array.isArray(p.images))p.images.forEach((url,i)=>add(url,p.id,null,"images",i));
+  if(Array.isArray(p.variants))p.variants.forEach((v,vi)=>{
+   add(v.image_url,p.id,vi,"image_url",null);
+   if(Array.isArray(v.images))v.images.forEach((url,i)=>add(url,p.id,vi,"images",i));
+  });
+ }
+ return refs;
+}
+function setLegacyImageNotice(text,ok=false){
+ const el=$("oldImagesNotice");if(el)el.innerHTML=text?'<div class="notice '+(ok?'success':'')+'">'+escapeHTML(text)+'</div>':"";
+}
+function updateLegacyImageReport(html){$("oldImagesReport").innerHTML=html||""}
+function downloadLegacyBackup(payload){
+ const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob),a=document.createElement("a");
+ a.href=url;a.download="veltaro-image-urls-backup-"+new Date().toISOString().replace(/[:.]/g,"-")+".json";
+ document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
+}
+async function makeLegacyWebP(blob){
+ const bitmap=await createImageBitmap(blob);
+ try{
+  const maxSide=1600,scale=Math.min(1,maxSide/Math.max(bitmap.width,bitmap.height));
+  const canvas=document.createElement("canvas");
+  canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));
+  const ctx=canvas.getContext("2d",{alpha:true});if(!ctx)throw new Error("Canvas indisponible");
+  ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);
+  const output=await new Promise(resolve=>canvas.toBlob(resolve,"image/webp",.9));
+  if(!output||output.type!=="image/webp")throw new Error("Conversion WebP impossible");
+  return output;
+ }finally{bitmap.close?.()}
+}
+function replaceLegacyUrlInRows(rows,urlMap){
+ return rows.map(p=>{
+  const next={...p};
+  if(next.image_url&&urlMap.has(next.image_url.split("?")[0]))next.image_url=urlMap.get(next.image_url.split("?")[0]);
+  if(Array.isArray(next.images))next.images=next.images.map(url=>urlMap.get(String(url).split("?")[0])||url);
+  if(Array.isArray(next.variants))next.variants=next.variants.map(v=>{
+   const nv={...v};
+   if(nv.image_url&&urlMap.has(nv.image_url.split("?")[0]))nv.image_url=urlMap.get(nv.image_url.split("?")[0]);
+   if(Array.isArray(nv.images))nv.images=nv.images.map(url=>urlMap.get(String(url).split("?")[0])||url);
+   return nv;
+  });
+  return next;
+ });
+}
+$("scanOldImagesBtn").addEventListener("click",async()=>{
+ if(legacyImageBusy)return;
+ const btn=$("scanOldImagesBtn");btn.disabled=true;setLegacyImageNotice("");$("startOldImagesBtn").disabled=true;
+ try{
+  const {data,error}=await supabase.from("products").select("*");
+  if(error)throw error;
+  const refs=collectLegacyImageRefs(data||[]);
+  const urls=[...refs.keys()];
+  let totalBytes=0,readable=0,failed=0;
+  for(let i=0;i<urls.length;i++){
+   try{const response=await fetch(urls[i],{mode:"cors",cache:"no-store"});if(!response.ok)throw new Error("HTTP "+response.status);const blob=await response.blob();totalBytes+=blob.size;readable++}
+   catch{failed++}
+   $("oldImagesProgress").textContent="Analyse : "+(i+1)+" / "+urls.length;
+  }
+  legacyImagePlan={rows:data||[],refs,urls,scannedAt:new Date().toISOString(),readable,failed,totalBytes};
+  updateLegacyImageReport("<strong>"+urls.length+"</strong> photos Supabase repérées · <strong>"+readable+"</strong> accessibles · <strong>"+failed+"</strong> non accessibles · poids analysé : <strong>"+(totalBytes/1024/1024).toFixed(1)+" Mo</strong>.<br>Les images externes ne sont pas concernées. L’étape suivante crée des copies optimisées sans supprimer les originaux.");
+  $("startOldImagesBtn").disabled=!readable;
+  setLegacyImageNotice(failed?"Analyse terminée avec des photos non accessibles, elles seront ignorées.":"Analyse terminée. Vous pouvez lancer l’optimisation.",true);
+ }catch(error){console.error("VELTARO legacy image scan:",error);setLegacyImageNotice("Analyse impossible. Vérifiez la connexion puis réessayez.");updateLegacyImageReport("")}
+ finally{btn.disabled=false;$("oldImagesProgress").textContent=""}
+});
+$("startOldImagesBtn").addEventListener("click",async()=>{
+ if(legacyImageBusy||!legacyImagePlan)return;
+ const plan=legacyImagePlan;
+ if(!window.confirm("Créer des copies WebP et remplacer les liens des photos Supabase dans les produits ? Les originaux seront conservés. Un fichier de sauvegarde des liens sera téléchargé avant toute modification."))return;
+ legacyImageBusy=true;$("startOldImagesBtn").disabled=true;$("scanOldImagesBtn").disabled=true;setLegacyImageNotice("");
+ const uploadedMap=new Map(),backup={created_at:new Date().toISOString(),project:SUPABASE_URL,bucket:"product-images",products:plan.rows.map(p=>({id:p.id,image_url:p.image_url,images:p.images,variants:p.variants}))};
+ try{
+  for(let i=0;i<plan.urls.length;i++){
+   const url=plan.urls[i];
+   try{
+    const response=await fetch(url,{mode:"cors",cache:"no-store"});if(!response.ok)throw new Error("Lecture impossible");
+    const source=await response.blob();const optimized=await makeLegacyWebP(source);
+    if(optimized.size>=source.size){$("oldImagesProgress").textContent="Photo "+(i+1)+"/"+plan.urls.length+" : déjà optimisée";continue}
+    const path="products/optimized/"+crypto.randomUUID()+".webp";
+    const result=await supabase.storage.from("product-images").upload(path,optimized,{cacheControl:"31536000",upsert:false,contentType:"image/webp"});
+    if(result.error)throw result.error;
+    uploadedMap.set(url,supabase.storage.from("product-images").getPublicUrl(path).data.publicUrl);
+   }catch(error){console.warn("VELTARO legacy image skipped:",url,error)}
+   $("oldImagesProgress").textContent="Optimisation : "+(i+1)+" / "+plan.urls.length;
+  }
+  if(!uploadedMap.size){setLegacyImageNotice("Aucune image n’a pu être réduite. Aucun lien produit n’a été modifié.");return}
+  const updatedRows=replaceLegacyUrlInRows(plan.rows,uploadedMap);
+  downloadLegacyBackup(backup);
+  for(const p of updatedRows){
+   const old=plan.rows.find(row=>row.id===p.id);if(!old)continue;
+   const changed=JSON.stringify([old.image_url,old.images,old.variants])!==JSON.stringify([p.image_url,p.images,p.variants]);
+   if(!changed)continue;
+   const {error}=await supabase.from("products").update({image_url:p.image_url,images:p.images,variants:p.variants}).eq("id",p.id);
+   if(error)throw error;
+  }
+  await loadProducts();
+  legacyImagePlan=null;
+  updateLegacyImageReport("<strong>"+uploadedMap.size+"</strong> photos remplacées par des copies WebP. Les originaux sont toujours présents dans Storage. Les liens externes sont restés inchangés.");
+  setLegacyImageNotice("Optimisation terminée. La sauvegarde JSON des anciens liens a été téléchargée.",true);
+ }catch(error){
+  console.error("VELTARO legacy image optimization:",error);
+  setLegacyImageNotice("Opération interrompue. Les originaux sont conservés ; utilisez le fichier de sauvegarde téléchargé pour restaurer les liens si nécessaire.");
+ }finally{
+  legacyImageBusy=false;$("startOldImagesBtn").disabled=!legacyImagePlan;$("scanOldImagesBtn").disabled=false;$("oldImagesProgress").textContent="";
+ }
+});
+
 async function loadProducts(){
  $("tableStatus").classList.remove("hidden");$("tableStatus").textContent="Chargement des produits…";$("productsTable").classList.add("hidden");
  try {
