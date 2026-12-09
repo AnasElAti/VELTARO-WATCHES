@@ -17,7 +17,18 @@ test("storefront prioritizes the first product image and lazy-loads the rest", (
   assert.match(source, /id="hero-watch"[^>]*loading="eager" fetchpriority="high"/);
 });
 
-test("hero carousel swaps only the latest preloaded image without an extra delay", () => {\n  const start = source.indexOf("function initHeroWatchCarousel(products)");\n  const end = source.indexOf("async function loadProducts()", start);\n  const carousel = source.slice(start, end);\n  assert.match(carousel, /let heroImageRequestId = 0/);\n  assert.match(carousel, /const requestId = \\+\\+heroImageRequestId/);\n  assert.match(carousel, /if \\(requestId !== heroImageRequestId\\) return/);\n  assert.match(carousel, /preload\\.onload = \\(\\) => \\{[\\s\\S]*?hero\\.src = imageUrl/);\n  assert.doesNotMatch(carousel, /window\\.setTimeout\\(\\(\\) => \\{[\\s\\S]*?hero\\.src = imageUrl/);\n});\n\ntest("product search is debounced to avoid rebuilding image cards on every keystroke", () => {
+test("hero carousel swaps only the latest preloaded image without an extra delay", () => {
+  const start = source.indexOf("function initHeroWatchCarousel(products)");
+  const end = source.indexOf("async function loadProducts()", start);
+  const carousel = source.slice(start, end);
+  assert.match(carousel, /let heroImageRequestId = 0/);
+  assert.match(carousel, /const requestId = \\+\\+heroImageRequestId/);
+  assert.match(carousel, /if \\(requestId !== heroImageRequestId\\) return/);
+  assert.match(carousel, /preload\\.onload = \\(\\) => \\{[\\s\\S]*?hero\\.src = imageUrl/);
+  assert.doesNotMatch(carousel, /window\\.setTimeout\\(\\(\\) => \\{[\\s\\S]*?hero\\.src = imageUrl/);
+});
+
+test("product search is debounced to avoid rebuilding image cards on every keystroke", () => {
   assert.match(source, /oninput="scheduleProductSearch\(\)"/);
   assert.match(source, /let productSearchTimer = null;\s*function scheduleProductSearch\(\) \{[\s\S]*?window\.clearTimeout\(productSearchTimer\)[\s\S]*?window\.setTimeout\([\s\S]*?filterProducts\(\)[\s\S]*?\}, 140\);/);
 });
