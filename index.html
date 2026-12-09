@@ -5140,5 +5140,16 @@ button,a,[role="button"]{-webkit-tap-highlight-color:transparent}
   .product:hover { border-color: #49302a !important; }
 }
 </style>
+
+
+<style id="veltaro-global-paint-optimization-dec-2026">
+/* Reduce continuous GPU paint work on desktop and mobile without removing interactions. */
+@media (prefers-reduced-motion: no-preference) {
+  .hero-glow { filter: blur(35px); }
+  .cart-overlay { backdrop-filter: blur(1px); -webkit-backdrop-filter: blur(1px); }
+  .veltaro-new-year { animation: none !important; }
+  .veltaro-countdown-unit strong { animation: none !important; }
+}
+</style>
 </body>
 </html>
