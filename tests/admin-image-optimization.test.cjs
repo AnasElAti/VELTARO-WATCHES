@@ -10,8 +10,11 @@ test("new product, variant and gallery uploads pass through WebP optimization", 
   assert.match(source, /canvas\.toBlob\(resolve,"image\/webp",\.82\)/);
   assert.match(source, /1400\/longest/);
   assert.match(source, /selectedImageFile=await optimizeProductImage\(selectedImageFile\)/);
-  assert.match(source, /for\(const rawFile of \(variant\.image_files\|\|\[\]\)\)\{const file=await optimizeProductImage\(rawFile\)/);
-  assert.match(source, /await optimizeProductImage\(item\.file\)/);
+  assert.match(source, /async function uploadOptimizedImageBatch\(files,folder\)/);
+  assert.match(source, /const file=await optimizeProductImage\(queue\[index\]\)/);
+  assert.match(source, /Math\.min\(3,queue\.length\)/);
+  assert.match(source, /uploadOptimizedImageBatch\(variant\.image_files\|\|\[\]/);
+  assert.match(source, /uploadOptimizedImageBatch\(pendingGallery,"products\/gallery"\)/);
 });
 
 test("uniquely named uploaded images receive long browser cache lifetime", () => {
