@@ -2601,7 +2601,7 @@ body{background:#080607}
 <div class="collection-tools locked">
 <div class="collection-subnav" id="collection-subnav" aria-label="Collection categories"></div>
 <div class="search-filter-line">
-<div class="search-wrap"><input id="product-search" type="search" placeholder="Search watches..." aria-label="Search watches" oninput="filterProducts()"></div>
+<div class="search-wrap"><input id="product-search" type="search" placeholder="Search watches..." aria-label="Search watches" oninput="scheduleProductSearch()"></div>
 <button class="filter-toggle" id="filter-toggle" type="button" aria-expanded="false" aria-controls="collection-filter-panel" onclick="toggleCollectionFilters()"><span aria-hidden="true">☷</span> <span class="filter-toggle-label">FILTER</span></button>
 </div>
 <div class="filter-panel" id="collection-filter-panel" hidden>
@@ -3908,6 +3908,14 @@ function toggleFavoritesView() {
   button.classList.toggle("active", favoritesOnly);
   button.textContent = favoritesOnly ? "♥ Favorites" : "♡ Favorites";
   filterProducts();
+}
+let productSearchTimer = null;
+function scheduleProductSearch() {
+  if (productSearchTimer) window.clearTimeout(productSearchTimer);
+  productSearchTimer = window.setTimeout(() => {
+    productSearchTimer = null;
+    filterProducts();
+  }, 140);
 }
 function filterProducts() {
  if(!selectedGender){productsContainer.innerHTML="";statusText.textContent="Choose Homme or Femme above to discover the collection.";return;}
