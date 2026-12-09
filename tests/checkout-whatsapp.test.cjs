@@ -47,3 +47,12 @@ test("checkout backdrop cannot dismiss the form while an order is being saved", 
   assert.match(checkout, /form\.dataset\.submitting = "true"/);
   assert.match(checkout, /close\(\);\s*closeCart\(\);/);
 });
+test("checkout validates the refreshed delivery fee before calculating the final total", () => {
+  assert.match(checkout, /deliveryFee=Number\(freshZone\.delivery_fee\);\s*if \(!Number\.isFinite\(deliveryFee\) \|\| deliveryFee < 0\)/);
+});
+
+test("checkout never exposes raw database errors to customers", () => {
+  assert.match(checkout, /Your order could not be saved\. Your cart is safe and no confirmation was sent/);
+  assert.doesNotMatch(checkout, /Reason: " \+ reason/);
+  assert.match(checkout, /We could not confirm the latest prices, stock and delivery fee/);
+});
