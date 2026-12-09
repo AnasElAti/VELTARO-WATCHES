@@ -41,6 +41,10 @@ test("touch devices skip scroll-reveal observers and automatic 3D pointer effect
   assert.match(source, /if \(reduce \|\| !finePointer\) return;/);
 });
 
+test("cart thumbnails reserve layout space and remain low-priority lazy images", () => {
+  assert.match(source, /class="cart-item-image"[^>]*width="130" height="140"[^>]*loading="lazy" fetchpriority="low" decoding="async"/);
+});
+
 test("detail gallery prioritizes the selected image and decodes it asynchronously", () => {
   assert.match(source, /width="600" height="600" loading="eager" fetchpriority="high" decoding="async"/);
   assert.match(source, /preload\.decoding = "async";\s*preload\.fetchPriority = "high";/);
