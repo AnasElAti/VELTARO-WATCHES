@@ -28,3 +28,8 @@ test("performance refinement disables costly backdrop filters and idle mobile ef
   assert.match(source, /\.hero-glow[^}]*animation:none!important/);
   assert.match(source, /\.product-image\{contain:layout paint\}/);
 });
+test("catalog defers off-screen product card rendering where supported", () => {
+  assert.match(source, /id="veltaro-offscreen-render-optimization"/);
+  assert.match(source, /#products\s*>\s*\.product\s*\{[^}]*content-visibility:auto/s);
+  assert.match(source, /contain-intrinsic-size:auto 460px/);
+});
