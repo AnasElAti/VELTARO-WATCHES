@@ -4372,7 +4372,9 @@ function initStorefrontLanguage() {
 function initVeltaroMotion(){
   const selectors=".section-heading,.gender-card,.collection-benefit,.product,.about-contact > div,.hero-benefits .benefit,.collection-subnav button,.site-footer nav,.recent-card";
   const reduced=window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if(reduced){document.querySelectorAll(selectors).forEach(el=>el.classList.add("is-visible"));return;}
+  const touchDevice=window.matchMedia && window.matchMedia("(hover: none), (pointer: coarse)").matches;
+  // Skip scroll-reveal observers on touch devices; cards remain visible and responsive.
+  if(reduced || touchDevice){document.querySelectorAll(selectors).forEach(el=>el.classList.add("is-visible"));return;}
   if(!("IntersectionObserver" in window)){document.querySelectorAll(selectors).forEach(el=>el.classList.add("is-visible"));return;}
   const observer=new IntersectionObserver(entries=>{
     entries.forEach(entry=>{
@@ -4853,7 +4855,9 @@ body.light-theme .about-values article p{color:#6f5b54}
 <script id="veltaro-3d-auto">
 (()=> {
   const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (reduce) return;
+  const finePointer = window.matchMedia && window.matchMedia("(hover:hover) and (pointer:fine)").matches;
+  // The interactive 3D pointer layer is desktop-only; avoid observers/listeners on phones and tablets.
+  if (reduce || !finePointer) return;
   const targets = ".product,.gender-card,.about-values article,.contact-brand,.faq-item,.detail-photo,.cart-panel,.checkout-card,.hero-copy";
   const apply = root => {
     if (!root || root.nodeType !== 1) return;
@@ -4863,7 +4867,6 @@ body.light-theme .about-values article p{color:#6f5b54}
   apply(document.documentElement);
   const observer = new MutationObserver(records => records.forEach(record => record.addedNodes.forEach(node => apply(node))));
   observer.observe(document.documentElement,{childList:true,subtree:true});
-  if (!window.matchMedia("(hover:hover) and (pointer:fine)").matches) return;
   let frame = 0, active = null, pointer = null;
   const reset = el => {el.style.setProperty("--v3d-x","0deg");el.style.setProperty("--v3d-y","0deg");el.style.setProperty("--v3d-lift","0px");el.classList.remove("v3d-active");};
   document.addEventListener("pointerover",event=>{const el=event.target.closest?.(".v3d-surface");if(!el||el===active)return;if(active)reset(active);active=el;active.classList.add("v3d-active");});
