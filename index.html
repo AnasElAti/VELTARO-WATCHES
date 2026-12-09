@@ -2536,6 +2536,18 @@ body{background:#080607}
  .veltaro-new-year:after,.veltaro-new-year-kicker,.veltaro-new-year h2,.veltaro-new-year-orbit,.veltaro-new-year-cta:before{animation:none!important}
 }
 </style>
+
+<style id="veltaro-offscreen-render-optimization">
+/* Defer off-screen product-card rendering on browsers that support it.
+   The intrinsic fallback keeps the catalog grid stable while cards are skipped. */
+#products > .product{
+  content-visibility:auto;
+  contain-intrinsic-size:auto 460px;
+}
+@supports not (content-visibility:auto){
+  #products > .product{content-visibility:visible}
+}
+</style>
 </head>
 <body>
 <a class="skip-to-collection" href="#collection">Skip to collection</a>
