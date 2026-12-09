@@ -4841,7 +4841,9 @@ body.light-theme .about-values article p{color:#6f5b54}
 <script id="veltaro-3d-auto">
 (()=> {
   const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (reduce) return;
+  const desktopPointer = window.matchMedia && window.matchMedia("(hover:hover) and (pointer:fine)").matches;
+  // Skip the 3D observer and pointer machinery on phones/tablets and reduced-motion devices.
+  if (reduce || !desktopPointer) return;
   const targets = ".product,.gender-card,.about-values article,.contact-brand,.faq-item,.detail-photo,.cart-panel,.checkout-card,.hero-copy";
   const apply = root => {
     if (!root || root.nodeType !== 1) return;
@@ -4851,7 +4853,6 @@ body.light-theme .about-values article p{color:#6f5b54}
   apply(document.documentElement);
   const observer = new MutationObserver(records => records.forEach(record => record.addedNodes.forEach(node => apply(node))));
   observer.observe(document.documentElement,{childList:true,subtree:true});
-  if (!window.matchMedia("(hover:hover) and (pointer:fine)").matches) return;
   let frame = 0, active = null, pointer = null;
   const reset = el => {el.style.setProperty("--v3d-x","0deg");el.style.setProperty("--v3d-y","0deg");el.style.setProperty("--v3d-lift","0px");el.classList.remove("v3d-active");};
   document.addEventListener("pointerover",event=>{const el=event.target.closest?.(".v3d-surface");if(!el||el===active)return;if(active)reset(active);active=el;active.classList.add("v3d-active");});
@@ -5112,6 +5113,36 @@ button,a,[role="button"]{-webkit-tap-highlight-color:transparent}
  .veltaro-new-year-cta::after,.hero .shop-now::after,.contact-cta::after,.product-actions button::after,.cart-panel button::after,.detail-overlay button::after{animation:none!important;display:none!important}
  .hero:hover .hero-watch{animation:none!important}
  .cart-overlay.open .cart-panel,.detail-overlay[style*="display: flex"],.detail-overlay[style*="display:flex"]{animation:none!important}
+}
+</style>
+
+
+<style id="veltaro-mobile-performance">
+/* Keep the luxury look while reducing continuous GPU work on touch devices. */
+@media (hover:none), (pointer:coarse), (max-width:720px) {
+  .hero-watch:not(.placeholder),
+  .hero-glow,
+  .veltaro-new-year,
+  .veltaro-countdown,
+  .countdown-number {
+    animation:none!important;
+    will-change:auto!important;
+  }
+  .hero-glow { filter:none!important; opacity:.42!important; }
+  .hero-watch { filter:drop-shadow(0 10px 16px rgba(0,0,0,.45))!important; }
+  .cart-overlay,.detail-overlay,.image-viewer,.checkout-overlay,.order-confirm-overlay {
+    -webkit-backdrop-filter:none!important;
+    backdrop-filter:none!important;
+  }
+  .image-viewer img,.image-viewer-stage img { filter:none!important; }
+  .v3d-surface,.v3d-surface.v3d-active {
+    transform:none!important;
+    transition:box-shadow .18s ease,border-color .18s ease!important;
+    will-change:auto!important;
+  }
+  .v3d-surface::after { display:none!important; }
+  .product.reveal-on-scroll.is-visible,
+  .product.motion-reveal.is-visible { animation:none!important; }
 }
 </style>
 
