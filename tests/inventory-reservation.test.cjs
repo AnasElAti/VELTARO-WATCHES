@@ -48,6 +48,6 @@ test("order confirmation no longer deducts reserved inventory a second time", ()
     path.join(__dirname, "..", "supabase", "migrations", "20261209202000_track_reserved_inventory_for_safe_cancellation.sql"),
     "utf8"
   );
-  assert.match(cancellation, /Inventory is reserved by the BEFORE INSERT order trigger|Stock is reserved by the order INSERT trigger/i);
+  assert.match(cancellation, /Only orders explicitly marked as reserved may release inventory/i);
   assert.doesNotMatch(cancellation, /if p_status='confirmed' then[\s\S]*?update public\.products set stock=stock-v_line\.quantity/i);
 });
