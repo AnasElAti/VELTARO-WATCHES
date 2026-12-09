@@ -33,7 +33,7 @@ test("unlimited null stock remains unlimited and direct public execution is revo
 
 test("cancellation restores only stock reserved by this order", () => {
   const cancellation = fs.readFileSync(
-    path.join(__dirname, "..", "supabase", "migrations", "20261209202000_track_reserved_inventory_for_safe_cancellation.sql"),
+    path.join(__dirname, "..", "supabase", "migrations", "20261209201323_track_reserved_inventory_for_safe_cancellation.sql"),
     "utf8"
   );
   assert.match(cancellation, /inventory_reserved boolean not null default false/i);
@@ -45,7 +45,7 @@ test("cancellation restores only stock reserved by this order", () => {
 
 test("order confirmation no longer deducts reserved inventory a second time", () => {
   const cancellation = fs.readFileSync(
-    path.join(__dirname, "..", "supabase", "migrations", "20261209202000_track_reserved_inventory_for_safe_cancellation.sql"),
+    path.join(__dirname, "..", "supabase", "migrations", "20261209201323_track_reserved_inventory_for_safe_cancellation.sql"),
     "utf8"
   );
   assert.match(cancellation, /Only orders explicitly marked as reserved may release inventory/i);
