@@ -79,3 +79,12 @@ test("preloaded color variant images swap without an extra fade-out wait", () =>
   assert.match(source, /image\.src = nextImage;\s*image\.classList\.add\("variant-image-enter"\)/);
   assert.doesNotMatch(source, /window\.setTimeout\(\(\) => \{[\s\S]{0,500}image\.src = nextImage;[\s\S]{0,180}\}, 170\)/);
 });
+
+test("document preconnect hints are unique and limited to used critical hosts", () => {
+  const hosts = [...source.matchAll(/<link\\s+rel="preconnect"\\s+href="([^"]+)"/gi)].map(match => match[1]);
+  assert.equal(new Set(hosts).size, hosts.length, "duplicate preconnects waste connection work");
+  assert.ok(hosts.includes("https://rulvukfpyxwvsfjfbhve.supabase.co"));
+  assert.ok(hosts.includes("https://cdn.jsdelivr.net"));
+  assert.ok(hosts.includes("https://images.pexels.com"));
+  assert.ok(!hosts.includes("https://i.postimg.cc"), "unused image hosts should not be preconnected");
+});
