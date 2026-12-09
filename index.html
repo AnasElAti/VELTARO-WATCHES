@@ -3960,12 +3960,14 @@ function initHeroWatchCarousel(products) {
   dots.replaceChildren();
   if (!featured.length) return;
   let activeIndex = 0;
+  let heroImageRequestId = 0;
   const prefersReducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
   const showWatch = (index, animate = true) => {
     const product = featured[index];
     const imageUrl = productImage(product);
     if (!imageUrl) return;
     activeIndex = index;
+    const requestId = ++heroImageRequestId;
     hero.setAttribute("aria-label", "View details for " + (product.name || "featured watch"));
     dots.querySelectorAll("button").forEach((dot, dotIndex) => {
       dot.setAttribute("aria-current", dotIndex === index ? "true" : "false");
@@ -3973,25 +3975,26 @@ function initHeroWatchCarousel(products) {
     });
     const preload = new Image();
     preload.onload = () => {
+      // Ignore an older image request if the visitor selected another slide.
+      if (requestId !== heroImageRequestId) return;
       if (animate && !prefersReducedMotion) hero.classList.add("is-changing");
-      window.setTimeout(() => {
-        hero.onload = () => {
-          hero.classList.remove("placeholder");
-          hero.parentElement.classList.add("image-loaded");
-          hero.classList.remove("is-changing");
-        };
-        hero.onerror = () => {
-          hero.classList.add("placeholder");
-          hero.parentElement.classList.remove("image-loaded");
-          hero.classList.remove("is-changing");
-        };
-        hero.alt = product.name ? product.name + " — VELTARO WATCHES" : "Featured VELTARO luxury watch";
-        hero.decoding = "async";
-        hero.fetchPriority = index === 0 ? "high" : "auto";
-        hero.src = imageUrl;
-      }, animate && !prefersReducedMotion ? 220 : 0);
+      hero.onload = () => {
+        hero.classList.remove("placeholder");
+        hero.parentElement.classList.add("image-loaded");
+        hero.classList.remove("is-changing");
+      };
+      hero.onerror = () => {
+        hero.classList.add("placeholder");
+        hero.parentElement.classList.remove("image-loaded");
+        hero.classList.remove("is-changing");
+      };
+      hero.alt = product.name ? product.name + " — VELTARO WATCHES" : "Featured VELTARO luxury watch";
+      hero.decoding = "async";
+      hero.fetchPriority = index === 0 ? "high" : "auto";
+      hero.src = imageUrl;
     };
     preload.onerror = () => {
+      if (requestId !== heroImageRequestId) return;
       const dot = dots.children[index];
       if (dot) dot.disabled = true;
     };
