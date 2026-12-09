@@ -17,6 +17,11 @@ test("storefront prioritizes the first product image and lazy-loads the rest", (
   assert.match(source, /id="hero-watch"[^>]*loading="eager" fetchpriority="high"/);
 });
 
+test("product search is debounced to avoid rebuilding image cards on every keystroke", () => {
+  assert.match(source, /oninput="scheduleProductSearch\(\)"/);
+  assert.match(source, /let productSearchTimer = null;\s*function scheduleProductSearch\(\) \{[\s\S]*?window\.clearTimeout\(productSearchTimer\)[\s\S]*?window\.setTimeout\([\s\S]*?filterProducts\(\)[\s\S]*?\}, 140\);/);
+});
+
 test("storefront fetches only columns that exist and are used by the catalog", () => {
   assert.match(source, /\.from\("products"\)\.select\("id,name,description,price,imageUR,stock,category,image_url,created_at,is_active,discount,sku,gender,variants,images,flash_sale_discount,flash_sale_starts_at,flash_sale_ends_at"\)/);
   assert.doesNotMatch(source, /\.from\("products"\)\.select\("\*"\)/);
