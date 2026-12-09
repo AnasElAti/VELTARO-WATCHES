@@ -3185,7 +3185,6 @@ async function checkoutWhatsApp() {
       closeButton.disabled = false;
       form.querySelectorAll("input, textarea").forEach(input => { input.readOnly = false; });
       submitButton.textContent = "TRY AGAIN";
-      const reason = String(error?.message || error?.details || error?.hint || "Unknown error").slice(0, 260);
       alert("Your order could not be saved. Your cart is safe and no confirmation was sent. Please try again in a moment.");
     }
   });
