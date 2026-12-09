@@ -1,4 +1,4 @@
-name: Storefront checks
+name: Storefront and admin checks
 
 on:
   push:
@@ -6,15 +6,27 @@ on:
       - main
       - "feat/**"
       - "security-admin-regression-tests"
+      - "release-candidate/**"
   pull_request:
 
+permissions:
+  contents: read
+
+concurrency:
+  group: storefront-checks-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  storefront-i18n:
+  repository-tests:
+    name: Repository regression tests
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: Test storefront translations
+      - name: Run all repository tests
         run: node --test tests/*.test.cjs
