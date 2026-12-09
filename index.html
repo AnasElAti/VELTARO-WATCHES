@@ -3519,6 +3519,8 @@ function showProductDetails(product, preferredVariantId = null) {
       }
       const candidate = candidates[index];
       const preload = new Image();
+      preload.decoding = "async";
+      preload.fetchPriority = "high";
       preload.onload = () => {
         if (token !== galleryRequestToken || !photo.isConnected) return;
         image = candidate;
