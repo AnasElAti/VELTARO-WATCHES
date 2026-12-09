@@ -954,7 +954,22 @@ function openOrderDetails(order){
   '<div class="order-detail-box full"><div class="order-detail-label">Adresse de livraison</div><div class="order-detail-value">'+escapeHTML(order.address)+'</div></div>'+
   '</div><div class="order-detail-label">Articles commandés</div><table class="order-lines"><tbody>'+lines+'</tbody></table><div class="order-lines-total"><span>Sous-total</span><strong>'+money(order.subtotal)+'</strong></div><div class="order-lines-total"><span>Livraison</span><strong>'+money(order.delivery_fee||0)+'</strong></div><div class="order-lines-total"><span>Total · Paiement à la livraison</span><strong>'+money(order.total)+'</strong></div>';
  $("orderId").value=order.id;
- $("orderStatus").value=order.status;
+ const allowedStatusTransitions={
+  new:["new","confirmed","cancelled"],
+  confirmed:["confirmed","shipped","cancelled"],
+  shipped:["shipped","delivered"],
+  delivered:["delivered"],
+  cancelled:["cancelled"]
+ };
+ const statusSelect=$("orderStatus");
+ const selectableStatuses=allowedStatusTransitions[order.status]||[order.status];
+ statusSelect.replaceChildren(...selectableStatuses.map(status=>{
+  const option=document.createElement("option");
+  option.value=status;
+  option.textContent=ORDER_STATUSES[status]||status;
+  return option;
+ }));
+ statusSelect.value=order.status;
  $("orderNotes").value=order.admin_notes||"";
  message("orderNotice","");
  $("orderModal").classList.remove("hidden");
