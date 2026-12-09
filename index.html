@@ -2586,6 +2586,10 @@ body{background:#080607}
   <a class="veltaro-new-year-cta" href="#collection">EXPLORE THE COLLECTION <span aria-hidden="true">→</span></a>
   <span class="veltaro-new-year-orbit" aria-hidden="true">2027</span>
 </section>
+<section class="special-offers" id="special-offers" aria-labelledby="special-offers-title" hidden>
+  <div class="special-offers-heading"><div><span class="special-offers-kicker">THE VELTARO PRIVILEGE</span><h2 id="special-offers-title">SPECIAL OFFERS</h2><p>Exceptional pieces. Special prices. A little more VELTARO.</p></div><a href="#collection" class="special-offers-link">EXPLORE ALL WATCHES <span aria-hidden="true">→</span></a></div>
+  <div class="special-offers-grid" id="special-offers-grid" aria-live="polite"></div>
+</section>
 <section class="section" id="collection"><div class="section-heading collection-heading"><p>THE VELTARO SELECTION</p><div class="gold-rule"></div></div>
 <div class="gender-selector" aria-label="Choose a collection">
 <button class="gender-card" type="button" data-gender="homme" onclick="selectGender('homme')" aria-label="Discover the men's collection"><span class="gender-kicker">Collection</span><strong>Hommes</strong><span class="gender-cta">Découvrir <span aria-hidden="true">→</span></span><img class="gender-photo" src="https://images.pexels.com/photos/7519019/pexels-photo-7519019.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=900" loading="lazy" decoding="async" fetchpriority="low" width="900" height="1100" alt="Men’s luxury fashion collection"></button>
@@ -4051,6 +4055,31 @@ function initHeroWatchCarousel(products) {
   }
 }
 
+
+function renderSpecialOffers() {
+  const section = document.getElementById("special-offers");
+  const grid = document.getElementById("special-offers-grid");
+  if (!section || !grid) return;
+  const offers = allProducts
+    .filter(product => getDiscount(product) > 0 && !(productStockSummary(product) !== null && productStockSummary(product) !== undefined && productStockSummary(product) !== "" && Number(productStockSummary(product)) <= 0) && productImage(product))
+    .sort((a, b) => getDiscount(b) - getDiscount(a))
+    .slice(0, 4);
+  section.hidden = offers.length === 0;
+  if (!offers.length) { grid.replaceChildren(); return; }
+  grid.innerHTML = offers.map((product, index) => {
+    const discount = getDiscount(product);
+    const image = productImage(product);
+    return `<article class="special-offer-card">
+      <button class="special-offer-image" type="button" data-offer-view="${index}" aria-label="View ${escapeHTML(product.name)}"><img src="${escapeHTML(image)}" alt="${escapeHTML(product.name)}" width="520" height="520" loading="lazy" fetchpriority="low" decoding="async"><span class="special-offer-ribbon">SAVE ${discount}%</span></button>
+      <div class="special-offer-info"><span class="special-offer-label">SPECIAL PRICE</span><h3>${escapeHTML(product.name)}</h3><div class="special-offer-prices"><strong>${formatMoney(getFinalPrice(product))}</strong><del>${formatMoney(product.price)}</del></div><button class="special-offer-cta" type="button" data-offer-view="${index}">DISCOVER THIS OFFER <span aria-hidden="true">→</span></button></div>
+    </article>`;
+  }).join("");
+  grid.querySelectorAll("[data-offer-view]").forEach(button => button.addEventListener("click", () => {
+    const product = offers[Number(button.dataset.offerView)];
+    if (product) showProductDetails(product);
+  }));
+}
+
 async function loadProducts() {
   const loaderFailsafe = window.setTimeout(() => {
     const loader = document.getElementById("veltaro-loader");
@@ -4068,6 +4097,7 @@ async function loadProducts() {
     if (error) throw error;
     allProducts = Array.isArray(data) ? data : [];
     hasLoadedProductCatalog = true;
+    renderSpecialOffers();
     initHeroWatchCarousel(allProducts);
     renderRecentlyViewed();
     if (selectedGender) buildCollectionFilters();
@@ -5183,6 +5213,14 @@ button,a,[role="button"]{-webkit-tap-highlight-color:transparent}
   .veltaro-new-year { animation: none !important; }
   .veltaro-countdown-unit strong { animation: none !important; }
 }
+</style>
+
+<style id="veltaro-special-offers">
+.special-offers{position:relative;overflow:hidden;padding:76px clamp(18px,5vw,72px) 82px;background:radial-gradient(ellipse at 12% 0%,rgba(128,0,32,.25),transparent 48%),linear-gradient(145deg,#100d0d,#171012 58%,#0c0b0b);border-top:1px solid rgba(213,173,104,.3);border-bottom:1px solid rgba(213,173,104,.22)}
+.special-offers[hidden]{display:none!important}.special-offers-heading{max-width:1320px;margin:0 auto 30px;display:flex;align-items:end;justify-content:space-between;gap:24px}.special-offers-kicker{color:#d5ad68;font-size:11px;letter-spacing:3px;font-weight:700}.special-offers-heading h2{margin:9px 0 8px;color:#f4e8d7;font:clamp(27px,4vw,42px) Georgia,serif;letter-spacing:2px}.special-offers-heading p{margin:0;color:#c7b7a9;font-size:14px}.special-offers-link{color:#e5c17d;text-decoration:none;font-size:11px;letter-spacing:1.3px;white-space:nowrap;padding-bottom:5px}.special-offers-grid{max-width:1320px;margin:auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}.special-offer-card{min-width:0;overflow:hidden;background:linear-gradient(155deg,rgba(255,255,255,.055),rgba(255,255,255,.012));border:1px solid rgba(213,173,104,.24);border-radius:13px;transition:border-color .25s ease,transform .25s ease}.special-offer-image{position:relative;display:block;width:100%;padding:0;border:0;background:#100d0e;aspect-ratio:1/1;overflow:hidden;cursor:pointer}.special-offer-image img{display:block;width:100%;height:100%;object-fit:contain;mix-blend-mode:normal;transition:transform .45s ease}.special-offer-ribbon{position:absolute;top:13px;left:13px;padding:7px 10px;background:#800020;color:#fff1dc;border:1px solid rgba(240,209,142,.55);font-size:10px;letter-spacing:1px;font-weight:800}.special-offer-info{padding:17px}.special-offer-label{color:#d5ad68;font-size:9px;letter-spacing:2px;font-weight:700}.special-offer-info h3{min-height:42px;margin:8px 0 12px;color:#f2e7d9;font-size:15px;font-weight:600;line-height:1.4}.special-offer-prices{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.special-offer-prices strong{color:#f0d18e;font-size:18px}.special-offer-prices del{color:#9f8f85;font-size:12px}.special-offer-cta{display:flex;align-items:center;justify-content:space-between;width:100%;margin-top:16px;padding:12px 13px;border:1px solid rgba(213,173,104,.5);background:rgba(128,0,32,.23);color:#f0d9ad;font-size:10px;letter-spacing:1px;cursor:pointer;transition:background .2s ease,border-color .2s ease}.special-offer-cta:hover{background:#800020;border-color:#d5ad68}.special-offer-card:hover{border-color:rgba(213,173,104,.65);transform:translateY(-3px)}.special-offer-card:hover .special-offer-image img{transform:scale(1.035)}
+@media(max-width:900px){.special-offers-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.special-offers{padding:55px 18px 60px}}
+@media(max-width:520px){.special-offers-heading{align-items:start;flex-direction:column;gap:13px}.special-offers-heading h2{font-size:29px}.special-offer-info{padding:12px}.special-offer-info h3{font-size:13px;min-height:36px}.special-offer-prices strong{font-size:15px}.special-offer-cta{font-size:9px;padding:11px 9px}.special-offer-ribbon{top:8px;left:8px;padding:6px 7px;font-size:9px}}
+@media(hover:none),(prefers-reduced-motion:reduce){.special-offer-card,.special-offer-image img,.special-offer-cta{transition:none!important}.special-offer-card:hover{transform:none}.special-offer-card:hover .special-offer-image img{transform:none}}
 </style>
 </body>
 </html>
