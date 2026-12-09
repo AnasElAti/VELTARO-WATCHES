@@ -34,3 +34,16 @@ test("variant row deletion is handled once while image and pending-file removal 
   assert.match(handler, /\[data-vremove-image\]/, "the handler must remove a saved color photo");
   assert.match(handler, /\[data-vremove-file\]/, "the handler must remove a pending color photo");
 });
+
+test("order status selector only offers transitions allowed by the database", () => {
+  const start = source.indexOf("function openOrderDetails(order)");
+  const end = source.indexOf("function toLocalDateTimeInput", start);
+  const details = source.slice(start, end);
+  assert.match(details, /new:\["new","confirmed","cancelled"\]/);
+  assert.match(details, /confirmed:\["confirmed","shipped","cancelled"\]/);
+  assert.match(details, /shipped:\["shipped","delivered"\]/);
+  assert.match(details, /delivered:\["delivered"\]/);
+  assert.match(details, /cancelled:\["cancelled"\]/);
+  assert.match(details, /statusSelect\.replaceChildren/);
+  assert.match(details, /statusSelect\.value=order\.status/);
+});
