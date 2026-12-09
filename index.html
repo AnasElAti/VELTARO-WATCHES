@@ -3740,15 +3740,12 @@ function renderProducts(products) {
            image.src = nextImage;
            return;
          }
-         image.classList.remove("variant-image-enter");
-         image.classList.add("variant-image-leave");
-         window.setTimeout(() => {
-           if (!image.isConnected || image.dataset.variantChangeId !== changeId) return;
-           image.src = nextImage;
-           image.classList.remove("variant-image-leave");
-           image.classList.add("variant-image-enter");
-           image.addEventListener("animationend", () => image.classList.remove("variant-image-enter"), { once: true });
-         }, 170);
+         // The next variant is already preloaded; swap immediately instead of
+         // waiting through a separate 170 ms fade-out timer.
+         image.classList.remove("variant-image-leave", "variant-image-enter");
+         image.src = nextImage;
+         image.classList.add("variant-image-enter");
+         image.addEventListener("animationend", () => image.classList.remove("variant-image-enter"), { once: true });
        };
        const preload = new Image();
        preload.onload = applyImage;
