@@ -33,3 +33,10 @@ test("catalog defers off-screen product card rendering where supported", () => {
   assert.match(source, /#products\s*>\s*\.product\s*\{[^}]*content-visibility:auto/s);
   assert.match(source, /contain-intrinsic-size:auto 460px/);
 });
+
+test("touch devices skip scroll-reveal observers and automatic 3D pointer effects", () => {
+  assert.match(source, /const touchDevice=window\.matchMedia && window\.matchMedia\("\(hover: none\), \(pointer: coarse\)"\)\.matches/);
+  assert.match(source, /if\(reduced \|\| touchDevice\).*?return;/s);
+  assert.match(source, /const finePointer = window\.matchMedia && window\.matchMedia\("\(hover:hover\) and \(pointer:fine\)"\)\.matches/);
+  assert.match(source, /if \(reduce \|\| !finePointer\) return;/);
+});
