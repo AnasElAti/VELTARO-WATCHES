@@ -35,6 +35,11 @@ test("variant row deletion is handled once while image and pending-file removal 
   assert.match(handler, /\[data-vremove-file\]/, "the handler must remove a pending color photo");
 });
 
+test("admin explains that inventory is reserved when an order is created", () => {
+  assert.match(source, /Le stock est réservé dès l'enregistrement de la commande/);
+  assert.match(source, /restitué si une commande non expédiée est annulée/);
+});
+
 test("order status selector only offers transitions allowed by the database", () => {
   const start = source.indexOf("function openOrderDetails(order)");
   const end = source.indexOf("function toLocalDateTimeInput", start);
