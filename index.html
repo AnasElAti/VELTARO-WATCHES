@@ -3071,6 +3071,10 @@ async function checkoutWhatsApp() {
     });
     if (firstInvalid) { firstInvalid.reportValidity(); firstInvalid.focus(); return; }
 
+    // Lock checkout while authoritative prices, stock and delivery are refreshed.
+    if (form.dataset.refreshing === "true" || form.dataset.submitting === "true") return;
+    form.dataset.refreshing = "true";
+
     // Refresh authoritative catalog prices, stock and delivery fee immediately before saving.
     try {
       const client=getSupabaseClient();
@@ -3104,10 +3108,12 @@ async function checkoutWhatsApp() {
       overlay.querySelector("#checkout-total").textContent=formatMoney(cartItems.reduce((sum,item)=>sum+item.price*item.quantity,0)+deliveryFee);
       renderCheckoutItems();
     } catch(refreshError) {
+      form.dataset.refreshing = "false";
       console.error("VELTARO checkout refresh:",refreshError);
       alert(refreshError.message||"We could not refresh prices and stock. Please try again.");
       return;
     }
+    form.dataset.refreshing = "false";
 
     const subtotal=Math.round(cartItems.reduce((sum,item)=>sum+Number(item.price)*item.quantity,0)*100)/100;
     const total=Math.round((subtotal+deliveryFee)*100)/100;
