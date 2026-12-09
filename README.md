@@ -21,7 +21,7 @@ A lightweight luxury-watch storefront built with HTML, CSS, vanilla JavaScript, 
 3. Checkout creates an order in Supabase and then opens WhatsApp with the order reference and customer/order summary.
 4. Payment is currently **Cash on Delivery**. Online card payments are not enabled.
 5. New orders appear in the admin dashboard. The administrator can move an order through the allowed states: new → confirmed → shipped → delivered, or cancel it where permitted.
-6. Tracked stock is deducted atomically when an order is confirmed and restored when a confirmed order is cancelled. Orders cannot be confirmed when available stock is insufficient. A product with a null stock value is treated as untracked.
+6. Tracked stock is reserved atomically when a new order is inserted and restored if that unshipped order is cancelled. Confirmation does not deduct stock a second time. Orders cannot be created when available product or selected-color stock is insufficient. A null stock value is treated as untracked.
 
 Order prices and item snapshots are rebuilt server-side from the active product catalog when an order is inserted. The delivery fee is looked up server-side from the active matching row in `public.shipping_zones`; the final order total is subtotal plus delivery fee. Client-submitted prices, totals, delivery fee, status, payment method, and admin notes are not trusted.
 
