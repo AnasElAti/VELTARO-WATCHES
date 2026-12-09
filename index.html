@@ -3094,6 +3094,9 @@ async function checkoutWhatsApp() {
       }
       if(!freshZone) throw new Error("Delivery is no longer available for this city. Please choose another city.");
       deliveryFee=Number(freshZone.delivery_fee);
+      if (!Number.isFinite(deliveryFee) || deliveryFee < 0) {
+        throw new Error("The delivery fee is temporarily unavailable. Please contact VELTARO WATCHES.");
+      }
       updateCartCount();
       renderCart();
       overlay.querySelector("#checkout-subtotal").textContent=formatMoney(cartItems.reduce((sum,item)=>sum+item.price*item.quantity,0));
@@ -3103,7 +3106,7 @@ async function checkoutWhatsApp() {
     } catch(refreshError) {
       form.dataset.refreshing = "false";
       console.error("VELTARO checkout refresh:",refreshError);
-      alert(refreshError.message||"We could not refresh prices and stock. Please try again.");
+      alert("We could not confirm the latest prices, stock and delivery fee. Your cart is safe. Please try again in a moment.");
       return;
     }
     form.dataset.refreshing = "false";
@@ -3183,7 +3186,7 @@ async function checkoutWhatsApp() {
       form.querySelectorAll("input, textarea").forEach(input => { input.readOnly = false; });
       submitButton.textContent = "TRY AGAIN";
       const reason = String(error?.message || error?.details || error?.hint || "Unknown error").slice(0, 260);
-      alert("Your order was not saved. Your cart is safe.\n\nReason: " + reason);
+      alert("Your order could not be saved. Your cart is safe and no confirmation was sent. Please try again in a moment.");
     }
   });
 
@@ -3193,7 +3196,7 @@ async function loadShippingZones(){
  try{
   const {data,error}=await getSupabaseClient().from("shipping_zones").select("id,city,delivery_fee,is_active").eq("is_active",true).order("city");
   if(error)throw error;
-  shippingZones=Array.isArray(data)?data:[];
+  shippingZones=Array.isArray(data)?data.filter(zone=>zone&&zone.is_active&&String(zone.city||"").trim()&&Number.isFinite(Number(zone.delivery_fee))&&Number(zone.delivery_fee)>=0):[];
  }catch(error){shippingZones=[];console.error("VELTARO shipping zones:",error);}
 }
 async function loadProductReviews(productId,overlay){
