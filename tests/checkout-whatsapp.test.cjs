@@ -35,6 +35,13 @@ test("order confirmation keeps a user-clickable WhatsApp fallback in a new tab",
 });
 
 
+test("storefront refreshes inventory after a saved order and when a visitor returns", () => {
+  const insertIndex = checkout.indexOf('await client.from("orders").insert(');
+  const refreshIndex = checkout.indexOf("void loadProducts();", insertIndex);
+  assert.ok(refreshIndex > insertIndex, "the storefront must refresh its catalog after the order reserves stock");
+  assert.match(source, /document\.addEventListener\("visibilitychange",[\s\S]*?document\.visibilityState === "visible" && hasLoadedProductCatalog[\s\S]*?void loadProducts\(\)/);
+});
+
 test("checkout accepts multiple color variants of the same product", () => {
   assert.match(checkout, /const productIds=\[\.\.\.new Set\(cartItems\.map\(item=>String\(item\.id\|\|\"\"\)\)\.filter\(Boolean\)\)\]/);
   assert.match(checkout, /cartItems\.some\(item=>!String\(item\.id\|\|\"\"\)\.trim\(\)\)/);
