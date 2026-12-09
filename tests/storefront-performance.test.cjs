@@ -41,6 +41,12 @@ test("touch devices skip scroll-reveal observers and automatic 3D pointer effect
   assert.match(source, /if \(reduce \|\| !finePointer\) return;/);
 });
 
+test("checkout blocks repeated submits while refreshing authoritative stock and prices", () => {
+  assert.match(source, /if \(form\.dataset\.refreshing === "true" \|\| form\.dataset\.submitting === "true"\) return;\s*form\.dataset\.refreshing = "true";/);
+  assert.match(source, /catch\(refreshError\) \{\s*form\.dataset\.refreshing = "false";/);
+  assert.match(source, /form\.dataset\.refreshing = "false";\s*\n\s*const subtotal=/);
+});
+
 test("cart thumbnails reserve layout space and remain low-priority lazy images", () => {
   assert.match(source, /class="cart-item-image"[^>]*width="130" height="140"[^>]*loading="lazy" fetchpriority="low" decoding="async"/);
 });
