@@ -21,11 +21,12 @@ test("hero carousel swaps only the latest preloaded image without an extra delay
   const start = source.indexOf("function initHeroWatchCarousel(products)");
   const end = source.indexOf("async function loadProducts()", start);
   const carousel = source.slice(start, end);
-  assert.match(carousel, /let heroImageRequestId = 0/);
-  assert.match(carousel, /const requestId = \\+\\+heroImageRequestId/);
-  assert.match(carousel, /if \\(requestId !== heroImageRequestId\\) return/);
-  assert.match(carousel, /preload\\.onload = \\(\\) => \\{[\\s\\S]*?hero\\.src = imageUrl/);
-  assert.doesNotMatch(carousel, /window\\.setTimeout\\(\\(\\) => \\{[\\s\\S]*?hero\\.src = imageUrl/);
+  assert.ok(carousel.includes("let heroImageRequestId = 0"));
+  assert.ok(carousel.includes("const requestId = ++heroImageRequestId"));
+  assert.ok(carousel.includes("if (requestId !== heroImageRequestId) return"));
+  assert.ok(carousel.includes("preload.onload = () => {"));
+  assert.ok(carousel.includes("hero.src = imageUrl"));
+  assert.ok(!carousel.includes("window.setTimeout"));
 });
 
 test("product search is debounced to avoid rebuilding image cards on every keystroke", () => {
