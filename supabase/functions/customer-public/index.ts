@@ -3,7 +3,11 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-const ALLOWED_ORIGINS = new Set(["https://anaselati.github.io"]);
+const ALLOWED_ORIGINS = new Set([
+  "https://veltaro-watches.com",
+  "https://www.veltaro-watches.com",
+  "https://anaselati.github.io"
+]);
 
 const admin = createClient(SUPABASE_URL, SERVICE_ROLE_KEY, {
   auth: { persistSession: false, autoRefreshToken: false }
