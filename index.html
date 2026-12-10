@@ -3506,6 +3506,48 @@ function trackRecentlyViewed(product) {
   try { localStorage.setItem("veltaro-recently-viewed", JSON.stringify(recentlyViewedIds)); } catch (_) {}
   renderRecentlyViewed();
 }
+function updateProductStructuredData(product, selectedVariant = null) {
+  if (!product || !product.id || !product.name) return;
+  const price = Number(getFinalPrice(product));
+  if (!Number.isFinite(price) || price < 0) return;
+  const productUrl = new URL(window.location.href);
+  productUrl.searchParams.set("product", String(product.id));
+  const image = safeImageUrl(productImage(product));
+  const stock = selectedVariant ? selectedVariant.stock : product.stock;
+  const stockIsKnown = stock !== null && stock !== undefined && stock !== "";
+  const offer = {
+    "@type": "Offer",
+    "url": productUrl.toString(),
+    "price": price.toFixed(2),
+    "priceCurrency": "MAD",
+    "seller": { "@id": "https://veltaro-watches.com/#organization" }
+  };
+  if (stockIsKnown) {
+    offer.availability = Number(stock) > 0
+      ? "https://schema.org/InStock"
+      : "https://schema.org/OutOfStock";
+  }
+  const structuredProduct = {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    "name": String(product.name).trim(),
+    "description": String(product.description || "A carefully selected timepiece from VELTARO WATCHES.").trim(),
+    "brand": { "@type": "Brand", "name": String(product.brand || "VELTARO WATCHES").trim() },
+    "category": String(product.category || "Watches").trim(),
+    "offers": offer
+  };
+  if (image) structuredProduct.image = [image];
+  if (product.sku) structuredProduct.sku = String(product.sku).trim();
+  let script = document.getElementById("veltaro-product-jsonld");
+  if (!script) {
+    script = document.createElement("script");
+    script.id = "veltaro-product-jsonld";
+    script.type = "application/ld+json";
+    document.head.appendChild(script);
+  }
+  script.textContent = JSON.stringify(structuredProduct);
+}
+
 function showProductDetails(product, preferredVariantId = null) {
   if (!product) return;
   trackRecentlyViewed(product);
@@ -3521,6 +3563,7 @@ function showProductDetails(product, preferredVariantId = null) {
 
   const variants = activeVariants(product);
   let selectedVariant = variants.find(v => v.id === preferredVariantId) || variants.find(v => v.stock === null || v.stock === undefined || v.stock === "" || Number(v.stock) > 0) || variants[0] || null;
+  updateProductStructuredData(product, selectedVariant);
   const selectedVariantImages = selectedVariant ? variantGalleryImages(selectedVariant) : [];
   // Keep color galleries isolated: use product-level photos only when this color has no photos of its own.
   let galleryImages = selectedVariantImages.length ? selectedVariantImages : productGalleryImages(product);
@@ -3638,6 +3681,7 @@ function showProductDetails(product, preferredVariantId = null) {
   syncPageScroll();
 
   const closeDetails = () => {
+    document.getElementById("veltaro-product-jsonld")?.remove();
     overlay.remove();
     syncPageScroll();
     if (previousFocus && typeof previousFocus.focus === "function" && previousFocus.isConnected) previousFocus.focus();
