@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://anaselati.github.io/VELTARO-WATCHES/sitemap.xml
+Sitemap: https://veltaro-watches.com/sitemap.xml
