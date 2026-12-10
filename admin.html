@@ -441,7 +441,7 @@ table{min-width:620px}
       </div>
     </div>
     <div id="ordersStatus" class="loading">Chargement des commandes…</div>
-    <div class="table-wrap"><table id="ordersTable" class="hidden"><thead><tr><th>Référence</th><th>Client</th><th>Articles</th><th>Total</th><th>Date</th><th>Statut</th><th>Détails</th></tr></thead><tbody id="ordersBody"></tbody></table></div>
+    <div class="table-wrap"><table id="ordersTable" class="hidden"><thead><tr><th>Référence</th><th>Client</th><th>Articles</th><th>Total</th><th>Date</th><th>Statut</th><th>Actions</th></tr></thead><tbody id="ordersBody"></tbody></table></div>
   </section>
   <section class="panel" id="shippingPanel">
     <div class="panel-head"><div><h2>Zones et frais de livraison</h2><div class="muted">Ajoutez les villes desservies et fixez le tarif en MAD.</div></div><button class="btn secondary" id="refreshZonesBtn" type="button">Actualiser</button></div>
@@ -935,6 +935,28 @@ function exportOrdersCSV(){
  ["Référence","Client","Téléphone","Ville","Adresse","Articles","Sous-total MAD","Livraison MAD","Total MAD","Statut","Date","Notes"],
  list.map(o=>[o.order_number,o.customer_name,o.phone,o.city,o.address,(Array.isArray(o.items)?o.items.map(i=>(i.name||"Article")+(i.color_name?" ("+i.color_name+")":"")+" x"+Number(i.quantity||0)).join(" | "):""),o.subtotal,o.delivery_fee,o.total,ORDER_STATUSES[o.status]||o.status,formatOrderDate(o.created_at),o.admin_notes]));
 }
+function printOrderTicket(order){
+ if(!order)return;
+ const items=Array.isArray(order.items)?order.items:[];
+ const rows=items.map(item=>{
+  const qty=Number(item.quantity||0),unit=Number(item.unit_price||0);
+  const total=Number(item.line_total??(unit*qty));
+  return '<tr><td>'+escapeHTML(item.name||"Article")+(item.color_name?' <span class="variant">('+escapeHTML(item.color_name)+')</span>':'')+'</td><td>'+qty+'</td><td>'+money(unit)+'</td><td>'+money(total)+'</td></tr>';
+ }).join("");
+ const logo=new URL("./assets/veltaro-logo.svg",location.href).href;
+ const payment=order.payment_method||order.payment||"Paiement à la livraison";
+ const win=window.open("","_blank","width=820,height=900");
+ if(!win){alert("Autorisez les fenêtres pop-up pour imprimer le ticket.");return;}
+ const css='*{box-sizing:border-box}body{margin:0;padding:28px;background:#f2f0ed;color:#21191b;font:14px Arial,sans-serif}.ticket{max-width:760px;margin:0 auto;padding:34px;background:#fff;border:1px solid #ded6d0}.head{display:flex;justify-content:space-between;align-items:center;gap:20px;padding-bottom:22px;border-bottom:2px solid #800020}.brand{display:flex;align-items:center;gap:14px}.brand img{width:66px;height:66px;object-fit:contain}.brand strong{display:block;font:bold 24px Georgia,serif;letter-spacing:4px;color:#800020}.brand small{display:block;margin-top:5px;letter-spacing:3px;color:#8b725b}.ticket-label{text-align:right;color:#806b5b;font-size:11px;letter-spacing:2px;text-transform:uppercase}.ticket-label b{display:block;margin-top:7px;color:#24191d;font-size:18px;letter-spacing:0}.meta{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:22px 0}.box{padding:13px;background:#faf8f6;border:1px solid #e9e1db}.label{margin-bottom:6px;color:#8a6d54;font-size:10px;letter-spacing:1.4px;text-transform:uppercase}.value{font-weight:600;line-height:1.5;overflow-wrap:anywhere}.section{margin:22px 0 9px;color:#800020;font:18px Georgia,serif}table{width:100%;border-collapse:collapse}th{padding:11px 8px;background:#24191d;color:#f3dfb8;text-align:left;font-size:11px}td{padding:12px 8px;border-bottom:1px solid #e9e1db;vertical-align:top}th:not(:first-child),td:not(:first-child){text-align:right;white-space:nowrap}.variant{color:#806b5b;font-size:11px}.totals{max-width:340px;margin:18px 0 0 auto}.total-line{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid #eee}.grand{margin-top:5px;padding:13px 0;border-top:2px solid #800020;border-bottom:0;color:#800020;font-size:19px;font-weight:700}.foot{margin-top:30px;padding-top:15px;border-top:1px solid #e9e1db;text-align:center;color:#8a796d;font-size:11px;line-height:1.7}.actions{display:flex;justify-content:center;gap:10px;margin:20px auto}.actions button{padding:11px 20px;border:0;border-radius:6px;background:#800020;color:#fff;font-weight:700;cursor:pointer}.actions button:last-child{background:#5b4a45}@media(max-width:600px){body{padding:8px}.ticket{padding:17px}.brand strong{font-size:18px;letter-spacing:2px}.brand img{width:48px;height:48px}.meta{grid-template-columns:1fr}.ticket-label{font-size:9px}.ticket-label b{font-size:14px}}@page{size:A4;margin:12mm}@media print{body{padding:0;background:#fff}.ticket{max-width:none;padding:0;border:0}.actions{display:none}.box{break-inside:avoid}tr{break-inside:avoid}}';
+ const html='<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ticket '+escapeHTML(order.order_number||"commande")+'</title><style>'+css+'</style></head><body><main class="ticket"><header class="head"><div class="brand"><img src="'+logo+'" alt="VELTARO"><div><strong>VELTARO</strong><small>W A T C H E S</small></div></div><div class="ticket-label">Bon de commande<b>'+escapeHTML(order.order_number||"")+'</b></div></header>'+
+ '<section class="meta"><div class="box"><div class="label">Client</div><div class="value">'+escapeHTML(order.customer_name||"—")+'</div></div><div class="box"><div class="label">Téléphone</div><div class="value">'+escapeHTML(order.phone||"—")+'</div></div><div class="box"><div class="label">Ville</div><div class="value">'+escapeHTML(order.city||"—")+'</div></div><div class="box"><div class="label">Date</div><div class="value">'+escapeHTML(formatOrderDate(order.created_at))+'</div></div><div class="box" style="grid-column:1/-1"><div class="label">Adresse de livraison</div><div class="value">'+escapeHTML(order.address||"—")+'</div></div><div class="box"><div class="label">Paiement</div><div class="value">'+escapeHTML(payment)+'</div></div><div class="box"><div class="label">Statut</div><div class="value">'+escapeHTML(ORDER_STATUSES[order.status]||order.status||"—")+'</div></div></section>'+
+ '<h2 class="section">Articles commandés</h2><table><thead><tr><th>Article</th><th>Qté</th><th>Prix unitaire</th><th>Total</th></tr></thead><tbody>'+rows+'</tbody></table>'+
+ '<section class="totals"><div class="total-line"><span>Sous-total</span><strong>'+money(order.subtotal)+'</strong></div><div class="total-line"><span>Livraison</span><strong>'+money(order.delivery_fee||0)+'</strong></div><div class="total-line grand"><span>Total MAD</span><strong>'+money(order.total)+'</strong></div></section>'+
+ '<footer class="foot">Merci pour votre confiance.<br><strong>VELTARO WATCHES</strong> · L’élégance à chaque instant.</footer></main><div class="actions"><button onclick="window.print()">Imprimer le ticket</button><button onclick="window.close()">Fermer</button></div></body></html>';
+ win.document.open();win.document.write(html);win.document.close();
+ setTimeout(()=>{try{win.focus();win.print();}catch(error){console.warn("Print dialog unavailable",error);}},450);
+}
+
 function renderOrders(){
  const term=$("searchOrders").value.trim().toLowerCase();
  const status=$("orderStatusFilter").value;
@@ -949,7 +971,7 @@ function renderOrders(){
  $("ordersBody").innerHTML=list.map(o=>{
   const items=Array.isArray(o.items)?o.items:[];
   const preview=items.slice(0,2).map(i=>escapeHTML(i.name)+(i.color_name?" · "+escapeHTML(i.color_name):"")+" × "+Number(i.quantity||0)).join("<br>")+(items.length>2?"<br>…":"");
-  return '<tr><td><span class="order-ref">'+escapeHTML(o.order_number)+'</span></td><td><div class="order-customer">'+escapeHTML(o.customer_name)+'</div><div class="muted">'+escapeHTML(o.phone)+'</div></td><td><div class="order-items-preview">'+preview+'</div></td><td><span class="order-total">'+money(o.total)+'</span></td><td>'+escapeHTML(formatOrderDate(o.created_at))+'</td><td><span class="order-status-pill" data-status="'+escapeHTML(o.status)+'">'+escapeHTML(ORDER_STATUSES[o.status]||o.status)+'</span></td><td><button class="small-btn" type="button" data-order-details="'+escapeHTML(o.id)+'">Voir / gérer</button></td></tr>';
+  return '<tr><td><span class="order-ref">'+escapeHTML(o.order_number)+'</span></td><td><div class="order-customer">'+escapeHTML(o.customer_name)+'</div><div class="muted">'+escapeHTML(o.phone)+'</div></td><td><div class="order-items-preview">'+preview+'</div></td><td><span class="order-total">'+money(o.total)+'</span></td><td>'+escapeHTML(formatOrderDate(o.created_at))+'</td><td><span class="order-status-pill" data-status="'+escapeHTML(o.status)+'">'+escapeHTML(ORDER_STATUSES[o.status]||o.status)+'</span></td><td><div class="row-actions"><button class="small-btn" type="button" data-order-details="'+escapeHTML(o.id)+'">Voir / gérer</button><button class="small-btn" type="button" data-order-print="'+escapeHTML(o.id)+'">Imprimer</button></div></td></tr>';
  }).join("");
 }
 async function loadOrders(){
@@ -1028,6 +1050,8 @@ $("exportOrdersBtn").addEventListener("click",exportOrdersCSV);
 $("exportProductsBtn").addEventListener("click",exportProductsCSV);
 $("exportInventoryBtn").addEventListener("click",exportInventoryCSV);
 $("ordersBody").addEventListener("click",e=>{
+ const printBtn=e.target.closest("[data-order-print]");
+ if(printBtn){const printable=orders.find(item=>item.id===printBtn.dataset.orderPrint);if(printable)printOrderTicket(printable);return;}
  const btn=e.target.closest("[data-order-details]");
  if(!btn)return;
  const order=orders.find(item=>item.id===btn.dataset.orderDetails);
