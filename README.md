@@ -4,8 +4,8 @@ A lightweight luxury-watch storefront built with HTML, CSS, vanilla JavaScript, 
 
 ## Live website
 
-- Storefront: https://anaselati.github.io/VELTARO-WATCHES/
-- Admin dashboard: https://anaselati.github.io/VELTARO-WATCHES/admin.html
+- Storefront: https://veltaro-watches.com/
+- Admin dashboard: https://veltaro-watches.com/admin.html
 
 ## Project structure
 
