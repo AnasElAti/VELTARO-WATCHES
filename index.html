@@ -32,6 +32,24 @@
       }
     },
     {
+      "@type": "Place",
+      "@id": "https://veltaro-watches.com/#boutique",
+      "name": "VELTARO WATCHES Boutique",
+      "url": "https://veltaro-watches.com/#store-location",
+      "address": {
+        "@type": "PostalAddress",
+        "addressLocality": "Salé",
+        "addressCountry": "MA",
+        "postalCode": "26X4+74C"
+      },
+      "geo": {
+        "@type": "GeoCoordinates",
+        "latitude": 34.048191,
+        "longitude": -6.794750
+      },
+      "hasMap": "https://www.google.com/maps?q=34.048191,-6.794750"
+    },
+    {
       "@type": "WebSite",
       "@id": "https://veltaro-watches.com/#website",
       "url": "https://veltaro-watches.com/",
@@ -2734,6 +2752,17 @@ body{background:#080607}
 @media(prefers-reduced-motion:reduce){.hero-watch{transform:none!important}}
 </style>
 
+
+<style id="veltaro-store-location">
+.veltaro-store-location{margin-top:30px;padding-top:24px;border-top:1px solid rgba(198,161,91,.28)}
+.veltaro-store-location h3{margin:0 0 12px;color:var(--gold);font:600 13px Arial,sans-serif;letter-spacing:2.2px}
+.veltaro-store-location p{margin:0 0 15px;color:#e7d8c8;font-size:15px}
+.veltaro-map-frame{width:100%;height:245px;overflow:hidden;border:1px solid rgba(198,161,91,.48);border-radius:8px;background:#100b0d;box-shadow:0 10px 28px #0006}
+.veltaro-map-frame iframe{display:block;width:100%;height:100%;border:0}
+.veltaro-directions{margin-top:15px;min-height:48px;padding:12px 20px;font-size:13px;letter-spacing:1px}
+@media(max-width:720px){.veltaro-map-frame{height:220px}.veltaro-store-location{margin-top:24px;padding-top:20px}}
+</style>
+
 </head>
 <body>
 <a class="skip-to-collection" href="#collection">Skip to collection</a>
@@ -2849,6 +2878,14 @@ body{background:#080607}
     <h2>Contact</h2>
     <p>Questions about a watch or an order? Contact our team directly through WhatsApp and we will be happy to help.</p>
     <a class="shop-now contact-cta" href="https://wa.me/212642435831?text=Hello%20VELTARO%20WATCHES%2C%20I%20have%20a%20question." target="_blank" rel="noopener noreferrer">Chat with us <span>→</span></a>
+    <div class="veltaro-store-location" id="store-location">
+      <h3>VISIT OUR BOUTIQUE</h3>
+      <p><span aria-hidden="true">📍</span> 26X4+74C, Salé, Morocco</p>
+      <div class="veltaro-map-frame">
+        <iframe title="VELTARO WATCHES boutique location in Salé, Morocco" src="https://www.google.com/maps?q=34.048191,-6.794750&output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+      </div>
+      <a class="shop-now contact-cta veltaro-directions" href="https://www.google.com/maps/dir/?api=1&destination=34.048191%2C-6.794750" target="_blank" rel="noopener noreferrer">GET DIRECTIONS <span>→</span></a>
+    </div>
   </div>
 </section>
 </main>
