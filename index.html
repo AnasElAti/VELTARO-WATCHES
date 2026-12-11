@@ -3263,6 +3263,8 @@ async function checkoutWhatsApp() {
   const otherCityInput=overlay.querySelector("#checkout-other-city");
   const updateDeliverySummary=()=>{
     const isOther=citySelect.value==="__other_city__";
+    otherCityInput.setCustomValidity("");
+    citySelect.setCustomValidity("");
     otherCityInput.hidden=!isOther;
     otherCityInput.required=isOther;
     if(!isOther) otherCityInput.value="";
