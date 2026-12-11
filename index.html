@@ -2770,10 +2770,17 @@ body{background:#080607}
   function removeStrayEscapedNewlines(root) {
     if (!root) return;
     var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    var nodes = [];
     var node;
-    while ((node = walker.nextNode())) {
-      if (node.nodeValue === "\\n\\n") node.parentNode.removeChild(node);
-    }
+    while ((node = walker.nextNode())) nodes.push(node);
+    nodes.forEach(function (textNode) {
+      var parent = textNode.parentElement;
+      if (!parent || /^(SCRIPT|STYLE|TEXTAREA|INPUT)$/i.test(parent.tagName)) return;
+      if (textNode.nodeValue.indexOf("\\n") !== -1) {
+        textNode.nodeValue = textNode.nodeValue.replace(/\\n/g, "");
+        if (!textNode.nodeValue.trim()) textNode.parentNode.removeChild(textNode);
+      }
+    });
   }
   removeStrayEscapedNewlines(document.body);
   new MutationObserver(function () {
