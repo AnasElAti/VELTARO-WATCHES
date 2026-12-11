@@ -436,6 +436,9 @@ table{min-width:620px}
           <option value="delivered">Livrées</option>
           <option value="cancelled">Annulées</option>
         </select>
+        <button id="clearOrdersBtn" class="btn danger" type="button">Clear</button>
+        <button id="toggleHiddenOrdersBtn" class="btn secondary" type="button">Afficher masquées</button>
+        <button id="restoreHiddenOrdersBtn" class="btn secondary hidden" type="button">Restaurer tout</button>
         <button id="exportOrdersBtn" class="btn secondary" type="button">Exporter CSV</button>
         <button id="refreshOrdersBtn" class="btn secondary" type="button">Actualiser</button>
       </div>
@@ -960,14 +963,28 @@ function printOrderTicket(order){
  const printImages=Array.from(win.document.images);Promise.all(printImages.map(img=>typeof img.decode==="function"?img.decode().catch(()=>{}):new Promise(resolve=>{if(img.complete)return resolve();img.onload=resolve;img.onerror=resolve;}))).then(()=>setTimeout(launchPrint,500));setTimeout(launchPrint,5000);
 }
 
+const HIDDEN_ORDERS_KEY="veltaro_admin_hidden_orders_v1";
+let hiddenOrderIds=(()=>{try{const value=JSON.parse(localStorage.getItem(HIDDEN_ORDERS_KEY)||"[]");return new Set(Array.isArray(value)?value.map(String):[])}catch(_){return new Set()}})();
+let showingHiddenOrders=false;
+function saveHiddenOrderIds(){try{localStorage.setItem(HIDDEN_ORDERS_KEY,JSON.stringify([...hiddenOrderIds]))}catch(error){console.warn("VELTARO hidden orders storage unavailable:",error)}}
+function updateHiddenOrdersButtons(){
+ const toggle=$("toggleHiddenOrdersBtn"),restore=$("restoreHiddenOrdersBtn"),clear=$("clearOrdersBtn");
+ if(toggle){toggle.textContent=showingHiddenOrders?"Retour aux commandes":"Afficher masquées ("+hiddenOrderIds.size+")";}
+ if(restore)restore.classList.toggle("hidden",!showingHiddenOrders||hiddenOrderIds.size===0);
+ if(clear)clear.disabled=showingHiddenOrders||orders.filter(o=>!hiddenOrderIds.has(String(o.id))).length===0;
+}
 function renderOrders(){
  const term=$("searchOrders").value.trim().toLowerCase();
  const status=$("orderStatusFilter").value;
  const list=orders.filter(o=>{
   const haystack=[o.order_number,o.customer_name,o.phone,o.city,...(Array.isArray(o.items)?o.items.map(i=>i.name):[])].join(" ").toLowerCase();
-  return (!term||haystack.includes(term))&&(status==="all"||o.status===status);
+  const hidden=hiddenOrderIds.has(String(o.id));
+  return (showingHiddenOrders?hidden:!hidden)&&(!term||haystack.includes(term))&&(status==="all"||o.status===status);
  });
- const newOrders=orders.filter(order=>order.status==="new").length;$("ordersCount").textContent=orders.length+" commande(s) · "+newOrders+" nouvelle(s) à traiter";
+ const visibleCount=orders.filter(o=>!hiddenOrderIds.has(String(o.id))).length;
+ const newOrders=orders.filter(order=>!hiddenOrderIds.has(String(order.id))&&order.status==="new").length;
+ $("ordersCount").textContent=(showingHiddenOrders?"Commandes masquées : "+list.length:"Commandes visibles : "+visibleCount+" · "+newOrders+" nouvelle(s) à traiter");
+ updateHiddenOrdersButtons();
  $("ordersStatus").classList.toggle("hidden",list.length>0);
  $("ordersStatus").textContent=list.length?"":(orders.length?"Aucune commande ne correspond à ce filtre.":"Aucune commande pour le moment.");
  $("ordersTable").classList.toggle("hidden",list.length===0);
@@ -1046,6 +1063,18 @@ function updatePricePreview(){
 $("pPrice").addEventListener("input",updatePricePreview);
 $("pDiscount").addEventListener("input",updatePricePreview);
 function closeModal(){$("productModal").classList.add("hidden")}
+$("clearOrdersBtn").addEventListener("click",()=>{
+ const targets=orders.filter(o=>!hiddenOrderIds.has(String(o.id)));
+ if(!targets.length)return;
+ if(!window.confirm("Masquer les "+targets.length+" commande(s) de cette liste ? Elles resteront enregistrées dans Supabase et pourront être restaurées."))return;
+ targets.forEach(o=>hiddenOrderIds.add(String(o.id)));saveHiddenOrderIds();showingHiddenOrders=false;renderOrders();
+});
+$("toggleHiddenOrdersBtn").addEventListener("click",()=>{showingHiddenOrders=!showingHiddenOrders;renderOrders()});
+$("restoreHiddenOrdersBtn").addEventListener("click",()=>{
+ if(!hiddenOrderIds.size)return;
+ if(!window.confirm("Réafficher toutes les commandes masquées ?"))return;
+ hiddenOrderIds.clear();saveHiddenOrderIds();showingHiddenOrders=false;renderOrders();
+});
 $("searchOrders").addEventListener("input",renderOrders);
 $("orderStatusFilter").addEventListener("change",renderOrders);
 $("refreshOrdersBtn").addEventListener("click",loadOrders);
