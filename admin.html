@@ -419,9 +419,11 @@ table{min-width:620px}
     <div id="oldImagesProgress" class="muted" style="margin-top:8px" aria-live="polite"></div>
   </section>
   <section class="panel" id="productsPanel">
-    <div class="panel-head"><h2>Gestion des produits</h2><div class="toolbar"><input id="searchProducts" class="field" placeholder="Rechercher un produit…" aria-label="Rechercher un produit"><select id="productStockFilter" class="field" aria-label="Filtrer les produits par stock"><option value="all">Tous les stocks</option><option value="available">En stock</option><option value="low">Stock faible (1–5)</option><option value="out">Rupture de stock</option><option value="untracked">Stock non suivi</option></select><button id="exportProductsBtn" class="btn secondary" type="button">Exporter CSV</button><button id="exportInventoryBtn" class="btn secondary" type="button">Exporter inventaire</button><button id="refreshBtn" class="btn secondary" type="button">Actualiser</button></div></div>
+    <div class="panel-head"><h2>Gestion des produits</h2><div class="toolbar"><button id="toggleProductsVisibilityBtn" class="btn secondary" type="button" aria-expanded="true" title="Masquer la liste des produits">◉ Masquer produits</button><input id="searchProducts" class="field" placeholder="Rechercher un produit…" aria-label="Rechercher un produit"><select id="productStockFilter" class="field" aria-label="Filtrer les produits par stock"><option value="all">Tous les stocks</option><option value="available">En stock</option><option value="low">Stock faible (1–5)</option><option value="out">Rupture de stock</option><option value="untracked">Stock non suivi</option></select><button id="exportProductsBtn" class="btn secondary" type="button">Exporter CSV</button><button id="exportInventoryBtn" class="btn secondary" type="button">Exporter inventaire</button><button id="refreshBtn" class="btn secondary" type="button">Actualiser</button></div></div>
+    <div id="productsListContent">
     <div id="tableStatus" class="loading">Chargement des produits…</div>
     <div class="table-wrap"><table id="productsTable" class="hidden"><thead><tr><th>Produit</th><th>Catégorie</th><th>Genre</th><th>Prix</th><th>Stock</th><th>Statut</th><th>Actions</th></tr></thead><tbody id="productsBody"></tbody></table></div>
+    </div>
   </section>
   <section class="panel" id="ordersPanel">
     <div class="panel-head">
@@ -1157,6 +1159,20 @@ $("reviewsBody").addEventListener("click",async e=>{
 $("addProductBtn").addEventListener("click",()=>openModal(null));
 $("closeModal").addEventListener("click",closeModal);$("cancelModal").addEventListener("click",closeModal);
 $("productModal").addEventListener("click",e=>{if(e.target===$("productModal"))closeModal()});
+const PRODUCTS_VISIBILITY_KEY="veltaro_admin_products_list_hidden_v1";
+const toggleProductsVisibilityBtn=$("toggleProductsVisibilityBtn");
+const productsListContent=$("productsListContent");
+function setProductsListHidden(hidden){
+ productsListContent.classList.toggle("hidden",hidden);
+ toggleProductsVisibilityBtn.textContent=hidden?"◉ Afficher produits":"◉ Masquer produits";
+ toggleProductsVisibilityBtn.setAttribute("aria-expanded",String(!hidden));
+ toggleProductsVisibilityBtn.title=hidden?"Afficher la liste des produits":"Masquer la liste des produits";
+ try{localStorage.setItem(PRODUCTS_VISIBILITY_KEY,hidden?"1":"0")}catch(error){console.warn("Products visibility preference unavailable:",error)}
+}
+let productsListHidden=false;
+try{productsListHidden=localStorage.getItem(PRODUCTS_VISIBILITY_KEY)==="1"}catch(_){}
+setProductsListHidden(productsListHidden);
+toggleProductsVisibilityBtn.addEventListener("click",()=>setProductsListHidden(!productsListHidden));
 $("refreshBtn").addEventListener("click",loadProducts);
 $("searchProducts").addEventListener("input",renderProducts);
 $("productStockFilter").addEventListener("change",renderProducts);
