@@ -2765,6 +2765,22 @@ body{background:#080607}
 
 </head>
 <body>
+<script>
+(function () {
+  function removeStrayEscapedNewlines(root) {
+    if (!root) return;
+    var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    var node;
+    while ((node = walker.nextNode())) {
+      if (node.nodeValue === "\\n\\n") node.parentNode.removeChild(node);
+    }
+  }
+  removeStrayEscapedNewlines(document.body);
+  new MutationObserver(function () {
+    removeStrayEscapedNewlines(document.body);
+  }).observe(document.body, { childList: true, characterData: true, subtree: true });
+})();
+</script>
 <a class="skip-to-collection" href="#collection">Skip to collection</a>
 <div class="veltaro-loader" id="veltaro-loader" role="status" aria-label="Loading VELTARO WATCHES"><div class="loader-mark"><img src="./assets/veltaro-logo.svg" alt="VELTARO WATCHES" width="220" height="220" decoding="async" fetchpriority="high"></div><div class="loader-caption">THE ART OF TIME</div><span class="loader-line"></span></div>
 <header class="site-header">
