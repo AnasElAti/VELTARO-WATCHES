@@ -1163,6 +1163,7 @@ const PRODUCTS_VISIBILITY_KEY="veltaro_admin_products_list_hidden_v1";
 const toggleProductsVisibilityBtn=$("toggleProductsVisibilityBtn");
 const productsListContent=$("productsListContent");
 function setProductsListHidden(hidden){
+ productsListHidden=hidden;
  productsListContent.classList.toggle("hidden",hidden);
  toggleProductsVisibilityBtn.textContent=hidden?"◉ Afficher produits":"◉ Masquer produits";
  toggleProductsVisibilityBtn.setAttribute("aria-expanded",String(!hidden));
