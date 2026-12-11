@@ -3232,7 +3232,7 @@ async function checkoutWhatsApp() {
       <label for="checkout-phone">Phone number</label>
       <input id="checkout-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="24" minlength="8" pattern="[+0-9() .-]{8,24}" required placeholder="+212 6XX XXX XXX" aria-describedby="checkout-phone-help"><small class="checkout-field-help" id="checkout-phone-help">Use a reachable number, including your country code.</small>
       <label for="checkout-city">City</label>
-      <select id="checkout-city" name="city" autocomplete="address-level2" required><option value="">Choose your city</option>${shippingZones.filter(zone=>zone.is_active).map(zone=>`<option value="${escapeHTML(zone.city)}">${escapeHTML(zone.city.toLowerCase()==="sale" ? "Salé" : zone.city)}</option>`).join("")}<option value="__other_city__">Autre ville (+25 MAD)</option></select><input id="checkout-other-city" name="other_city" type="text" maxlength="80" autocomplete="address-level2" placeholder="Enter your city name" hidden><div class="checkout-delivery-summary" id="checkout-delivery-summary" aria-live="polite">Choose a city to calculate delivery.</div>
+      <select id="checkout-city" name="city" autocomplete="address-level2" required><option value="">Choose your city</option>${shippingZones.filter(zone=>zone.is_active).map(zone=>`<option value="${escapeHTML(zone.city)}">${escapeHTML(zone.city.toLowerCase()==="sale" ? "Salé" : zone.city)}</option>`).join("")}</select><div class="checkout-delivery-summary" id="checkout-delivery-summary" aria-live="polite">Choose a city to calculate delivery.</div>
       <label for="checkout-address">Full delivery address</label>
       <textarea id="checkout-address" name="address" autocomplete="street-address" minlength="8" maxlength="240" rows="3" required placeholder="Street, neighborhood, building..."></textarea>
       <div class="checkout-price-breakdown" aria-live="polite" aria-atomic="true"><div><span>Subtotal</span><strong id="checkout-subtotal">—</strong></div><div><span>Delivery</span><strong id="checkout-delivery-fee">Choose a city</strong></div><div class="checkout-grand-total"><span>Total</span><strong id="checkout-total">—</strong></div></div><div class="checkout-cod-note"><span>✦</span> Cash on Delivery — pay when your order arrives.</div>
@@ -3260,23 +3260,16 @@ async function checkoutWhatsApp() {
   renderCheckoutItems();
   const subtotalValue=Math.round(cartItems.reduce((sum,item)=>sum+Number(item.price)*item.quantity,0)*100)/100;
   overlay.querySelector("#checkout-subtotal").textContent=formatMoney(subtotalValue);
-  const otherCityInput=overlay.querySelector("#checkout-other-city");
   const updateDeliverySummary=()=>{
-    const isOther=citySelect.value==="__other_city__";
-    otherCityInput.setCustomValidity("");
     citySelect.setCustomValidity("");
-    otherCityInput.hidden=!isOther;
-    otherCityInput.required=isOther;
-    if(!isOther) otherCityInput.value="";
     const zone=shippingZones.find(item=>item.is_active&&item.city===citySelect.value);
-    const fee=isOther?25:(zone?Number(zone.delivery_fee):null);
-    const cityLabel=isOther?(otherCityInput.value.trim()||"Autre ville"):(zone?.city||"");
+    const fee=zone?Number(zone.delivery_fee):null;
+    const cityLabel=zone?.city||"";
     overlay.querySelector("#checkout-delivery-fee").textContent=fee!==null?formatMoney(fee):"Not available";
     overlay.querySelector("#checkout-total").textContent=fee!==null?formatMoney(subtotalValue+fee):"—";
-    overlay.querySelector("#checkout-delivery-summary").textContent=fee!==null?"Delivery to "+cityLabel+" · "+formatMoney(fee):"Select a supported city or choose Autre ville.";
+    overlay.querySelector("#checkout-delivery-summary").textContent=fee!==null?"Delivery to "+cityLabel+" · "+formatMoney(fee):"Choose a city to calculate delivery.";
   };
   citySelect.addEventListener("change",updateDeliverySummary);
-  otherCityInput.addEventListener("input",updateDeliverySummary);
   updateDeliverySummary();
   overlay.addEventListener("click", event => {
     if (event.target === overlay && overlay.querySelector("#veltaro-checkout-form")?.dataset.submitting !== "true") close();
@@ -3289,13 +3282,10 @@ async function checkoutWhatsApp() {
     const formData = new FormData(form);
     const name = String(formData.get("name") || "").trim();
     const phone = String(formData.get("phone") || "").trim();
-    const cityChoice=String(formData.get("city")||"").trim();
-    const isOtherCity=cityChoice==="__other_city__";
-    const city=isOtherCity?String(formData.get("other_city")||"").trim():cityChoice;
+    const city=String(formData.get("city")||"").trim();
     const shippingZone=shippingZones.find(zone=>zone.is_active&&zone.city===city);
-    if(!isOtherCity&&!shippingZone){alert("Please choose a supported city or select Autre ville.");citySelect.focus();return;}
-    if(isOtherCity&&city.length<2){alert("Please enter your city name (at least 2 characters).");otherCityInput.focus();return;}
-    let deliveryFee=isOtherCity?25:Number(shippingZone.delivery_fee);
+    if(!shippingZone){alert("Please choose a supported city.");citySelect.focus();return;}
+    let deliveryFee=Number(shippingZone.delivery_fee);
     const address = String(formData.get("address") || "").trim();
     const phoneInput = form.querySelector("#checkout-phone");
     const nameInput = form.querySelector("#checkout-name");
@@ -3305,7 +3295,7 @@ async function checkoutWhatsApp() {
     const validations = [
       [nameInput, name.length >= 2, "Please enter your full name (at least 2 characters)."],
       [phoneInput, digits.length >= 8 && digits.length <= 15, "Enter a valid phone number with 8 to 15 digits."],
-      [isOtherCity?otherCityInput:cityInput, city.length >= 2, "Please enter a valid city name."],
+      [cityInput, city.length >= 2, "Please choose a valid city."],
       [addressInput, address.length >= 8, "Please enter a more complete delivery address (at least 8 characters)."]
     ];
     let firstInvalid = null;
@@ -3322,7 +3312,7 @@ async function checkoutWhatsApp() {
       if(cartItems.some(item=>!String(item.id||"").trim())) throw new Error("A cart item is missing its product reference.");
       const [{data:freshProducts,error:productsError},{data:freshZone,error:zoneError}]=await Promise.all([
         client.from("products").select("id,name,price,discount,sku,stock,imageUR,image_url,variants,flash_sale_discount,flash_sale_starts_at,flash_sale_ends_at,is_active").in("id",productIds).eq("is_active",true),
-        isOtherCity?Promise.resolve({data:null,error:null}):client.from("shipping_zones").select("city,delivery_fee").eq("is_active",true).eq("city",city).maybeSingle()
+        client.from("shipping_zones").select("city,delivery_fee").eq("is_active",true).eq("city",city).maybeSingle()
       ]);
       if(productsError) throw productsError;
       if(zoneError) throw zoneError;
@@ -3339,8 +3329,8 @@ async function checkoutWhatsApp() {
         item.stock=currentStock; item.color_name=variant?.color_name||null; item.color_code=variant?.color_code||null;
         item.image=safeImageUrl(variant?.image_url||productImage(product));
       }
-      if(!isOtherCity&&!freshZone) throw new Error("Delivery is no longer available for this city. Please choose another city.");
-      deliveryFee=isOtherCity?25:Number(freshZone.delivery_fee);
+      if(!freshZone) throw new Error("Delivery is no longer available for this city. Please choose another city.");
+      deliveryFee=Number(freshZone.delivery_fee);
       updateCartCount();
       renderCart();
       overlay.querySelector("#checkout-subtotal").textContent=formatMoney(cartItems.reduce((sum,item)=>sum+item.price*item.quantity,0));
